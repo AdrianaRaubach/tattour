@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(uuid())
+  name         String
+  email        String        @unique
+  cpf          String        @unique
+  passwordHash String
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @default(now())
+
+  tatooArtist  TatooArtist?
+  tatooStudio  TatooStudio?
+}
+
+model Address {
+  id           String        @id @default(uuid())
+  zip_code     String
+  state        String
+  city         String
+  neighborhood String
+  street       String
+  number       String
+  complement   String
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @default(now())
+  tatooArtist  TatooArtist?
+  tatooStudio  TatooStudio?
+}
+
+model TatooArtist {
+  id           String        @id @default(uuid())
+  user_id      String        @unique
+  address_id   String        @unique
+  user         User          @relation(fields: [user_id], references: [id])
+  address      Address       @relation(fields: [address_id], references: [id])
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @default(now())
+}
+
+model TatooStudio {
+  id           String        @id @default(uuid())
+  user_id      String        @unique
+  address_id   String        @unique
+  user         User          @relation(fields: [user_id], references: [id])
+  address      Address       @relation(fields: [address_id], references: [id])
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @default(now())
+}
