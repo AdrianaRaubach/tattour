@@ -15,9 +15,8 @@ model User {
   passwordHash String
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @default(now())
-
-  tatooArtist  TatooArtist?
-  tatooStudio  TatooStudio?
+  tattooArtist  TattooArtist?
+  tattooStudio  TattooStudio?
 }
 
 model Address {
@@ -28,14 +27,14 @@ model Address {
   neighborhood String
   street       String
   number       String
-  complement   String
+  complement   String?
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @default(now())
-  tatooArtist  TatooArtist?
-  tatooStudio  TatooStudio?
+  tattooArtist  TattooArtist?
+  tattooStudio  TattooStudio?
 }
 
-model TatooArtist {
+model TattooArtist {
   id           String        @id @default(uuid())
   user_id      String        @unique
   address_id   String        @unique
@@ -45,8 +44,9 @@ model TatooArtist {
   updatedAt    DateTime      @default(now())
 }
 
-model TatooStudio {
+model TattooStudio {
   id           String        @id @default(uuid())
+  tattoo_studio_name String
   user_id      String        @unique
   address_id   String        @unique
   user         User          @relation(fields: [user_id], references: [id])
