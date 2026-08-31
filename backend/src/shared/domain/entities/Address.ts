@@ -5,10 +5,7 @@ export class InvalidAddressDataError extends Error {}
 
 function isValidZipCode(zipCode: string): boolean {
     const digits = zipCode.replace(/\D/g,"")
-    if (digits.length !== 8 || /^\d{8}$/.test(digits)) {
-        return false
-    } 
-    return true;
+    return digits.length === 8;
 };
 
 const schema = z.object({

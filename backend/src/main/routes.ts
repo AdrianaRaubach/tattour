@@ -13,6 +13,7 @@ export const createRoutes = (dependencies: AppDependencies): Router => {
   });
 
   router.post("/users", asyncHandler(dependencies.createUserController.handle));
+  router.post("/tattoo-artist/register", asyncHandler(dependencies.registerTattooArtistController.handle));
 
   return router;
 };

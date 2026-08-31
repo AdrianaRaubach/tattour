@@ -21,7 +21,7 @@ model User {
 
 model Address {
   id           String        @id @default(uuid())
-  zip_code     String
+  zipCode     String
   state        String
   city         String
   neighborhood String
@@ -36,10 +36,10 @@ model Address {
 
 model TattooArtist {
   id           String        @id @default(uuid())
-  user_id      String        @unique
-  address_id   String        @unique
-  user         User          @relation(fields: [user_id], references: [id])
-  address      Address       @relation(fields: [address_id], references: [id])
+  userId       String        @unique
+  addressId    String        @unique
+  user         User          @relation(fields: [userId], references: [id])
+  address      Address       @relation(fields: [addressId], references: [id])
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @default(now())
 }
@@ -47,10 +47,10 @@ model TattooArtist {
 model TattooStudio {
   id           String        @id @default(uuid())
   tattoo_studio_name String
-  user_id      String        @unique
-  address_id   String        @unique
-  user         User          @relation(fields: [user_id], references: [id])
-  address      Address       @relation(fields: [address_id], references: [id])
+  userId       String        @unique
+  addressId    String        @unique
+  user         User          @relation(fields: [userId], references: [id])
+  address      Address       @relation(fields: [addressId], references: [id])
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @default(now())
 }
