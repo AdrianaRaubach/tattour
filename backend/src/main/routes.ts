@@ -12,8 +12,9 @@ export const createRoutes = (dependencies: AppDependencies): Router => {
     return response.status(200).json({ status: "ok" });
   });
 
-  router.post("/users", asyncHandler(dependencies.createUserController.handle));
   router.post("/tattoo-artist/register", asyncHandler(dependencies.registerTattooArtistController.handle));
+  router.get("/tattoo-artist/list", asyncHandler(dependencies.listTattooArtistsController.handle));
+  router.get("/tattoo-artist/:id", asyncHandler(dependencies.getTattooArtistController.handle));
 
   return router;
 };

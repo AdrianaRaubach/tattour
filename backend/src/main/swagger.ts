@@ -75,43 +75,9 @@ export const swaggerSpec = {
         }
       }
     },
-    "/users": {
-      post: {
-        tags: ["Users"],
-        summary: "Cadastrar novo usuário",
-        security: [],
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: {
-                type: "object",
-                required: ["name", "email", "cpf", "password"],
-                properties: {
-                  name: { type: "string", example: "Adriana Raubach" },
-                  email: { type: "string", format: "email", example: "adriana@gmail.com" },
-                  cpf: { type: "string", example: "12345678900" },
-                  password: { type: "string", minLength: 6, example: "senha_forte_123@" }
-                }
-              }
-            }
-          }
-        },
-        responses: {
-          "201": {
-            description: "Usuário criado com sucesso",
-            content: { "application/json": { schema: { $ref: "#/components/schemas/UserResponse" } } }
-          },
-          "409": {
-            description: "E-mail ou CPF já está em uso",
-            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } }
-          }
-        }
-      }
-    },
     "/tattoo-artist/register": {
       post: {
-        tags: ["TattooArtists"],
+        tags: ["TattooArtist"],
         summary: "Cadastrar novo tatuador",
         security: [],
         requestBody: {
@@ -144,6 +110,39 @@ export const swaggerSpec = {
           "409": {
             description: "E-mail ou CPF já está em uso",
             content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } }
+          }
+        }
+      }
+    },
+    "/tattoo-artist/list": {
+      get: {
+        tags: ["TattooArtist"],
+        summary: "Listar tatuadores",
+        security: [],
+        responses: {
+          "201": {
+            description: "Lista de tatuadores cadastrados",
+            content: { "application/json": { schema: { type: "array", items: { $ref: "#/components/schemas/TattooArtistResponse" } } } }
+          },
+        }
+      }
+    },
+    "/tattoo-artist/{id}": {
+      get: {
+        tags: ["TattooArtist"],
+        summary: "Buscar dados de tatuador",
+        security: [],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string"} }
+        ],
+        responses: {
+          "200": {
+            description: "Tatuador encontrado",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/TattooArtistResponse" } } }
+          },
+          "404": {
+            description: "Tatuador não encontrado",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/TattooArtistResponse" } } }
           }
         }
       }
