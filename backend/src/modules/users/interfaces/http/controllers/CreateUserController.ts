@@ -1,7 +1,6 @@
 import type { Request, Response } from "express";
 
 import {
-  CpfAlreadyInUseError,
   CreateUserUseCase,
   EmailAlreadyInUseError
 } from "../../../application/use-cases/CreateUserUseCase.js";
@@ -11,20 +10,18 @@ export class CreateUserController {
   constructor(private readonly createUserUseCase: CreateUserUseCase) {}
 
   handle = async (request: Request, response: Response): Promise<Response> => {
-    const { name, email, cpf, password } = request.body;
+    const { email, password } = request.body;
 
     try {
-      const user = await this.createUserUseCase.execute({ name, email, cpf, password });
+      const user = await this.createUserUseCase.execute({ email, password });
 
       return response.status(201).json({
         id: user.id,
-        name: user.name,
         email: user.email,
-        cpf: user.cpf,
         createdAt: user.createdAt
       });
     } catch (error) {
-      if (error instanceof EmailAlreadyInUseError || error instanceof CpfAlreadyInUseError) {
+      if (error instanceof EmailAlreadyInUseError) {
         return response.status(409).json({ message: error.message });
       }
 

@@ -7,9 +7,7 @@ export class PrismaUserRepository implements UserRepository {
     await prisma.user.create({
       data: {
         id: user.id,
-        name: user.name,
         email: user.email,
-        cpf: user.cpf,
         passwordHash: user.passwordHash,
         createdAt: user.createdAt,
         updatedAt: user.updatedAt
@@ -21,10 +19,6 @@ export class PrismaUserRepository implements UserRepository {
 
   async findByEmail(email: string): Promise<User | null> {
     return prisma.user.findUnique({ where: { email } });
-  }
-
-  async findByCpf(cpf: string): Promise<User | null> {
-    return prisma.user.findUnique({ where: { cpf } });
   }
 
   async findById(id: string): Promise<User | null> {

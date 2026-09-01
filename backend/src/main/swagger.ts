@@ -18,9 +18,7 @@ export const swaggerSpec = {
         type: "object",
         properties: {
           id: { type: "string" },
-          name: { type: "string" },
           email: { type: "string" },
-          cpf: { type: "string" },
           createdAt: { type: "string", format: "date-time" }
         }
       },
@@ -43,9 +41,23 @@ export const swaggerSpec = {
           id: { type: "string" },
           userId: { type: "string" },
           name: { type: "string" },
-          email: { type: "string" },
           cpf: { type: "string" },
-          createdAt: { type: "string", format: "date-time" }
+          address: { $ref: "#/components/schemas/AddressInput"},
+          createdAt: { type: "string", format: "date-time" },
+          updatedAt: { type: "string", format: "date-time" }
+        }
+      },
+      RegisterTattooArtistResponse: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          userId: { type: "string" },
+          name: { type: "string" },
+          cpf: { type: "string" },
+          email: { type: "string" },
+          address: { $ref: "#/components/schemas/AddressInput" },
+          createdAt: { type: "string", format: "date-time" },
+          updatedAt: { type: "string", format: "date-time" }
         }
       },
       Error: {
@@ -101,7 +113,7 @@ export const swaggerSpec = {
         responses: {
           "201": {
             description: "Tatuador criado com sucesso",
-            content: { "application/json": { schema: { $ref: "#/components/schemas/TattooArtistResponse" } } }
+            content: { "application/json": { schema: { $ref: "#/components/schemas/RegisterTattooArtistResponse" } } }
           },
           "400": {
             description: "Dados inválidos",
@@ -120,7 +132,7 @@ export const swaggerSpec = {
         summary: "Listar tatuadores",
         security: [],
         responses: {
-          "201": {
+          "200": {
             description: "Lista de tatuadores cadastrados",
             content: { "application/json": { schema: { type: "array", items: { $ref: "#/components/schemas/TattooArtistResponse" } } } }
           },
@@ -142,7 +154,7 @@ export const swaggerSpec = {
           },
           "404": {
             description: "Tatuador não encontrado",
-            content: { "application/json": { schema: { $ref: "#/components/schemas/TattooArtistResponse" } } }
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } }
           }
         }
       }

@@ -7,6 +7,8 @@ function toDomain(row: any): TattooArtist {
     return {
         id: row.id,
         userId: row.userId,
+        name: row.name,
+        cpf: row.cpf,
         address: {
             id: row.address.id,
             zipCode: row.address.zipCode,
@@ -29,6 +31,8 @@ export class PrismaTattooArtistRepository implements TattooArtistRepository {
             data: {
                 id: artist.id,
                 user: { connect: {id: artist.userId} },
+                name: artist.name,
+                cpf: artist.cpf,
                 address: {
                     create: {
                         zipCode: artist.address.zipCode,
@@ -55,6 +59,8 @@ export class PrismaTattooArtistRepository implements TattooArtistRepository {
             where: { id: artist.id },
             data: {
                 user: { connect: { id: artist.userId } },
+                name: artist.name,
+                cpf: artist.cpf,
                 address: {
                     update: {
                         zipCode: artist.address.zipCode,
@@ -105,4 +111,13 @@ export class PrismaTattooArtistRepository implements TattooArtistRepository {
         })
         return rows.map(toDomain)
     }
+    
+    async findByCpf(cpf: string): Promise<TattooArtist | null> {
+        const row = await prisma.tatooArtist.findUnique({ 
+            where: { cpf },
+            include: { address: true }
+        });
+        return row ? toDomain(row) : null;
+    }
+
 }

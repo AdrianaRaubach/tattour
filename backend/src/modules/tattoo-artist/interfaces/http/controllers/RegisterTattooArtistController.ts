@@ -1,9 +1,9 @@
 import type { Request, Response } from "express";
 
 import {
-    CpfAlreadyInUseError,
     EmailAlreadyInUseError,
 } from "../../../../users/application/use-cases/CreateUserUseCase.js"
+import { CpfAlreadyInUseError } from "../../../application/use-cases/RegisterTattooArtistUseCase.js";
 import { InvalidUserDataError } from "../../../../users/domain/entities/User.js";
 import { InvalidAddressDataError } from "../../../../../shared/domain/entities/Address.js";
 import { RegisterTattooArtistUseCase } from "../../../application/use-cases/RegisterTattooArtistUseCase.js";
@@ -20,9 +20,9 @@ export class RegisterTattooArtistController {
             return response.status(201).json({
                 id: artist.id,
                 userId: user.id,
-                name: user.name,
+                name: artist.name,
                 email: user.email,
-                cpf: user.cpf,
+                cpf: artist.cpf,
                 createdAt: artist.createdAt
             });
         } catch (error) {
