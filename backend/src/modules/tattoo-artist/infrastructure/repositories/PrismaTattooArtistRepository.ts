@@ -28,7 +28,7 @@ export class PrismaTattooArtistRepository implements TattooArtistRepository {
         const row = await prisma.tattooArtist.create({
             data: {
                 id: artist.id,
-                userId: artist.userId,
+                user: { connect: {id: artist.userId} },
                 address: {
                     create: {
                         zipCode: artist.address.zipCode,
@@ -54,7 +54,7 @@ export class PrismaTattooArtistRepository implements TattooArtistRepository {
         const row = await prisma.tattooArtist.update({
             where: { id: artist.id },
             data: {
-                userId: artist.userId,
+                user: { connect: { id: artist.userId } },
                 address: {
                     update: {
                         zipCode: artist.address.zipCode,
