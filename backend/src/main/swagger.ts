@@ -14,12 +14,17 @@ export const swaggerSpec = {
       }
     },
     schemas: {
-      UserResponse: {
+      LoginResponse: {
         type: "object",
         properties: {
-          id: { type: "string" },
-          email: { type: "string" },
-          createdAt: { type: "string", format: "date-time" }
+          token: { type: "string" },
+          user: {
+            type: "object",
+            properties: {
+              id: { type: "string" },
+              email: { type: "string" },
+            }
+          }
         }
       },
       AddressInput: {
@@ -84,6 +89,38 @@ export const swaggerSpec = {
               }
             }
           }
+        }
+      }
+    },
+    "/login": {
+      post: {
+        tags: ["Login"],
+        summary: "Login",
+        security: [],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["email","password"],
+                properties: {
+                  email: { type: "string", format: "email", example: "adriana@gmail.com" },
+                  password: { type: "string", minLength: 6, example: "senha_forte_123@" },
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          "200": {
+            description: "Usuário autenticado com sucesso",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/LoginResponse" } } }
+          },
+          "400": {
+            description: "E-mail ou senha inválidos",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } }
+          },
         }
       }
     },

@@ -113,7 +113,7 @@ export class PrismaTattooArtistRepository implements TattooArtistRepository {
     }
     
     async findByCpf(cpf: string): Promise<TattooArtist | null> {
-        const row = await prisma.tatooArtist.findUnique({ 
+        const row = await prisma.tattooArtist.findUnique({ 
             where: { cpf },
             include: { address: true }
         });

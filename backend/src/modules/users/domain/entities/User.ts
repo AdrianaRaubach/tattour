@@ -4,7 +4,6 @@ import { z } from "zod";
 export class InvalidUserDataError extends Error {}
 
 const schema = z.object({
-  name: z.string().min(3, "Informe seu nome completo."),
   email: z.string().email("Informe seu email."),
 });
 
