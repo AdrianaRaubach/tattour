@@ -11,6 +11,13 @@ import { PrismaUserRepository } from "../modules/users/infrastructure/repositori
 import { BcryptPasswordHasher } from "../modules/users/infrastructure/services/BcryptPasswordHasher.js";
 import { JwtTokenService } from "../modules/users/infrastructure/services/JwtTokenService.js";
 import { LoginController } from "../modules/users/interfaces/http/controllers/LoginController.js";
+import { PrismaTattooStudioRepository } from "../modules/tattoo-studio/infrastructure/repositories/PrismaTattooStudioRepository.js";
+import { RegisterTattooStudioController } from "../modules/tattoo-studio/interfaces/http/controllers/RegisterTattooStudioController.js";
+import { RegisterTattooStudioUseCase } from "../modules/tattoo-studio/application/use-cases/RegisterTattooStudioUseCase.js";
+import { ListTattooStudioController } from "../modules/tattoo-studio/interfaces/http/controllers/ListTattooStudioController.js";
+import { GetTattooStudioUseCase } from "../modules/tattoo-studio/application/use-cases/GetTattooStudioUseCase.js";
+import { ListTattooStudioUseCase } from "../modules/tattoo-studio/application/use-cases/ListTattooStudioUseCase.js";
+import { GetTattooStudioController } from "../modules/tattoo-studio/interfaces/http/controllers/GetTattooStudioController.js";
 
 export const makeDependencies = () => {
   const userRepository = new PrismaUserRepository();
@@ -28,6 +35,16 @@ export const makeDependencies = () => {
   const getTattooArtistsUseCase = new GetTattooArtistUseCase(tattooArtistRepository)
   const getTattooArtistController = new GetTattooArtistController(getTattooArtistsUseCase)
 
+  const tattooStudioRepository = new PrismaTattooStudioRepository();
+  const registerTattooStudioUseCase = new RegisterTattooStudioUseCase(createUserUseCase, tattooStudioRepository);
+  const registerTattooStudioController = new RegisterTattooStudioController(registerTattooStudioUseCase)
+
+  const listTattooStudioUseCase = new ListTattooStudioUseCase(tattooStudioRepository)
+  const listTattooStudioController = new ListTattooStudioController(listTattooStudioUseCase)
+
+  const getTattooStudioUseCase = new GetTattooStudioUseCase(tattooStudioRepository)
+  const getTattooStudioController = new GetTattooStudioController(getTattooStudioUseCase)
+
   const tokenService = new JwtTokenService();
   const loginUseCase = new LoginUseCase(userRepository, passwordHasher, tokenService);
   const loginController = new LoginController(loginUseCase);
@@ -36,6 +53,9 @@ export const makeDependencies = () => {
     registerTattooArtistController,
     listTattooArtistsController,
     getTattooArtistController,
+    registerTattooStudioController,
+    listTattooStudioController,
+    getTattooStudioController,
     loginController,
   };
 };

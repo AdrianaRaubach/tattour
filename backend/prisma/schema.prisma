@@ -46,7 +46,7 @@ model TattooArtist {
 
 model TattooStudio {
   id           String        @id @default(uuid())
-  tattoo_studio_name String
+  tattooStudioName String
   cpfOrCnpj    String        @unique
   userId       String        @unique
   addressId    String        @unique

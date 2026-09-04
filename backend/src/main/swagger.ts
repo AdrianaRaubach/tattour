@@ -65,6 +65,31 @@ export const swaggerSpec = {
           updatedAt: { type: "string", format: "date-time" }
         }
       },
+      TattooStudioResponse: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          userId: { type: "string" },
+          tatoo_studio_name: { type: "string" },
+          cpfOrCnpj: { type: "string" },
+          address: { $ref: "#/components/schemas/AddressInput" },
+          createdAt: { type: "string", format: "date-time" },
+          updatedAt: { type: "string", format: "date-time" }
+        }
+      },
+      RegisterTattooStudioResponse: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          userId: { type: "string" },
+          tatoo_studio_name: { type: "string" },
+          cpfOrCnpj: { type: "string" },
+          email: { type: "string" },
+          address: { $ref: "#/components/schemas/AddressInput" },
+          createdAt: { type: "string", format: "date-time" },
+          updatedAt: { type: "string", format: "date-time" }
+        }
+      },
       Error: {
         type: "object",
         properties: {
@@ -183,6 +208,78 @@ export const swaggerSpec = {
         security: [],
         parameters: [
           { name: "id", in: "path", required: true, schema: { type: "string"} }
+        ],
+        responses: {
+          "200": {
+            description: "Tatuador encontrado",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/TattooArtistResponse" } } }
+          },
+          "404": {
+            description: "Tatuador não encontrado",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } }
+          }
+        }
+      }
+    },
+    "/tattoo-studio/register": {
+      post: {
+        tags: ["TattooStudio"],
+        summary: "Cadastrar novo estúdio",
+        security: [],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["name", "email", "cpfOrCnpj", "password", "address"],
+                properties: {
+                  tattooStudioName: { type: "string", example: "Atemporal" },
+                  email: { type: "string", format: "email", example: "atemporal@gmail.com" },
+                  cpfOrCnpj: { type: "string", example: "12345678900" },
+                  password: { type: "string", minLength: 6, example: "senha_forte_123@" },
+                  address: { $ref: "#/components/schemas/AddressInput" }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          "201": {
+            description: "Tatuador criado com sucesso",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/RegisterTattooArtistResponse" } } }
+          },
+          "400": {
+            description: "Dados inválidos",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } }
+          },
+          "409": {
+            description: "E-mail ou CPF/CNPJ já está em uso",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } }
+          }
+        }
+      }
+    },
+    "/tattoo-studio/list": {
+      get: {
+        tags: ["TattooStudio"],
+        summary: "Listar estúdios",
+        security: [],
+        responses: {
+          "200": {
+            description: "Lista de estúdios cadastrados",
+            content: { "application/json": { schema: { type: "array", items: { $ref: "#/components/schemas/TattooArtistResponse" } } } }
+          },
+        }
+      }
+    },
+    "/tattoo-studio/{id}": {
+      get: {
+        tags: ["TattooStudio"],
+        summary: "Buscar dados de estúdio",
+        security: [],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string" } }
         ],
         responses: {
           "200": {
