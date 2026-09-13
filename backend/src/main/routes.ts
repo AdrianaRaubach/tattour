@@ -15,10 +15,12 @@ export const createRoutes = (dependencies: AppDependencies): Router => {
   router.post("/tattoo-artist/register", asyncHandler(dependencies.registerTattooArtistController.handle));
   router.get("/tattoo-artist/list", asyncHandler(dependencies.listTattooArtistsController.handle));
   router.get("/tattoo-artist/:id", asyncHandler(dependencies.getTattooArtistController.handle));
+  router.put("/tattoo-artist/:id", asyncHandler(dependencies.updateTattooArtistController.handle));
 
   router.post("/tattoo-studio/register", asyncHandler(dependencies.registerTattooStudioController.handle));
   router.get("/tattoo-studio/list", asyncHandler(dependencies.listTattooStudioController.handle));
   router.get("/tattoo-studio/:id", asyncHandler(dependencies.getTattooStudioController.handle));
+  router.put("/tattoo-studio/:id", asyncHandler(dependencies.updateTattooStudioController.handle));
 
   router.post("/login", asyncHandler(dependencies.loginController.handle));
 
