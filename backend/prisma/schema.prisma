@@ -47,7 +47,7 @@ model TattooArtist {
 model TattooStudio {
   id           String        @id @default(uuid())
   tattooStudioName String
-  cpfOrCnpj    String        @unique
+  cnpj         String        @unique
   userId       String        @unique
   addressId    String        @unique
   user         User          @relation(fields: [userId], references: [id])

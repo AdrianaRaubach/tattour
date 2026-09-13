@@ -8,14 +8,14 @@ import type { TattooStudioRepository } from "../../domain/repositories/TattooStu
 export type RegisterTattooStudioRequest = {
     tattooStudioName: string;
     email: string;
-    cpfOrCnpj: string;
+    cnpj: string;
     password: string;
     address: AddressProps;
 };
 
-export class CpfOrCnpjAlreadyInUseError extends Error {
+export class CnpjAlreadyInUseError extends Error {
     constructor() {
-        super("Cpf/Cnpj já está em uso");
+        super("Cnpj já está em uso");
     }
 }
 
@@ -26,17 +26,17 @@ export class RegisterTattooStudioUseCase {
     ) {}
 
     async execute(request: RegisterTattooStudioRequest): Promise<{user: User; studio: TattooStudio}> {
-        const cpfOrCnpj = request.cpfOrCnpj.replace(/\D/g,"");
-        const existingByCpfOrCnpj = await this.tattooStudioRepository.findByCpfOrCnpj(cpfOrCnpj);
-        if (existingByCpfOrCnpj) {
-            throw new CpfOrCnpjAlreadyInUseError();
+        const cnpj = request.cnpj.replace(/\D/g,"");
+        const existingBycnpj = await this.tattooStudioRepository.findByCnpj(cnpj);
+        if (existingBycnpj) {
+            throw new CnpjAlreadyInUseError();
         }
         const user = await this.createUserUseCase.execute({
             email: request.email,
             password: request.password
         });
         const address = Address.create(request.address);
-        const studio = TattooStudio.create({ userId: user.id, address, cpfOrCnpj, tattooStudioName: request.tattooStudioName });
+        const studio = TattooStudio.create({ userId: user.id, address, cnpj, tattooStudioName: request.tattooStudioName });
 
         const createdStudio = await this.tattooStudioRepository.create(studio);
 

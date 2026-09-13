@@ -7,5 +7,5 @@ export interface TattooStudioRepository {
     findById(id: string): Promise<TattooStudio | null>;
     findByUserId(userId: string): Promise<TattooStudio | null>;
     findAll(): Promise<TattooStudio[]>;
-    findByCpfOrCnpj(cpf: string): Promise<TattooStudio | null>;
+    findByCnpj(cnpj: string): Promise<TattooStudio | null>;
 }

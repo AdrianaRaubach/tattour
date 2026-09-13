@@ -3,7 +3,7 @@ import type { Request, Response } from "express";
 import {
     EmailAlreadyInUseError,
 } from "../../../../users/application/use-cases/CreateUserUseCase.js"
-import { CpfOrCnpjAlreadyInUseError } from "../../../../tattoo-studio/application/use-cases/RegisterTattooStudioUseCase.js";
+import { CnpjAlreadyInUseError } from "../../../../tattoo-studio/application/use-cases/RegisterTattooStudioUseCase.js";
 import { InvalidUserDataError } from "../../../../users/domain/entities/User.js";
 import { InvalidAddressDataError } from "../../../../../shared/domain/entities/Address.js";
 import { RegisterTattooStudioUseCase } from "../../../application/use-cases/RegisterTattooStudioUseCase.js";
@@ -13,20 +13,20 @@ export class RegisterTattooStudioController {
     constructor(private readonly registerTattooStudioUseCase: RegisterTattooStudioUseCase) {}
 
     handle = async (request: Request, response: Response): Promise<Response> => {
-        const { tattooStudioName, email, cpfOrCnpj, password, address } = request.body;
+        const { tattooStudioName, email, cnpj, password, address } = request.body;
 
         try {
-            const { user, studio } = await this.registerTattooStudioUseCase.execute({ tattooStudioName, email, cpfOrCnpj, password, address });
+            const { user, studio } = await this.registerTattooStudioUseCase.execute({ tattooStudioName, email, cnpj, password, address });
             return response.status(201).json({
                 id: studio.id,
                 userId: user.id,
                 tattooStudioName: studio.tattooStudioName,
                 email: user.email,
-                cpfOrCnpj: studio.cpfOrCnpj,
+                cnpj: studio.cnpj,
                 createdAt: studio.createdAt
             });
         } catch (error) {
-            if (error instanceof EmailAlreadyInUseError || error instanceof CpfOrCnpjAlreadyInUseError) {
+            if (error instanceof EmailAlreadyInUseError || error instanceof CnpjAlreadyInUseError) {
                 return response.status(409).json({ message: error.message });
             }
 

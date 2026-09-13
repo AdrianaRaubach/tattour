@@ -71,7 +71,7 @@ export const swaggerSpec = {
           id: { type: "string" },
           userId: { type: "string" },
           tatoo_studio_name: { type: "string" },
-          cpfOrCnpj: { type: "string" },
+          cnpj: { type: "string" },
           address: { $ref: "#/components/schemas/AddressInput" },
           createdAt: { type: "string", format: "date-time" },
           updatedAt: { type: "string", format: "date-time" }
@@ -83,7 +83,7 @@ export const swaggerSpec = {
           id: { type: "string" },
           userId: { type: "string" },
           tatoo_studio_name: { type: "string" },
-          cpfOrCnpj: { type: "string" },
+          cnpj: { type: "string" },
           email: { type: "string" },
           address: { $ref: "#/components/schemas/AddressInput" },
           createdAt: { type: "string", format: "date-time" },
@@ -232,11 +232,11 @@ export const swaggerSpec = {
             "application/json": {
               schema: {
                 type: "object",
-                required: ["name", "email", "cpfOrCnpj", "password", "address"],
+                required: ["name", "email", "cnpj", "password", "address"],
                 properties: {
                   tattooStudioName: { type: "string", example: "Atemporal" },
                   email: { type: "string", format: "email", example: "atemporal@gmail.com" },
-                  cpfOrCnpj: { type: "string", example: "12345678900" },
+                  cnpj: { type: "string", example: "12345678900" },
                   password: { type: "string", minLength: 6, example: "senha_forte_123@" },
                   address: { $ref: "#/components/schemas/AddressInput" }
                 }
