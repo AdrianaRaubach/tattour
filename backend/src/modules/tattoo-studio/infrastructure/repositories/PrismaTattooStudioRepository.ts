@@ -20,9 +20,12 @@ function toDomain(row: any): TattooStudio {
             complement: row.address.complement,
             createdAt: row.address.createdAt,
             updatedAt: row.address.updatedAt,
+
         },
         createdAt: row.createdAt,
         updatedAt: row.updatedAt,
+        deletedAt: row.deletedAt,
+
     };
 }
 export class PrismaTattooStudioRepository implements TattooStudioRepository {
@@ -82,16 +85,16 @@ export class PrismaTattooStudioRepository implements TattooStudioRepository {
     }
 
     async delete(id: string): Promise<void> {
-        await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
-            const deleted = await tx.tattooStudio.delete({ where: { id }});
-            await tx.address.delete({ where: { id: deleted.addressId }});
+        await prisma.tattooStudio.update({
+            where: { id },
+            data: { deletedAt: new Date() }
         })
         return;
     }
 
     async findById(id: string): Promise<TattooStudio | null> {
-        const row = await prisma.tattooStudio.findUnique({ 
-            where: { id },
+        const row = await prisma.tattooStudio.findFirst({ 
+            where: { id, deletedAt: null },
             include: { address: true }
         });
         return row ? toDomain(row) : null;
@@ -107,6 +110,7 @@ export class PrismaTattooStudioRepository implements TattooStudioRepository {
 
     async findAll(): Promise<TattooStudio[]> {
         const rows = await prisma.tattooStudio.findMany({
+            where: { deletedAt: null },
             include: { address: true }
         })
         return rows.map(toDomain)

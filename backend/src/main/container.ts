@@ -22,6 +22,10 @@ import { UpdateTattooStudioUseCase } from "../modules/tattoo-studio/application/
 import { UpdateTattooStudioController } from "../modules/tattoo-studio/interfaces/http/controllers/UpdateTattooStudioController.js";
 import { UpdateTattooArtistUseCase } from "../modules/tattoo-artist/application/use-cases/UpdateTattooArtistUseCase.js";
 import { UpdateTattooArtistController } from "../modules/tattoo-artist/interfaces/http/controllers/UpdateTattooArtistController.js";
+import { DeleteTattooStudioUseCase } from "../modules/tattoo-studio/application/use-cases/DeleteTattooStudioUseCase.js";
+import { DeleteTattooStudioController } from "../modules/tattoo-studio/interfaces/http/controllers/DeleteTattooStudioController.js";
+import { DeleteTattooArtistUseCase } from "../modules/tattoo-artist/application/use-cases/DeleteTattooArtistUseCase.js";
+import { DeleteTattooArtistController } from "../modules/tattoo-artist/interfaces/http/controllers/DeleteTattooArtistController.js";
 
 export const makeDependencies = () => {
   const userRepository = new PrismaUserRepository();
@@ -42,6 +46,9 @@ export const makeDependencies = () => {
   const updateTattooArtistUseCase = new UpdateTattooArtistUseCase(tattooArtistRepository);
   const updateTattooArtistController = new UpdateTattooArtistController(updateTattooArtistUseCase);
 
+  const deleteTattooArtistUseCase = new DeleteTattooArtistUseCase(tattooArtistRepository);
+  const deleteTattooArtistController = new DeleteTattooArtistController(deleteTattooArtistUseCase);
+
   const tattooStudioRepository = new PrismaTattooStudioRepository();
   const registerTattooStudioUseCase = new RegisterTattooStudioUseCase(createUserUseCase, tattooStudioRepository);
   const registerTattooStudioController = new RegisterTattooStudioController(registerTattooStudioUseCase)
@@ -54,6 +61,9 @@ export const makeDependencies = () => {
   
   const updateTattooStudioUseCase = new UpdateTattooStudioUseCase(tattooStudioRepository);
   const updateTattooStudioController = new UpdateTattooStudioController(updateTattooStudioUseCase);
+
+  const deleteTattooStudioUseCase = new DeleteTattooStudioUseCase(tattooStudioRepository);
+  const deleteTattooStudioController = new DeleteTattooStudioController(deleteTattooStudioUseCase);
 
   const tokenService = new JwtTokenService();
   const loginUseCase = new LoginUseCase(userRepository, passwordHasher, tokenService);
@@ -70,5 +80,7 @@ export const makeDependencies = () => {
     loginController,
     updateTattooStudioController,
     updateTattooArtistController,
+    deleteTattooStudioController,
+    deleteTattooArtistController,
   };
 };

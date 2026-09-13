@@ -43,6 +43,7 @@ export type TattooArtistProps = {
     address: Address;
     createdAt?: Date;
     updatedAt?: Date;
+    deletedAt?: Date | null;
 }
 
 export class TattooArtist {
@@ -53,6 +54,7 @@ export class TattooArtist {
     public readonly address: Address;
     public readonly createdAt: Date;
     public readonly updatedAt: Date;
+    public readonly deletedAt: Date | null;
 
     private constructor(props: Required<TattooArtistProps>) {
         this.id = props.id;
@@ -62,6 +64,7 @@ export class TattooArtist {
         this.address = props.address
         this.createdAt = props.createdAt;
         this.updatedAt = props.updatedAt;
+        this.deletedAt = props.deletedAt;
     }
 
 
@@ -82,6 +85,8 @@ export class TattooArtist {
             address: props.address,
             createdAt: props.createdAt ?? new Date,
             updatedAt: props.updatedAt ?? new Date,
+            deletedAt: props.deletedAt ?? null,
+
         })
     }
 }

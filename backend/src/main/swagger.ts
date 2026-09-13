@@ -70,7 +70,7 @@ export const swaggerSpec = {
         properties: {
           id: { type: "string" },
           userId: { type: "string" },
-          tatoo_studio_name: { type: "string" },
+          tattooStudioName: { type: "string" },
           cnpj: { type: "string" },
           address: { $ref: "#/components/schemas/AddressInput" },
           createdAt: { type: "string", format: "date-time" },
@@ -82,7 +82,7 @@ export const swaggerSpec = {
         properties: {
           id: { type: "string" },
           userId: { type: "string" },
-          tatoo_studio_name: { type: "string" },
+          tattooStudioName: { type: "string" },
           cnpj: { type: "string" },
           email: { type: "string" },
           address: { $ref: "#/components/schemas/AddressInput" },
@@ -261,6 +261,23 @@ export const swaggerSpec = {
             content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } }
           }
         }
+      },
+      delete: {
+        tags: ["TattooArtist"],
+        summary: "Excluir tatuador",
+        security: [],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string" } }
+        ],
+        responses: {
+          "204": {
+            description: "Tatuador excluído com sucesso",
+          },
+          "404": {
+            description: "Tatuador não encontrado",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } }
+          },
+        }
       }
     },
     "/tattoo-studio/register": {
@@ -289,7 +306,7 @@ export const swaggerSpec = {
         responses: {
           "201": {
             description: "Estúdio criado com sucesso",
-            content: { "application/json": { schema: { $ref: "#/components/schemas/RegisterTattooArtistResponse" } } }
+            content: { "application/json": { schema: { $ref: "#/components/schemas/RegisterTattooStudioResponse" } } }
           },
           "400": {
             description: "Dados inválidos",
@@ -374,6 +391,23 @@ export const swaggerSpec = {
             description: "CNPJ já pertence a outro estúdio",
             content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } }
           }
+        }
+      },
+      delete: {
+        tags: ["TattooStudio"],
+        summary: "Excluir estúdio",
+        security: [],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string" } }
+        ],
+        responses: {
+          "204": {
+            description: "Estúdio excluído com sucesso",
+          },
+          "404": {
+            description: "Estúdio não encontrado",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } }
+          },
         }
       }
     }

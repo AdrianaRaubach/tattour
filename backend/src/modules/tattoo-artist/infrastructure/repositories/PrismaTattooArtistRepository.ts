@@ -1,5 +1,4 @@
 import { prisma } from "../../../../shared/database/prisma.js";
-import type { Prisma } from "@prisma/client";
 import type { TattooArtist } from "../../domain/entities/TattooArtist.js";
 import type { TattooArtistRepository } from "../../domain/repositories/TattooArtistRepository.js";
 
@@ -20,9 +19,12 @@ function toDomain(row: any): TattooArtist {
             complement: row.address.complement,
             createdAt: row.address.createdAt,
             updatedAt: row.address.updatedAt,
+
         },
         createdAt: row.createdAt,
         updatedAt: row.updatedAt,
+        deletedAt: row.deletedAt,
+
     };
 }
 export class PrismaTattooArtistRepository implements TattooArtistRepository {
@@ -82,16 +84,16 @@ export class PrismaTattooArtistRepository implements TattooArtistRepository {
     }
 
     async delete(id: string): Promise<void> {
-        await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
-            const deleted = await tx.tattooArtist.delete({ where: { id }});
-            await tx.address.delete({ where: { id: deleted.addressId }});
+        await prisma.tattooArtist.update({
+            where: { id },
+            data: { deletedAt: new Date()}
         })
         return;
     }
 
     async findById(id: string): Promise<TattooArtist | null> {
-        const row = await prisma.tattooArtist.findUnique({ 
-            where: { id },
+        const row = await prisma.tattooArtist.findFirst({ 
+            where: { id, deletedAt: null },
             include: { address: true }
         });
         return row ? toDomain(row) : null;
@@ -107,6 +109,7 @@ export class PrismaTattooArtistRepository implements TattooArtistRepository {
 
     async findAll(): Promise<TattooArtist[]> {
         const rows = await prisma.tattooArtist.findMany({
+            where: { deletedAt: null },
             include: { address: true }
         })
         return rows.map(toDomain)
