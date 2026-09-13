@@ -30,6 +30,8 @@ import { AddTattooArtistUseCase } from "../modules/tattoo-artist/application/use
 import { AddTattooArtistController } from "../modules/tattoo-artist/interfaces/http/controllers/AddTattooArtistController.js";
 import { AddTattooStudioUseCase } from "../modules/tattoo-studio/application/use-cases/AddTattooStudioUseCase.js";
 import { AddTattooStudioController } from "../modules/tattoo-studio/interfaces/http/controllers/AddTattooStudioController.js";
+import { UpdateTattooStudioInformationUseCase } from "../modules/tattoo-studio/application/use-cases/UpdateTattooStudioInformationUseCase.js";
+import { UpdateTattooStudioInformationController } from "../modules/tattoo-studio/interfaces/http/controllers/UpdateTattooStudioInformationController.js";
 
 export const makeDependencies = () => {
   const userRepository = new PrismaUserRepository();
@@ -75,6 +77,9 @@ export const makeDependencies = () => {
   const addTattooStudioUseCase = new AddTattooStudioUseCase(userRepository, tattooStudioRepository);
   const addTattooStudioController = new AddTattooStudioController(addTattooStudioUseCase);
 
+  const updateTattooStudioInformationUseCase = new UpdateTattooStudioInformationUseCase(tattooStudioRepository);
+  const updateTattooStudioInformationController = new UpdateTattooStudioInformationController(updateTattooStudioInformationUseCase);
+
   const tokenService = new JwtTokenService();
   const loginUseCase = new LoginUseCase(userRepository, passwordHasher, tokenService);
   const loginController = new LoginController(loginUseCase);
@@ -93,6 +98,7 @@ export const makeDependencies = () => {
     deleteTattooStudioController,
     deleteTattooArtistController,
     addTattooArtistController,
-    addTattooStudioController
+    addTattooStudioController,
+    updateTattooStudioInformationController
   };
 };

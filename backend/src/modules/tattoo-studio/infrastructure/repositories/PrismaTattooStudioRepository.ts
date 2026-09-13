@@ -1,5 +1,5 @@
 import { prisma } from "../../../../shared/database/prisma.js";
-import type { Prisma } from "@prisma/client";
+import type { TattooStudioInformationKind } from "@prisma/client";
 import type { TattooStudio } from "../../domain/entities/TattooStudio.js";
 import type { TattooStudioRepository } from "../../domain/repositories/TattooStudioRepository.js";
 
@@ -9,6 +9,7 @@ function toDomain(row: any): TattooStudio {
         userId: row.userId,
         tattooStudioName: row.tattooStudioName,
         cnpj: row.cnpj,
+        description: row.description,
         address: {
             id: row.address.id,
             zipCode: row.address.zipCode,
@@ -22,6 +23,14 @@ function toDomain(row: any): TattooStudio {
             updatedAt: row.address.updatedAt,
 
         },
+        additionalInformation: (row.additionalInformation ?? []).map((item: any) => ({
+            id: item.id,
+            kind: item.kind,
+            description: item.description,
+            createdAt: item.createdAt,
+            updatedAt: item.updatedAt,
+
+        })),
         createdAt: row.createdAt,
         updatedAt: row.updatedAt,
         deletedAt: row.deletedAt,
@@ -36,6 +45,7 @@ export class PrismaTattooStudioRepository implements TattooStudioRepository {
                 user: { connect: {id: studio.userId} },
                 tattooStudioName: studio.tattooStudioName,
                 cnpj: studio.cnpj,
+                description: studio.description,
                 address: {
                     create: {
                         zipCode: studio.address.zipCode,
@@ -64,6 +74,7 @@ export class PrismaTattooStudioRepository implements TattooStudioRepository {
                 user: { connect: { id: studio.userId } },
                 tattooStudioName: studio.tattooStudioName,
                 cnpj: studio.cnpj,
+                description: studio.description,
                 address: {
                     update: {
                         zipCode: studio.address.zipCode,
@@ -97,7 +108,7 @@ export class PrismaTattooStudioRepository implements TattooStudioRepository {
     async findById(id: string): Promise<TattooStudio | null> {
         const row = await prisma.tattooStudio.findFirst({ 
             where: { id, deletedAt: null },
-            include: { address: true }
+            include: { address: true, additionalInformation: true }
         });
         return row ? toDomain(row) : null;
     }
@@ -124,6 +135,20 @@ export class PrismaTattooStudioRepository implements TattooStudioRepository {
             include: { address: true }
         });
         return row ? toDomain(row) : null;
+    }
+
+    async updateInformation(
+        tattooStudioId: string,
+        description: string,
+        additionalInformation: { kind: TattooStudioInformationKind; description: string}[]
+    ): Promise<void> {
+        await prisma.$transaction([
+            prisma.tattooStudio.update({ where: { id: tattooStudioId }, data: { description } }),
+            prisma.tattooStudioAdditionalInformation.deleteMany({ where: { tattooStudioId } }),
+            prisma.tattooStudioAdditionalInformation.createMany({ 
+                data: additionalInformation.map((item) => ({ tattooStudioId, ...item }))
+            }),
+        ])
     }
 
 }

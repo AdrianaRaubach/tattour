@@ -72,7 +72,18 @@ export const swaggerSpec = {
           userId: { type: "string" },
           tattooStudioName: { type: "string" },
           cnpj: { type: "string" },
+          description: {type: "string"},
           address: { $ref: "#/components/schemas/AddressInput" },
+          additionalInformation: {
+            type: "array",
+            properties: {
+              id: { type: "string" },
+              kind: { type: "string", enum: ["STANDARD_FACILITIES", "AMENITIES", "ACESSIBILITY"]},
+              description: { type: "string"},
+              createdAt: { type: "string", format: "date-time" },
+              updatedAt: { type: "string", format: "date-time" }
+            }
+          },
           createdAt: { type: "string", format: "date-time" },
           updatedAt: { type: "string", format: "date-time" }
         }
@@ -408,6 +419,53 @@ export const swaggerSpec = {
             description: "Estúdio não encontrado",
             content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } }
           },
+        }
+      }
+    },
+    "/tattoo-studio/additional-information/{id}": {
+      put: {
+        tags: ["TattooStudio"],
+        summary: "Editar informações adicionais estúdio",
+        security: [],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["description", "additionalInformation"],
+                properties: {
+                  description: { type: "string", example: "Descrição do estúdio" },
+                  additionalInformation: { 
+                    type: "array",
+                    items: {
+                      required: ["kind", "description"],
+                      properties: {
+                        kind: { type: "string", enum: ["STANDARD_FACILITIES", "AMENITIES", "ACESSIBILITY"] },
+                        description: { type: "string", exemple: "Luminária"}
+                      }
+                    }
+                  },
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          "200": {
+            description: "Informações atualizadas com sucesso",
+          },
+          "400": {
+            description: "Dados inválidos",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } }
+          },
+          "404": {
+            description: "Estúdio não encontrado",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } }
+          }
         }
       }
     },

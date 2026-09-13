@@ -48,6 +48,7 @@ model TattooArtist {
 model TattooStudio {
   id           String        @id @default(uuid())
   tattooStudioName String
+  description  String
   cnpj         String        @unique
   userId       String        @unique
   addressId    String        @unique
@@ -56,4 +57,20 @@ model TattooStudio {
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @default(now())
   deletedAt    DateTime?
+  additionalInformation TattooStudioAdditionalInformation[]
+}
+
+enum TattooStudioInformationKind {
+  STANDARD_FACILITIES
+  AMENITIES
+  ACCESSIBILITY
+}
+model TattooStudioAdditionalInformation {
+  id           String        @id @default(uuid())
+  kind         TattooStudioInformationKind
+  description  String
+  tattooStudioId    String
+  tattooStudio TattooStudio  @relation(fields: [tattooStudioId], references: [id])
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @default(now())
 }

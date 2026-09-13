@@ -42,9 +42,19 @@ export type TattooStudioProps = {
     cnpj: string;
     userId: string;
     address: Address;
+    description?: string,
+    additionalInformation?: TattooStudioAdditionalInformationItem[],
     createdAt?: Date;
     updatedAt?: Date;
     deletedAt?: Date | null;
+}
+
+export type TattooStudioAdditionalInformationItem = {
+    id: string;
+    kind: string;
+    description: string;
+    createdAt: Date;
+    updatedAt: Date;
 }
 
 export class TattooStudio {
@@ -53,6 +63,8 @@ export class TattooStudio {
     public readonly tattooStudioName: string;
     public readonly cnpj: string;
     public readonly address: Address;
+    public readonly description: string;
+    public readonly additionalInformation: TattooStudioAdditionalInformationItem[];
     public readonly createdAt: Date;
     public readonly updatedAt: Date;
     public readonly deletedAt: Date | null;
@@ -63,6 +75,8 @@ export class TattooStudio {
         this.cnpj = props.cnpj;
         this.userId = props.userId;
         this.address = props.address
+        this.description = props.description;
+        this.additionalInformation = props.additionalInformation;
         this.createdAt = props.createdAt;
         this.updatedAt = props.updatedAt;
         this.deletedAt = props.deletedAt;
@@ -84,9 +98,11 @@ export class TattooStudio {
             cnpj: cnpj,
             userId: props.userId,
             address: props.address,
+            description: props.description ?? "",
+            additionalInformation: props.additionalInformation ?? [],
             createdAt: props.createdAt ?? new Date,
             updatedAt: props.updatedAt ?? new Date,
-            deletedAt: props.deletedAt ?? new Date ?? null,
+            deletedAt: props.deletedAt ?? null,
         })
     }
 }

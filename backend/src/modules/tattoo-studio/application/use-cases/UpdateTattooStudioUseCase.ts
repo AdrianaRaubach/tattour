@@ -43,6 +43,7 @@ export class UpdateTattooStudioUseCase {
             userId: existing.userId,
             tattooStudioName: request.tattooStudioName,
             address,
+            description: existing.description,
             cnpj: cnpj,
             createdAt: existing.createdAt 
         });
