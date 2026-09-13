@@ -78,6 +78,8 @@ export class PrismaTattooStudioRepository implements TattooStudioRepository {
                     }
                 },
                 updatedAt: studio.updatedAt,
+                deletedAt: studio.deletedAt,
+
             },
             include: { address: true },
         });

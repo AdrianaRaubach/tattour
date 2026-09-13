@@ -77,6 +77,7 @@ export class PrismaTattooArtistRepository implements TattooArtistRepository {
                     }
                 },
                 updatedAt: artist.updatedAt,
+                deletedAt: artist.deletedAt,
             },
             include: { address: true },
         });

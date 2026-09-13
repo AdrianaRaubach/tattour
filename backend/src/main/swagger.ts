@@ -410,6 +410,94 @@ export const swaggerSpec = {
           },
         }
       }
+    },
+    "/users/{userId}/tattoo-artist": {
+      put: {
+        tags: ["TattooArtist"],
+        summary: "Adiciona perfil de tatuador a um usuário existente",
+        security: [],
+        parameters: [
+          { name: "userId", in: "path", required: true, schema: { type: "string" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["name", "cpf", "address"],
+                properties: {
+                  name: { type: "string", example: "Atemporal" },
+                  cpf: { type: "string", example: "12345678900" },
+                  address: { $ref: "#/components/schemas/AddressInput" }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          "201": {
+            description: "Perfil de tatuador adicionado com sucesso",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/TattooArtistResponse" } } }
+          },
+          "400": {
+            description: "Dados inválidos",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } }
+          },
+          "404": {
+            description: "Usuário não encontrado",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } }
+          },
+          "409": {
+            description: "CPF já está em uso",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } }
+          }
+        }
+      }
+    },
+    "/users/{userId}/tattoo-studio": {
+      put: {
+        tags: ["TattooStudio"],
+        summary: "Adicionar perfil de estúdio a usuário existente",
+        security: [],
+        parameters: [
+          { name: "userId", in: "path", required: true, schema: { type: "string" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["tattooStudioName", "cnpj", "address"],
+                properties: {
+                  tattooStudioName: { type: "string", example: "Atemporal" },
+                  cnpj: { type: "string", example: "12345678900" },
+                  address: { $ref: "#/components/schemas/AddressInput" }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          "201": {
+            description: "Perfil de estúdio adicionado com sucesso",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/TattooStudioResponse" } } }
+          },
+          "400": {
+            description: "Dados inválidos",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } }
+          },
+          "404": {
+            description: "Usuário não encontrado",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } }
+          },
+          "409": {
+            description: "CNPJ já está em uso",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } }
+          }
+        }
+      }
     }
   }
 };
