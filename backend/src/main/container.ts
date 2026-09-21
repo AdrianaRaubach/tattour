@@ -32,6 +32,9 @@ import { AddTattooStudioUseCase } from "../modules/tattoo-studio/application/use
 import { AddTattooStudioController } from "../modules/tattoo-studio/interfaces/http/controllers/AddTattooStudioController.js";
 import { UpdateTattooStudioInformationUseCase } from "../modules/tattoo-studio/application/use-cases/UpdateTattooStudioInformationUseCase.js";
 import { UpdateTattooStudioInformationController } from "../modules/tattoo-studio/interfaces/http/controllers/UpdateTattooStudioInformationController.js";
+import { CreateVacanciesUseCase } from "../modules/vacancy/application/use-cases/CreateVacanciesUseCase.js";
+import { PrismaVacancyRepository } from "../modules/vacancy/infrastructure/repositories/PrismaVacancyRepository.js";
+import { CreateVacanciesController } from "../modules/vacancy/interfaces/http/controllers/CreateVacanciesController.js";
 
 export const makeDependencies = () => {
   const userRepository = new PrismaUserRepository();
@@ -84,6 +87,10 @@ export const makeDependencies = () => {
   const loginUseCase = new LoginUseCase(userRepository, passwordHasher, tokenService);
   const loginController = new LoginController(loginUseCase);
 
+  const vacancyRepository = new PrismaVacancyRepository();
+  const createVacancyUseCase = new CreateVacanciesUseCase(tattooStudioRepository, vacancyRepository);
+  const createVacancyController = new CreateVacanciesController(createVacancyUseCase)
+
 
   return {
     registerTattooArtistController,
@@ -99,6 +106,7 @@ export const makeDependencies = () => {
     deleteTattooArtistController,
     addTattooArtistController,
     addTattooStudioController,
-    updateTattooStudioInformationController
+    updateTattooStudioInformationController,
+    createVacancyController,
   };
 };

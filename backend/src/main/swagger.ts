@@ -1,3 +1,5 @@
+import { nullable } from "zod";
+
 export const swaggerSpec = {
   openapi: "3.0.0",
   info: {
@@ -97,6 +99,21 @@ export const swaggerSpec = {
           cnpj: { type: "string" },
           email: { type: "string" },
           address: { $ref: "#/components/schemas/AddressInput" },
+          createdAt: { type: "string", format: "date-time" },
+          updatedAt: { type: "string", format: "date-time" }
+        }
+      },
+      VacancyResponse: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          date: { type: "string", format: "date" },
+          startTime: { type: "string", exemple: "09:00" },
+          endTime: { type: "string", exemple: "18:00" },
+          percentageValue: { type: "number", nullable: true },
+          dailyRate: { type: "number", nullable: true },
+          tattooStudioId: { type: "string" },
+          infrastructureIds: { type: "array", items: { type: "string" } },
           createdAt: { type: "string", format: "date-time" },
           updatedAt: { type: "string", format: "date-time" }
         }
@@ -556,6 +573,54 @@ export const swaggerSpec = {
           }
         }
       }
-    }
+    },
+    "/tattoo-studio/:id/create-vacancies": {
+      post: {
+        tags: ["Vacancies"],
+        summary: "Criar vagas em lote",
+        security: [],
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string" } }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["dateMode", "startTime", "endTime", "quantityPerDate", "infrastructureIds"],
+                description: "Se dateMode for ALL_DAYS ou BUSSINES_DAYS, informe startDate/endDate. Se for SPECIFIC_DATES, informe dates (array). Inform percentageValue e/ou dailyRate (pelo menos um).",
+                properties: {
+                  dateMode: { type: "string", enum: ["ALL_DAYS", "BUSINESS_DAYS", "SPECIFIC_DATES"] },
+                  startDate: { type: "string", format: "date", example: "2026-10-01" },
+                  endDate: { type: "string", format: "date", example: "2026-10-01" },
+                  dates: { type: "array", items: { type: "string", format: "date", example: "2026-10-01" } },
+                  startTime: { type: "string", example: "09:00" },
+                  endTime: { type: "string", example: "18:00" },
+                  quantityPerDate: { type: "number",  example: 3 },
+                  percentageValue: { type: "number", nullable: true, example: 15 },
+                  dailyRate: { type: "number", nullable: true, example: 150 },
+                  infrastructureIds: { type: "array", items: { type: "string"} },
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          "201": {
+            description: "Vagas criadas com sucesso",
+            content: { "application/json": { schema: { type: "array", items: { $ref: "#/components/schemas/VacancyResponse" } } } }
+          },
+          "400": {
+            description: "Dados inválidos",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } }
+          },
+          "404": {
+            description: "Estúdio não encontrado",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } }
+          }
+        }
+      }
+    },
   }
 };

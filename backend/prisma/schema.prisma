@@ -58,6 +58,7 @@ model TattooStudio {
   updatedAt    DateTime      @default(now())
   deletedAt    DateTime?
   additionalInformation TattooStudioAdditionalInformation[]
+  vacancies    Vacancy[]
 }
 
 enum TattooStudioInformationKind {
@@ -69,6 +70,21 @@ model TattooStudioAdditionalInformation {
   id           String        @id @default(uuid())
   kind         TattooStudioInformationKind
   description  String
+  tattooStudioId    String
+  tattooStudio TattooStudio  @relation(fields: [tattooStudioId], references: [id])
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @default(now())
+  vacancies    Vacancy[]     @relation("VacancyInfrastructure")
+}
+
+model Vacancy {
+  id           String        @id @default(uuid())
+  date         DateTime
+  startTime    String
+  endTime      String
+  percentageValue Decimal?   @db.Decimal(5, 2)
+  dailyRate   Decimal?   @db.Decimal(5, 2)
+  infrastructure  TattooStudioAdditionalInformation[] @relation("VacancyInfrastructure")
   tattooStudioId    String
   tattooStudio TattooStudio  @relation(fields: [tattooStudioId], references: [id])
   createdAt    DateTime      @default(now())

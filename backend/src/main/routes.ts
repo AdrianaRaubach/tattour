@@ -29,5 +29,7 @@ export const createRoutes = (dependencies: AppDependencies): Router => {
 
   router.post("/login", asyncHandler(dependencies.loginController.handle));
 
+  router.post("/tattoo-studio/:id/create-vacancies", asyncHandler(dependencies.createVacancyController.handle))
+
   return router;
 };
