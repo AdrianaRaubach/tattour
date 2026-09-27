@@ -10,10 +10,10 @@ function toDomain(row: any): Vacancy {
         date: row.date,
         startTime: row.startTime,
         endTime: row.endTime,
-        percentageValue: row.percentageValue,
-        dailyRate: row.dailyRate,
+        percentageValue: row.percentageValue != null ? Number(row.percentageValue) : null,
+        dailyRate: row.dailyRate != null ? Number(row.dailyRate) : null,
         tattooStudioId: row.tattooStudioId,
-        infrastructureIds: (row.infrastructure).map((item: any) => item.id),
+        infrastructureIds: (row.infrastructure ?? []).map((item: any) => item.id),
         createdAt: row.createdAt,
         updatedAt: row.updatedAt,
     }
@@ -85,7 +85,7 @@ export class PrismaVacancyRepository implements VacancyRepository {
                     gte: dailyRateMin,
                     lte: dailyRateMax
                 },
-                tatooStudio: {
+                tattooStudio: {
                     deletedAt: null,
                 },
                 AND: [
@@ -94,11 +94,10 @@ export class PrismaVacancyRepository implements VacancyRepository {
                             some: {
                                 kind: "STANDARD_FACILITIES" as const,
                                 description: { equals: description, mode: "insensitive" as const },
-                                active: true
                             }
                         }
                     })),
-                    ...(studioInformations).map(( kind, description) => ({
+                    ...(studioInformations).map(({ kind, description }) => ({
                         tattooStudio: {
                             additionalInformation: {
                                 some: {
@@ -111,7 +110,7 @@ export class PrismaVacancyRepository implements VacancyRepository {
                     })),
                 ],
             },
-            include: { infrastructure: true, tatooStudio: true }
+            include: { infrastructure: true }
         })
         return rows.map(toDomain)
     }

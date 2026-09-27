@@ -83,7 +83,7 @@ model Vacancy {
   date         DateTime
   startTime    String
   endTime      String
-  percentageValue Decimal?   @db.Decimal(5, 2)
+  percentageValue Decimal?   @db.Decimal(8, 2)
   dailyRate   Decimal?   @db.Decimal(5, 2)
   infrastructure  TattooStudioAdditionalInformation[] @relation("VacancyInfrastructure")
   tattooStudioId    String

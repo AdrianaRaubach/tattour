@@ -15,7 +15,6 @@ export class ListVacancyUseCase {
         percentageMax?: number,
         dailyRateMin?: number,
         dailyRateMax?: number,
-        infrastructureIds?: string[],
         additionalInformations?: InformationFilter[];
     }): Promise<Vacancy[]> {
 

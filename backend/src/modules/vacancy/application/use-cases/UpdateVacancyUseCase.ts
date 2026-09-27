@@ -13,7 +13,7 @@ const schema = z.object ({
     endTime: z.string().regex(/^\d{2}:\d{2}$/, "Informe o horário no formato HH:mm."),
     percentageValue: z.number().nullable().optional(),
     dailyRate: z.number().nullable().optional(),
-    insfrastructureIds: z.array(z.string().uuid())
+    infrastructureIds: z.array(z.string().uuid())
 }).refine(
     (data) => data.percentageValue != null || data.dailyRate != null,
     { message: "Informe ao menos um tipo de cobrança!" }

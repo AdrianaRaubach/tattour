@@ -155,12 +155,12 @@ export class PrismaTattooStudioRepository implements TattooStudioRepository {
         );
         
         await prisma.$transaction(async (tx) => {
-            await tx.tatooStudio.update({
+            await tx.tattooStudio.update({
                 where: { id: tattooStudioId },
                 data: { description },
             });
 
-            const existing = await tx.tattooStudioAdditionalInfomation.findMany({
+            const existing = await tx.tattooStudioAdditionalInformation.findMany({
                 where: { tattooStudioId },
             });
 
@@ -176,23 +176,23 @@ export class PrismaTattooStudioRepository implements TattooStudioRepository {
                 .map((item) => item!.id)
 
             const toCreate = [...incoming]
-            .filter(([key]) => !existingKeys.has(key))
+            .filter(([key]) => !existingByKey.has(key))
             .map(([,item]) => ({ tattooStudioId, ...item }));
             
             if(toDeactivate.length) {
-                await tx.tattooStudioAdditionalInfomation.updateMany({
+                await tx.tattooStudioAdditionalInformation.updateMany({
                     where: { id: { in: toDeactivate } }, data: { active: false },
                 });
             }
             
             if(toReactivate.length) {
-                await tx.tattooStudioAdditionalInfomation.updateMany({
+                await tx.tattooStudioAdditionalInformation.updateMany({
                     where: { id: { in: toReactivate } }, data: { active: true },
                 });
             }
 
             if(toCreate.length) {
-                await tx.tattooStudioAdditionalInfomation.createMany({ data: toCreate });
+                await tx.tattooStudioAdditionalInformation.createMany({ data: toCreate });
             }
             
         })

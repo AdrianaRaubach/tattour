@@ -10,7 +10,7 @@ const commonFields = {
     quantityPerDate: z.number().int().positive("Informe uma quantidade de vagas válida"),
     percentageValue: z.number().nullable().optional(),
     dailyRate: z.number().nullable().optional(),
-    insfrastructureIds: z.array(z.string().uuid())
+    infrastructureIds: z.array(z.string().uuid())
 }
 
 const schema = z.discriminatedUnion("dateMode", [
@@ -49,8 +49,8 @@ export class CreateVacanciesUseCase {
         }
         const data = result.data;
 
-        const isValidInfrastructure = data.insfrastructureIds.every((id:string) => 
-            studio.additionalInformation.some((info:any) => info.id === id && info.kind === "STANDARD_FACILITIES")
+        const isValidInfrastructure = data.infrastructureIds.every((id:string) => 
+            studio.additionalInformation.some((info:any) => info.id === id && info.kind && info.active === "STANDARD_FACILITIES")
         );
         if (!isValidInfrastructure) {
             throw new InvalidInfrastructureError()
@@ -68,7 +68,7 @@ export class CreateVacanciesUseCase {
                     percentageValue: data.percentageValue,
                     dailyRate: data.dailyRate,
                     tattooStudioId,
-                    infrastructureIds: data.insfrastructureIds
+                    infrastructureIds: data.infrastructureIds
                 }))
             }
         }
@@ -86,7 +86,7 @@ export class CreateVacanciesUseCase {
         const end = new Date(data.endDate)
 
         while (current <= end) {
-            const dayOfWeek = current.getDay();
+            const dayOfWeek = current.getUTCDay();
             const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
 
             if (data.dateMode === "ALL_DAYS" || !isWeekend) {
