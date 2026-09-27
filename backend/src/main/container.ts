@@ -35,6 +35,18 @@ import { UpdateTattooStudioInformationController } from "../modules/tattoo-studi
 import { CreateVacanciesUseCase } from "../modules/vacancy/application/use-cases/CreateVacanciesUseCase.js";
 import { PrismaVacancyRepository } from "../modules/vacancy/infrastructure/repositories/PrismaVacancyRepository.js";
 import { CreateVacanciesController } from "../modules/vacancy/interfaces/http/controllers/CreateVacanciesController.js";
+import { UpdateVacancyUseCase } from "../modules/vacancy/application/use-cases/UpdateVacancyUseCase.js";
+import { UpdateVacancyController } from "../modules/vacancy/interfaces/http/controllers/UpdateVacancyController.js";
+import { ListVacancyController } from "../modules/vacancy/interfaces/http/controllers/ListVacancyController.js";
+import { ListVacancyUseCase } from "../modules/vacancy/application/use-cases/ListVacancyUseCase.js";
+import { ListVacancyByDateRangeAndTattooStudioUseCase } from "../modules/vacancy/application/use-cases/ListVacancyByDateRangeAndTattooStudioUseCase.js";
+import { ListVacancyByDateRangeAndTattooStudioController } from "../modules/vacancy/interfaces/http/controllers/ListVacancyByDateRangeAndTattooStudioController.js";
+import { ListVacancyByTattooStudioUseCase } from "../modules/vacancy/application/use-cases/ListVacancyByTattooStudioUseCase.js";
+import { ListVacancyByTattooStudioController } from "../modules/vacancy/interfaces/http/controllers/ListVacancyByTattooStudioController.js";
+import { DeleteVacancyUseCase } from "../modules/vacancy/application/use-cases/DeleteVacancyUseCase.js";
+import { DeleteVacancyController } from "../modules/vacancy/interfaces/http/controllers/DeleteVacancyController.js";
+import { GetVacancyUseCase } from "../modules/vacancy/application/use-cases/GetVacancyUseCase.js";
+import { GetVacancyController } from "../modules/vacancy/interfaces/http/controllers/GetVacancyController.js";
 
 export const makeDependencies = () => {
   const userRepository = new PrismaUserRepository();
@@ -45,41 +57,30 @@ export const makeDependencies = () => {
   const tattooArtistRepository = new PrismaTattooArtistRepository();
   const registerTattooArtistUseCase = new RegisterTattooArtistUseCase(createUserUseCase, tattooArtistRepository);
   const registerTattooArtistController = new RegisterTattooArtistController(registerTattooArtistUseCase)
-
   const listTattooArtistsUseCase = new ListTattooArtistsUseCase(tattooArtistRepository)
   const listTattooArtistsController = new ListTattooArtistsController(listTattooArtistsUseCase)
-
   const getTattooArtistsUseCase = new GetTattooArtistUseCase(tattooArtistRepository)
   const getTattooArtistController = new GetTattooArtistController(getTattooArtistsUseCase)
-
   const updateTattooArtistUseCase = new UpdateTattooArtistUseCase(tattooArtistRepository);
   const updateTattooArtistController = new UpdateTattooArtistController(updateTattooArtistUseCase);
-
   const deleteTattooArtistUseCase = new DeleteTattooArtistUseCase(tattooArtistRepository);
   const deleteTattooArtistController = new DeleteTattooArtistController(deleteTattooArtistUseCase);
-
   const addTattooArtistUseCase = new AddTattooArtistUseCase(userRepository, tattooArtistRepository);
   const addTattooArtistController = new AddTattooArtistController(addTattooArtistUseCase);
 
   const tattooStudioRepository = new PrismaTattooStudioRepository();
   const registerTattooStudioUseCase = new RegisterTattooStudioUseCase(createUserUseCase, tattooStudioRepository);
   const registerTattooStudioController = new RegisterTattooStudioController(registerTattooStudioUseCase)
-
   const listTattooStudioUseCase = new ListTattooStudioUseCase(tattooStudioRepository)
   const listTattooStudioController = new ListTattooStudioController(listTattooStudioUseCase)
-
   const getTattooStudioUseCase = new GetTattooStudioUseCase(tattooStudioRepository)
   const getTattooStudioController = new GetTattooStudioController(getTattooStudioUseCase)
-  
   const updateTattooStudioUseCase = new UpdateTattooStudioUseCase(tattooStudioRepository);
   const updateTattooStudioController = new UpdateTattooStudioController(updateTattooStudioUseCase);
-
   const deleteTattooStudioUseCase = new DeleteTattooStudioUseCase(tattooStudioRepository);
   const deleteTattooStudioController = new DeleteTattooStudioController(deleteTattooStudioUseCase);
-
   const addTattooStudioUseCase = new AddTattooStudioUseCase(userRepository, tattooStudioRepository);
   const addTattooStudioController = new AddTattooStudioController(addTattooStudioUseCase);
-
   const updateTattooStudioInformationUseCase = new UpdateTattooStudioInformationUseCase(tattooStudioRepository);
   const updateTattooStudioInformationController = new UpdateTattooStudioInformationController(updateTattooStudioInformationUseCase);
 
@@ -89,7 +90,19 @@ export const makeDependencies = () => {
 
   const vacancyRepository = new PrismaVacancyRepository();
   const createVacancyUseCase = new CreateVacanciesUseCase(tattooStudioRepository, vacancyRepository);
-  const createVacancyController = new CreateVacanciesController(createVacancyUseCase)
+  const createVacanciesController = new CreateVacanciesController(createVacancyUseCase);
+  const updateVacancyUseCase = new UpdateVacancyUseCase(tattooStudioRepository, vacancyRepository);
+  const updateVacancyController = new UpdateVacancyController(updateVacancyUseCase);
+  const getVacancyUseCase = new GetVacancyUseCase(vacancyRepository);
+  const getVacancyController = new GetVacancyController(getVacancyUseCase);
+  const listVacancyUseCase = new ListVacancyUseCase(vacancyRepository);
+  const listVacancyController = new ListVacancyController(listVacancyUseCase);
+  const listVacancyByDateRangeAndTattooStudioUseCase = new ListVacancyByDateRangeAndTattooStudioUseCase(vacancyRepository);
+  const listVacancyByDateRangeAndTattooStudioController = new ListVacancyByDateRangeAndTattooStudioController(listVacancyByDateRangeAndTattooStudioUseCase);
+  const listVacancyByTattooStudioUseCase = new ListVacancyByTattooStudioUseCase(vacancyRepository);
+  const listVacancyByTattooStudioController = new ListVacancyByTattooStudioController(listVacancyByTattooStudioUseCase);
+  const deleteVacancyUseCase = new DeleteVacancyUseCase(vacancyRepository);
+  const deleteVacancyController = new DeleteVacancyController(deleteVacancyUseCase);
 
 
   return {
@@ -107,6 +120,12 @@ export const makeDependencies = () => {
     addTattooArtistController,
     addTattooStudioController,
     updateTattooStudioInformationController,
-    createVacancyController,
+    createVacanciesController,
+    updateVacancyController,
+    listVacancyByDateRangeAndTattooStudioController,
+    listVacancyByTattooStudioController,
+    listVacancyController,
+    deleteVacancyController,
+    getVacancyController,
   };
 };

@@ -49,7 +49,7 @@ export class CreateVacanciesUseCase {
         }
         const data = result.data;
 
-        const isValidInfrastructure = data.insfrastructureIds.every((id) => 
+        const isValidInfrastructure = data.insfrastructureIds.every((id:string) => 
             studio.additionalInformation.some((info:any) => info.id === id && info.kind === "STANDARD_FACILITIES")
         );
         if (!isValidInfrastructure) {
@@ -78,7 +78,7 @@ export class CreateVacanciesUseCase {
 
     private generateDates(data: z.infer<typeof schema>): Date[] {
         if (data.dateMode === "SPECIFIC_DATES") {
-            return data.dates.map((d) => new Date(d));
+            return data.dates.map((d:string) => new Date(d));
         }
 
         const dates: Date[] = [];
@@ -93,7 +93,7 @@ export class CreateVacanciesUseCase {
                 dates.push(new Date(current));
             }
 
-            current.setDate(current.getDate() + 1)
+            current.setUTCDate(current.getUTCDate() + 1)
         }
         return dates;
     }

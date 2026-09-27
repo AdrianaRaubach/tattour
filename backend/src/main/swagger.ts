@@ -574,7 +574,7 @@ export const swaggerSpec = {
         }
       }
     },
-    "/tattoo-studio/:id/create-vacancies": {
+    "/tattoo-studio/{id}/create-vacancies": {
       post: {
         tags: ["Vacancies"],
         summary: "Criar vagas em lote",

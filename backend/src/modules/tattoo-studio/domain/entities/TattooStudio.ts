@@ -53,6 +53,7 @@ export type TattooStudioAdditionalInformationItem = {
     id: string;
     kind: string;
     description: string;
+    active: boolean;
     createdAt: Date;
     updatedAt: Date;
 }

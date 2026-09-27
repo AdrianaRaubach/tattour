@@ -27,6 +27,7 @@ function toDomain(row: any): TattooStudio {
             id: item.id,
             kind: item.kind,
             description: item.description,
+            active: item.active,
             createdAt: item.createdAt,
             updatedAt: item.updatedAt,
 
@@ -142,13 +143,60 @@ export class PrismaTattooStudioRepository implements TattooStudioRepository {
         description: string,
         additionalInformation: { kind: TattooStudioInformationKind; description: string}[]
     ): Promise<void> {
-        await prisma.$transaction([
-            prisma.tattooStudio.update({ where: { id: tattooStudioId }, data: { description } }),
-            prisma.tattooStudioAdditionalInformation.deleteMany({ where: { tattooStudioId } }),
-            prisma.tattooStudioAdditionalInformation.createMany({ 
-                data: additionalInformation.map((item) => ({ tattooStudioId, ...item }))
-            }),
-        ])
+
+        const keyOf = (item: { kind: string; description: string }) =>
+            `${item.kind}:${item.description.trim().toLocaleLowerCase()}`;
+
+        const incoming = new Map(
+            additionalInformation.map((item) => [
+                keyOf(item),
+                { kind: item.kind, description: item.description.trim() },
+            ])
+        );
+        
+        await prisma.$transaction(async (tx) => {
+            await tx.tatooStudio.update({
+                where: { id: tattooStudioId },
+                data: { description },
+            });
+
+            const existing = await tx.tattooStudioAdditionalInfomation.findMany({
+                where: { tattooStudioId },
+            });
+
+            const existingByKey = new Map(existing.map((item) => [keyOf(item), item]));
+
+            const toDeactivate = existing
+                .filter((item) => item.active && !incoming.has(keyOf(item)))
+                .map((item) => item.id);
+                
+            const toReactivate = [...incoming.keys()]
+                .map((key) => existingByKey.get(key))
+                .filter((item) => item && !item.active)
+                .map((item) => item!.id)
+
+            const toCreate = [...incoming]
+            .filter(([key]) => !existingKeys.has(key))
+            .map(([,item]) => ({ tattooStudioId, ...item }));
+            
+            if(toDeactivate.length) {
+                await tx.tattooStudioAdditionalInfomation.updateMany({
+                    where: { id: { in: toDeactivate } }, data: { active: false },
+                });
+            }
+            
+            if(toReactivate.length) {
+                await tx.tattooStudioAdditionalInfomation.updateMany({
+                    where: { id: { in: toReactivate } }, data: { active: true },
+                });
+            }
+
+            if(toCreate.length) {
+                await tx.tattooStudioAdditionalInfomation.createMany({ data: toCreate });
+            }
+            
+        })
+    
     }
 
 }

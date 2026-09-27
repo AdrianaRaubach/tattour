@@ -18,5 +18,4 @@ export class DeleteTattooStudioController {
 
             throw error;
         }
-
     }}

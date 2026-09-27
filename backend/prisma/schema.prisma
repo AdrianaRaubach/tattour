@@ -72,6 +72,7 @@ model TattooStudioAdditionalInformation {
   description  String
   tattooStudioId    String
   tattooStudio TattooStudio  @relation(fields: [tattooStudioId], references: [id])
+  active       Boolean       @default(true)
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @default(now())
   vacancies    Vacancy[]     @relation("VacancyInfrastructure")

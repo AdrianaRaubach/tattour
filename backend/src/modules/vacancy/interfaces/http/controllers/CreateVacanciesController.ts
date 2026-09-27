@@ -10,10 +10,10 @@ export class CreateVacanciesController {
   constructor(private readonly createVacanciesUseCase: CreateVacanciesUseCase) {}
 
   handle = async (request: Request, response: Response): Promise<Response> => {
-    const { id } = request.params;
+    const { tattooStudioId } = request.params;
 
     try {
-      const vacancies = await this.createVacanciesUseCase.execute(id, request.body)
+      const vacancies = await this.createVacanciesUseCase.execute(tattooStudioId, request.body)
       return response.status(201).json(
         vacancies.map((vacancy) => ({
             id: vacancy.id,
