@@ -1,3 +1,4 @@
+import { createAuthMiddleware } from "../shared/http/authMiddleware.js";
 import { GetTattooArtistUseCase } from "../modules/tattoo-artist/application/use-cases/GetTattooArtistUseCase.js";
 import { ListTattooArtistsUseCase } from "../modules/tattoo-artist/application/use-cases/ListTattooArtistsUseCase.js";
 import { RegisterTattooArtistUseCase } from "../modules/tattoo-artist/application/use-cases/RegisterTattooArtistUseCase.js";
@@ -51,8 +52,12 @@ import { GetVacancyController } from "../modules/vacancy/interfaces/http/control
 export const makeDependencies = () => {
   const userRepository = new PrismaUserRepository();
   const passwordHasher = new BcryptPasswordHasher();
+  const tokenService = new JwtTokenService();
+  const authMiddleware = createAuthMiddleware(tokenService);
 
   const createUserUseCase = new CreateUserUseCase(userRepository, passwordHasher);
+  const loginUseCase = new LoginUseCase(userRepository, passwordHasher, tokenService);
+  const loginController = new LoginController(loginUseCase);
   
   const tattooArtistRepository = new PrismaTattooArtistRepository();
   const registerTattooArtistUseCase = new RegisterTattooArtistUseCase(createUserUseCase, tattooArtistRepository);
@@ -84,10 +89,6 @@ export const makeDependencies = () => {
   const updateTattooStudioInformationUseCase = new UpdateTattooStudioInformationUseCase(tattooStudioRepository);
   const updateTattooStudioInformationController = new UpdateTattooStudioInformationController(updateTattooStudioInformationUseCase);
 
-  const tokenService = new JwtTokenService();
-  const loginUseCase = new LoginUseCase(userRepository, passwordHasher, tokenService);
-  const loginController = new LoginController(loginUseCase);
-
   const vacancyRepository = new PrismaVacancyRepository();
   const createVacancyUseCase = new CreateVacanciesUseCase(tattooStudioRepository, vacancyRepository);
   const createVacanciesController = new CreateVacanciesController(createVacancyUseCase);
@@ -106,6 +107,7 @@ export const makeDependencies = () => {
 
 
   return {
+    authMiddleware,
     registerTattooArtistController,
     listTattooArtistsController,
     getTattooArtistController,
