@@ -1,0 +1,25 @@
+import { Pressable, Text, StyleSheet } from "react-native";
+import { useTheme } from "@/hooks/use-theme";
+
+export interface ItemProps {
+    label: string;
+    selected?: boolean;
+    onPress: () => void;
+}
+
+export function Item({ label, onPress, selected }: ItemProps) {
+    const theme = useTheme();
+    return (
+        <Pressable
+            onPress={onPress}
+            style={[styles.item,{borderColor: theme.backgroundElement}, selected?{ backgroundColor: theme.backgroundSelected } : {backgroundColor: theme.background}]}
+        >
+            <Text style={[selected? {color: theme.textSelected, fontWeight:"700"} : {color: theme.text, fontWeight:"700"} ]}>{label}</Text>
+        </Pressable>
+
+    );
+}
+
+const styles = StyleSheet.create({
+    item: { padding: 12, borderRadius: 20, alignItems:"center", borderWidth: 1, width: "48%" },
+});
