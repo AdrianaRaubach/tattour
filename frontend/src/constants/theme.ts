@@ -8,20 +8,20 @@ import '@/global.css';
 import { Platform } from 'react-native';
 
 export const Colors = {
-  light: {
+  dark: {
     text: '#4C5666',
     background: '#ffffff',
     backgroundElement: '#6155F5',
     backgroundSelected: '#8279eb)',
     textSecondary: '#60646C',
     textBtn: '#ffffff',
-    backgroundInput: '#cdcdcd',
+    backgroundInput: '#f6f6f6',
     backgroundCard: '#cdcdcd',
     textInput: '#1e1e1ecb',
     textSelected: '#1e1e1ecb',
-    placeholder: '#cdcdcd'
+    placeholder: '#60646C'
   },
-  dark: {
+  light: {
     text: '#ffffff',
     background: '#000000',
     backgroundElement: '#6155F5',
@@ -32,7 +32,7 @@ export const Colors = {
     backgroundCard: '#1e1e1ecb',
     textInput: '#cdcdcd',
     textSelected: '#cdcdcd',
-    placeholder: '#1e1e1ecb'
+    placeholder: '#60646C'
   },
 } as const;
 

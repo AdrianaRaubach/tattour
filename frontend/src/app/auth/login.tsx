@@ -5,6 +5,10 @@ import { Button } from '@/components/Button';
 import { FormInput } from '@/components/FormInput';
 import { router } from "expo-router";
 import { useTheme } from "@/hooks/use-theme";
+import { api, ApiError} from "@/services/api"
+import { useAuth } from "@/hooks/use-auth"
+import { loginSchema } from '@/validations/loginSchema';
+import { zodValidate } from '@/validations/zodValidate';
 
 type LoginValues = {
   email: string;
@@ -13,30 +17,28 @@ type LoginValues = {
 
 export default function LoginScreen() {
   const theme = useTheme();
+  const { login } = useAuth();
+
   return (
     <ScrollView contentContainerStyle={[styles.container, { backgroundColor: theme.background}]}>
       <Formik<LoginValues>
         initialValues={{ email: "", password: ""}}
-        validate={(values) => {
-          const errors: FormikErrors<LoginValues> = {};
-          if (!values.email) {
-            errors.email = "Informe o e-mail";
-          } else if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email)) {
-            errors.email = "E-mail inválido"
+        validate={zodValidate(loginSchema)}
+        onSubmit={async (values, { setSubmitting, setStatus }) => {
+          try {
+            const { token, user } = await api.login(values.email, values.password);
+            await login({ token, userId: user.id, email: user.email });
+            router.push("/tattoo-studio/home")
+          } catch (error) {
+            setStatus(error instanceof ApiError ? error.message: "Erro de conexão. Tente novamente.")
+          } finally {
+            setSubmitting(false);
           }
-          if (!values.password) {
-            errors.password = "Informe a senha"
-          }
-          return errors;
-        }}
-        onSubmit={(values, { setSubmitting }) => {
-          console.log(values)
-          router.push("/tattoo-studio/home")
-          setSubmitting(false);
         }}
       >
-        {({ handleChange, handleBlur, handleSubmit, values, errors, touched, isSubmitting}) => (
+        {({ handleChange, handleBlur, handleSubmit, values, errors, touched, isSubmitting, status}) => (
           <View>
+            {status && <Text style={{ color: "red", textAlign: "center", marginBottom: 12 }}>{status}</Text>}
             <FormInput
               label='E-mail'
               autoCapitalize='none'

@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import { ScrollView, View, StyleSheet, Text, TextInput } from "react-native";
 import { router } from "expo-router";
 import { useTheme } from "@/hooks/use-theme";
-import { FontAwesome6 } from '@expo/vector-icons';
-import { ItemsCard } from '@/components/ItemsCard';
+import { CardSelectItems } from '@/components/CardSelectItems';
 import { Button } from '@/components/Button';
 
 export default function VerifyScreen() {
@@ -35,30 +34,31 @@ export default function VerifyScreen() {
   return (
     <ScrollView contentContainerStyle={[styles.container, {backgroundColor: theme.background}]}>
       <View style={[{backgroundColor: theme.background, borderRadius: 18, borderColor: theme.backgroundElement, borderWidth: 1, shadowColor: theme.backgroundElement, shadowOpacity: 0.5, gap: 15, padding:10 }]}>
-        <ItemsCard 
+        <CardSelectItems 
           title='Estrutura padrão' 
           items={STANDARD_FACILITIES}
           selectedItems={selectedFacilities}
           onToggleItem={toggleFacilities}
         />
-        <ItemsCard 
+        <CardSelectItems 
           title='Comodidades' 
           items={AMENITIES}
           selectedItems={selectedAmenities}
           onToggleItem={toggleAmenities}
         />
-        <ItemsCard 
+        <CardSelectItems 
           title='Acessibilidade' 
           items={ACCESSIBILITY}
           selectedItems={selectedAccessibility}
           onToggleItem={toggleAccessibility}
         />
-        <Text>Fale um pouco do seu estúdio</Text>
+        <Text style={[{ color: theme.backgroundElement, fontWeight:"700", fontSize: 20}]}>Fale um pouco do seu estúdio</Text>
         <TextInput
           multiline
           numberOfLines={5}
           placeholder='Conte um pouco sobre o seu estúdio...'
           style={[styles.textarea, {borderColor: theme.textSecondary, backgroundColor: theme.backgroundInput, color: theme.textInput}]}
+          placeholderTextColor={theme.placeholder}
           onChangeText={setDescription}
           value={description}
         />

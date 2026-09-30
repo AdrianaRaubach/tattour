@@ -6,32 +6,21 @@ import { FormInput } from '@/components/FormInput';
 import { router } from "expo-router";
 import { useTheme } from "@/hooks/use-theme";
 import { FormHeader } from "@/components/FormHeader"
+import { SegmentedToggle } from '@/components/SegmentToggle';
+import { registerSchema, type RegisterFormValues } from "@/validations/registerShema"
+import { zodValidate } from '@/validations/zodValidate';
+import { api, ApiError} from "@/services/api"
+import { useAuth } from "@/hooks/use-auth"
 
-type RegisterProps = {
-  kind: string;
-  name: string;
-  cpf: string;
-  tattooStudioName: string,
-  cnpj: string,
-  email: string;
-  password: string;
-  confirmPassword: string;
-  zipCode: string;
-  city: string;
-  state: string;
-  neighborhood: string;
-  street: string;
-  number: string;
-  complement: string;
-}
 
 export default function RegisterScreen() {
   const theme = useTheme();
+  const { login } = useAuth();
   
   return (
     <ScrollView contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
       <FormHeader title="Criar conta" description="Prencha seus dados para começar"/>
-      <Formik<RegisterProps>
+      <Formik<RegisterFormValues>
         initialValues={{ 
           kind: "tattooArtist", 
           name: "", 
@@ -49,70 +38,101 @@ export default function RegisterScreen() {
           number: "",
           complement: "",
         }}
-        validate={(values) => {
-          const errors: FormikErrors<RegisterProps> = {};
-          if (!values.email) {
-            errors.email = "Informe o e-mail";
-          } else if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email)) {
-            errors.email = "E-mail inválido"
+        validate={zodValidate(registerSchema)}
+        onSubmit={async (values, { setSubmitting, setStatus }) => {
+          const address = {
+            zipCode: values.zipCode,
+            state: values.state,
+            city: values.city,
+            neighborhood: values.neighborhood,
+            street: values.street,
+            number: values.number,
+            complement: values.complement || undefined,
+          };
+
+          try {
+            if (values.kind === "tattooStudio") {
+              await api.registerTattooStudio({
+                tattooStudioName: values.tattooStudioName,
+                email: values.email,
+                cnpj: values.cnpj,
+                password: values.password,
+                address,
+              });
+            } else {
+              await api.registerTattooArtist({
+                name: values.name,
+                email: values.email,
+                cpf: values.cpf,
+                password: values.password,
+                address,
+              });
+            }
+
+            router.push("/auth/login");
+          } catch (error) {
+            setStatus(error instanceof ApiError ? error.message : "Erro de conexão. Tente novamente.");
+          } finally {
+            setSubmitting(false);
           }
-          if (!values.password) {
-            errors.password = "Informe a senha"
-          }
-          return errors;
-        }}
-        onSubmit={(values, { setSubmitting }) => {
-          console.log(values);
-          setSubmitting(false);
         }}
       >
-        {({ handleChange, handleBlur, handleSubmit, values, errors, touched, isSubmitting}) => (
+        {({ handleChange, handleBlur, setFieldValue, handleSubmit, values, errors, touched, isSubmitting}) => (
           <View>
-            <FormInput
-              label='Tipo da conta'
-              autoCapitalize='none'
-              onChangeText={handleChange("kind")}
-              onBlur={handleBlur('kind')}
+            <SegmentedToggle
+              label="Tipo da conta"
+              options={[
+                { label: "Tatuador", value: "tattooArtist" },
+                { label: "Estúdio", value: "tattooStudio" },
+              ]}
               value={values.kind}
-              error={errors.kind}
-              touched={touched.kind}
+              onChange={(v) => setFieldValue("kind", v)}
             />
-            <FormInput
-              label='Nome completo'
-              autoCapitalize='none'
-              onChangeText={handleChange("name")}
-              onBlur={handleBlur('name')}
-              value={values.name}
-              error={errors.name}
-              touched={touched.name}
-            />
-            <FormInput
-              label='CPF'
-              autoCapitalize='none'
-              onChangeText={handleChange("cpf")}
-              onBlur={handleBlur('cpf')}
-              value={values.cpf}
-              error={errors.cpf}
-              touched={touched.cpf}
-            />
-            <FormInput
-              label='Nome do estúdio'
-              autoCapitalize='none'
-              onChangeText={handleChange("tattooStudioName")}
-              onBlur={handleBlur('tattooStudioName')}
-              value={values.tattooStudioName}
-              error={errors.tattooStudioName}
-              touched={touched.tattooStudioName}
-            />
-            <FormInput
-              label='Cnpj'
-              autoCapitalize='none'
-              onChangeText={handleChange("cnpj")}
-              onBlur={handleBlur('cnpj')}
-              value={values.cnpj}
-              error={errors.cnpj}
-              touched={touched.cnpj}
-            />
+
+          {values.kind === "tattooArtist" && (
+            <>
+              <FormInput
+                label='Nome completo'
+                autoCapitalize='none'
+                onChangeText={handleChange("name")}
+                onBlur={handleBlur('name')}
+                value={values.name}
+                error={errors.name}
+                touched={touched.name}
+              />
+              <FormInput
+                label='CPF'
+                autoCapitalize='none'
+                onChangeText={handleChange("cpf")}
+                onBlur={handleBlur('cpf')}
+                value={values.cpf}
+                error={errors.cpf}
+                touched={touched.cpf}
+                />
+              </>
+            )}
+            {values.kind === "tattooStudio" && (
+              <>
+                <FormInput
+                  label='Nome do estúdio'
+                  autoCapitalize='none'
+                  onChangeText={handleChange("tattooStudioName")}
+                  onBlur={handleBlur('tattooStudioName')}
+                  value={values.tattooStudioName}
+                  error={errors.tattooStudioName}
+                  touched={touched.tattooStudioName}
+                  />
+                <FormInput
+                  label='Cnpj'
+                  autoCapitalize='none'
+                  onChangeText={handleChange("cnpj")}
+                  onBlur={handleBlur('cnpj')}
+                  value={values.cnpj}
+                  error={errors.cnpj}
+                  touched={touched.cnpj}
+                  />
+              </>
+            )}
             <FormInput
               label='E-mail'
               autoCapitalize='none'

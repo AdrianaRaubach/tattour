@@ -6,41 +6,22 @@ import { FormInput } from '@/components/FormInput';
 import { router } from "expo-router";
 import { useTheme } from "@/hooks/use-theme";
 import { FormHeader } from "@/components/FormHeader"
+import { SegmentedToggle } from '@/components/SegmentToggle';
+import { addTattooStudioSchema, type AddTattooStudioValues } from "@/validations/addTattooStudioSchema"
+import { zodValidate } from '@/validations/zodValidate';
 
-type RegisterProps = {
-  kind: string;
-  name: string;
-  cpf: string;
-  tattooStudioName: string,
-  cnpj: string,
-  email: string;
-  password: string;
-  confirmPassword: string;
-  zipCode: string;
-  city: string;
-  state: string;
-  neighborhood: string;
-  street: string;
-  number: string;
-  complement: string;
-}
 
-export default function AddTattooStudio() {
+export default function RegisterScreen() {
   const theme = useTheme();
   
   return (
     <ScrollView contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
       <FormHeader title="Criar conta" description="Prencha seus dados para começar"/>
-      <Formik<RegisterProps>
+      <Formik<AddTattooStudioValues>
         initialValues={{ 
-          kind: "tattooArtist", 
-          name: "", 
-          cpf: "", 
+          kind: "tattooStudio", 
           tattooStudioName: "", 
-          cnpj: "", 
-          email: "", 
-          password: "", 
-          confirmPassword: "",
+          cnpj: "",
           zipCode: "",
           city: "",
           street: "",
@@ -49,98 +30,46 @@ export default function AddTattooStudio() {
           number: "",
           complement: "",
         }}
-        validate={(values) => {
-          const errors: FormikErrors<RegisterProps> = {};
-          if (!values.email) {
-            errors.email = "Informe o e-mail";
-          } else if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email)) {
-            errors.email = "E-mail inválido"
-          }
-          if (!values.password) {
-            errors.password = "Informe a senha"
-          }
-          return errors;
-        }}
+        validate={zodValidate(addTattooStudioSchema)}
         onSubmit={(values, { setSubmitting }) => {
           console.log(values);
           setSubmitting(false);
         }}
       >
-        {({ handleChange, handleBlur, handleSubmit, values, errors, touched, isSubmitting}) => (
+        {({ handleChange, handleBlur, setFieldValue, handleSubmit, values, errors, touched, isSubmitting}) => (
           <View>
-            <FormInput
-              label='Tipo da conta'
-              autoCapitalize='none'
-              onChangeText={handleChange("kind")}
-              onBlur={handleBlur('kind')}
+            <SegmentedToggle
+              label="Tipo da conta"
+              options={[
+                { label: "Tatuador", value: "tattooArtist" },
+                { label: "Estúdio", value: "tattooStudio" },
+              ]}
               value={values.kind}
-              error={errors.kind}
-              touched={touched.kind}
+              onChange={(v) => setFieldValue("kind", v)}
             />
-            <FormInput
-              label='Nome completo'
-              autoCapitalize='none'
-              onChangeText={handleChange("name")}
-              onBlur={handleBlur('name')}
-              value={values.name}
-              error={errors.name}
-              touched={touched.name}
-            />
-            <FormInput
-              label='CPF'
-              autoCapitalize='none'
-              onChangeText={handleChange("cpf")}
-              onBlur={handleBlur('cpf')}
-              value={values.cpf}
-              error={errors.cpf}
-              touched={touched.cpf}
-            />
-            <FormInput
-              label='Nome do estúdio'
-              autoCapitalize='none'
-              onChangeText={handleChange("tattooStudioName")}
-              onBlur={handleBlur('tattooStudioName')}
-              value={values.tattooStudioName}
-              error={errors.tattooStudioName}
-              touched={touched.tattooStudioName}
-            />
-            <FormInput
-              label='Cnpj'
-              autoCapitalize='none'
-              onChangeText={handleChange("cnpj")}
-              onBlur={handleBlur('cnpj')}
-              value={values.cnpj}
-              error={errors.cnpj}
-              touched={touched.cnpj}
-            />
-            <FormInput
-              label='E-mail'
-              autoCapitalize='none'
-              keyboardType='email-address'
-              onChangeText={handleChange("email")}
-              onBlur={handleBlur('email')}
-              value={values.email}
-              error={errors.email}
-              touched={touched.email}
-            />
-            <FormInput
-              label='Senha'
-              secureTextEntry
-              onChangeText={handleChange("password")}
-              onBlur={handleBlur('password')}
-              value={values.password}
-              error={errors.password}
-              touched={touched.password}
-            />
-            <FormInput
-              label='Confirmar senha'
-              secureTextEntry
-              onChangeText={handleChange("confirmPassword")}
-              onBlur={handleBlur('confirmPassword')}
-              value={values.confirmPassword}
-              error={errors.confirmPassword}
-              touched={touched.confirmPassword}
-            />
+            {values.kind === "tattooStudio" && (
+              <>
+                <FormInput
+                  label='Nome do estúdio'
+                  autoCapitalize='none'
+                  onChangeText={handleChange("tattooStudioName")}
+                  onBlur={handleBlur('tattooStudioName')}
+                  value={values.tattooStudioName}
+                  error={errors.tattooStudioName}
+                  touched={touched.tattooStudioName}
+                  />
+                <FormInput
+                  label='Cnpj'
+                  autoCapitalize='none'
+                  onChangeText={handleChange("cnpj")}
+                  onBlur={handleBlur('cnpj')}
+                  value={values.cnpj}
+                  error={errors.cnpj}
+                  touched={touched.cnpj}
+                  />
+              </>
+            )}
+            <Text style={[styles.label, { color: theme.text, fontSize: 14}]}>ENDEREÇO PESSOAL</Text>
             <FormInput
               label='CEP'
               autoCapitalize='none'
@@ -204,7 +133,7 @@ export default function AddTattooStudio() {
               error={errors.complement}
               touched={touched.complement}
             />
-            <Button label='Cadastrar' onPress={()=> handleSubmit()} disabled={isSubmitting}></Button>
+            <Button label='Salvar alterações' onPress={()=> handleSubmit()} disabled={isSubmitting}></Button>
 
           </View>
         )}
@@ -216,4 +145,5 @@ export default function AddTattooStudio() {
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, justifyContent: "center", padding: 24, gap: 40 },
+  label: { fontSize: 14, fontWeight: "600", marginBottom: 6 },
 })

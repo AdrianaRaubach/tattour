@@ -1,13 +1,13 @@
 import { Pressable, Text, StyleSheet } from "react-native";
 import { useTheme } from "@/hooks/use-theme";
 
-export interface ItemProps {
+export interface SelectItemProps {
     label: string;
     selected?: boolean;
     onPress: () => void;
 }
 
-export function Item({ label, onPress, selected }: ItemProps) {
+export function SelectItem({ label, onPress, selected }: SelectItemProps) {
     const theme = useTheme();
     return (
         <Pressable

@@ -1,15 +1,15 @@
 import { View, Text, StyleSheet } from "react-native";
 import { useTheme } from "@/hooks/use-theme";
-import { Item } from "@/components/Item"
+import { SelectItem } from "@/components/SelectItem"
 
-interface ItemsCardProps {
+interface CardSelectItemsProps {
     title: string;
     items: string[];
     selectedItems : string[];
     onToggleItem: (item: string) => void;
 }
 
-export function ItemsCard({ title, items, selectedItems, onToggleItem }: ItemsCardProps) {
+export function CardSelectItems({ title, items, selectedItems, onToggleItem }: CardSelectItemsProps) {
     const theme = useTheme();
     return (
         <View
@@ -18,7 +18,7 @@ export function ItemsCard({ title, items, selectedItems, onToggleItem }: ItemsCa
             <Text style={[{ color: theme.backgroundElement, fontWeight:"700", fontSize: 20}]}>{title}</Text>
             <View style={styles.itemsWrap}>
                 {items.map((item) => (
-                    <Item 
+                    <SelectItem 
                         label={item}
                         key={item}
                         selected={selectedItems.includes(item)}

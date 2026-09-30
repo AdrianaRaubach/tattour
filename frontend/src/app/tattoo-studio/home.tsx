@@ -12,7 +12,7 @@ export default function LoginScreen() {
       <CardHome icon='user-check' label='Faça a verificação de identidade' onPress={() => router.push("/tattoo-studio/verify")}/>
       <CardHome icon='plus' label='Adicionar informações' onPress={() => router.push("/tattoo-studio/add-information")}/>
       <CardHome icon='images' label='Adicionar fotos' onPress={() => router.push("/tattoo-studio/verify")}/>
-      <CardHome icon='calendar-days' label='Gerenciar vagas' onPress={() => router.push("/tattoo-studio/verify")}/>
+      <CardHome icon='calendar-days' label='Gerenciar vagas' onPress={() => router.push("/tattoo-studio/vacancy-manager")}/>
     </ScrollView>
   );
 }
