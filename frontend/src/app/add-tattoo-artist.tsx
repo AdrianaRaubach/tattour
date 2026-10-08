@@ -139,7 +139,7 @@ export default function AddTattooArtistScreen() {
           </View>
         )}
       </Formik>
-      <Text style={[{color: theme.text, fontWeight: 700, textAlign: 'center', fontSize:18}]}>Já tem uma conta? <Text style={[{color: theme.backgroundElement, fontWeight: 700}]} onPress={() => router.push("/auth/login")}>Entrar</Text></Text>
+      <Text style={[{color: theme.text, fontWeight: 700, textAlign: 'center', fontSize:18}]}>Já tem uma conta? <Text style={[{color: theme.backgroundElement, fontWeight: 700}]} onPress={() => router.replace("/auth/login")}>Entrar</Text></Text>
     </ScrollView>
   );
 }

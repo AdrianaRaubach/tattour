@@ -69,7 +69,7 @@ export default function RegisterScreen() {
               });
             }
 
-            router.push("/auth/login");
+            router.replace("/auth/login");
           } catch (error) {
             setStatus(error instanceof ApiError ? error.message : "Erro de conexão. Tente novamente.");
           } finally {

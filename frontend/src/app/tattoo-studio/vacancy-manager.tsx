@@ -235,7 +235,7 @@ export default function VacancyManagerScreen() {
                 disabled={isSubmitting}
                 onPress={() => {
                   handleSubmit();
-                  router.push("/tattoo-studio/home");
+                  router.replace("/home");
                 }}
               />
             </View>

@@ -11,7 +11,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <PaperProvider>
         <AuthProvider>
-          <Stack />
+          <Stack screenOptions={{ headerShown: false }} />
         </AuthProvider>
       </PaperProvider>
     </SafeAreaProvider>

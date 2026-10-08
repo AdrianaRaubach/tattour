@@ -62,7 +62,7 @@ export default function VerifyScreen() {
           onChangeText={setDescription}
           value={description}
         />
-        <Button label='Salvar' onPress={() => router.push("/tattoo-studio/home")}/>
+        <Button label='Salvar' onPress={() => router.replace("/home")}/>
       </View>
     </ScrollView>
   );

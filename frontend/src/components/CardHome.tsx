@@ -27,5 +27,5 @@ export function CardHome({ label, onPress, disabled, icon }: CardHomeProps) {
 }
 
 const styles = StyleSheet.create({
-    card: { padding: 15, borderRadius: 15, alignItems:"center", alignContent: "center"},
+    card: { padding: 15, borderRadius: 15, alignItems:"center", alignContent: "center", boxShadow: "#f2f2f2"},
 });

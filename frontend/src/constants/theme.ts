@@ -16,7 +16,7 @@ export const Colors = {
     textSecondary: '#60646C',
     textBtn: '#ffffff',
     backgroundInput: '#f6f6f6',
-    backgroundCard: '#cdcdcd',
+    backgroundCard: '#fbfbfb',
     textInput: '#1e1e1ecb',
     textSelected: '#1e1e1ecb',
     placeholder: '#60646C'

@@ -28,7 +28,7 @@ export default function LoginScreen() {
           try {
             const { token, user } = await api.login(values.email, values.password);
             await login({ token, userId: user.id, email: user.email });
-            router.push("/tattoo-studio/home")
+            router.replace("/home")
           } catch (error) {
             setStatus(error instanceof ApiError ? error.message: "Erro de conexão. Tente novamente.")
           } finally {
