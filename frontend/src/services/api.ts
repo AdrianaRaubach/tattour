@@ -52,7 +52,12 @@ type Address = {
     complement?: string;
 }
 
-type LoginResponse = { token: string; user: { id: string; email: string } };
+type LoginResponse = { 
+    token: string; 
+    user: { id: string; email: string };
+    tattooStudioId: string | null;
+    tattooArtistId: string | null;
+};
 
 export const api = {
     registerTattooStudio: (data: { tattooStudioName: string; email: string; cnpj: string; password: string; address: Address }) =>

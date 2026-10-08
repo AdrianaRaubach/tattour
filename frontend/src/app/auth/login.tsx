@@ -26,8 +26,8 @@ export default function LoginScreen() {
         validate={zodValidate(loginSchema)}
         onSubmit={async (values, { setSubmitting, setStatus }) => {
           try {
-            const { token, user } = await api.login(values.email, values.password);
-            await login({ token, userId: user.id, email: user.email });
+            const { token, user, tattooStudioId, tattooArtistId } = await api.login(values.email, values.password);
+            await login({ token, userId: user.id, email: user.email, tattooStudioId, tattooArtistId });
             router.replace("/home")
           } catch (error) {
             setStatus(error instanceof ApiError ? error.message: "Erro de conexão. Tente novamente.")

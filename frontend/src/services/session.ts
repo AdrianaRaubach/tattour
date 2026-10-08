@@ -2,7 +2,13 @@ import * as SecureStore from "expo-secure-store";
 
 const SESSION_KEY = "tattour_session";
 
-export type Session = { token: string; userId: string; email: string };
+export type Session = { 
+    token: string; 
+    userId: string; 
+    email: string;
+    tattooStudioId: string | null;
+    tattooArtistId: string | null;
+};
 
 export async function saveSession(session: Session): Promise<void> {
     await SecureStore.setItemAsync(SESSION_KEY, JSON.stringify(session));
