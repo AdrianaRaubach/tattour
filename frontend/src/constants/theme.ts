@@ -12,7 +12,7 @@ export const Colors = {
     text: '#4C5666',
     background: '#ffffff',
     backgroundElement: '#6155F5',
-    backgroundSelected: '#8279eb)',
+    backgroundSelected: '#8279eb',
     textSecondary: '#60646C',
     textBtn: '#ffffff',
     backgroundInput: '#f6f6f6',

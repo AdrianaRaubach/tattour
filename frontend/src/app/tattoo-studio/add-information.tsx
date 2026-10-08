@@ -12,9 +12,9 @@ export default function VerifyScreen() {
   const [selectedAccessibility, setSelectedAccessibility] = useState<string[]>([]);
   const [description, setDescription] = useState<string>()
 
-  const STANDARD_FACILITIES = ["Maca", "Apoio de braço", "Carrinho auxiliar"]
-  const AMENITIES = ["Televisão", "Sala de espera"]
-  const ACCESSIBILITY = ["Banheiro adaptado", "Rampas de acesso"]
+  const STANDARD_FACILITIES = ["Maca", "Apoio de braço", "Carrinho auxiliar", "Luminária", "Lavatório", "Lâmina", "Papel toalha", "Luvas"]
+  const AMENITIES = ["Televisão", "Sala de espera", "Frigobar", "Microondas", "Ar condicionado", "Recepção", "Armário", "Banheiros", "Wi-fi", "Estacionamento"]
+  const ACCESSIBILITY = ["Banheiro adaptado", "Rampas de acesso", "Elevador/Plataforma", "Piso tátil", "Portas e corredores com largura mínima de 80 cm"]
 
   function toggleFacilities(item:string) {
     setSelectedFacilities((prev) =>

@@ -56,8 +56,6 @@ export const makeDependencies = () => {
   const authMiddleware = createAuthMiddleware(tokenService);
 
   const createUserUseCase = new CreateUserUseCase(userRepository, passwordHasher);
-  const loginUseCase = new LoginUseCase(userRepository, passwordHasher, tokenService);
-  const loginController = new LoginController(loginUseCase);
   
   const tattooArtistRepository = new PrismaTattooArtistRepository();
   const registerTattooArtistUseCase = new RegisterTattooArtistUseCase(createUserUseCase, tattooArtistRepository);
@@ -88,6 +86,9 @@ export const makeDependencies = () => {
   const addTattooStudioController = new AddTattooStudioController(addTattooStudioUseCase);
   const updateTattooStudioInformationUseCase = new UpdateTattooStudioInformationUseCase(tattooStudioRepository);
   const updateTattooStudioInformationController = new UpdateTattooStudioInformationController(updateTattooStudioInformationUseCase);
+
+  const loginUseCase = new LoginUseCase(userRepository, tattooArtistRepository, tattooStudioRepository, passwordHasher, tokenService);
+  const loginController = new LoginController(loginUseCase);
 
   const vacancyRepository = new PrismaVacancyRepository();
   const createVacancyUseCase = new CreateVacanciesUseCase(tattooStudioRepository, vacancyRepository);

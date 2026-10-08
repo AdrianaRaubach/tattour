@@ -9,10 +9,12 @@ export class LoginController {
         const { email, password } = request.body;
 
         try {
-            const {user, token } = await this.loginUseCase.execute({ email, password});
+            const { user, token, tattooStudioId, tattooArtistId } = await this.loginUseCase.execute({ email, password});
             return response.status(200).json({
                 token,
-                user: { id: user.id, email: user.email }
+                user: { id: user.id, email: user.email },
+                tattooStudioId,
+                tattooArtistId,
             });
         } catch (error) {
             if (error instanceof InvalidCredentialsError) {

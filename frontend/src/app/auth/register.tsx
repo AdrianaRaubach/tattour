@@ -77,7 +77,7 @@ export default function RegisterScreen() {
           }
         }}
       >
-        {({ handleChange, handleBlur, setFieldValue, handleSubmit, values, errors, touched, isSubmitting}) => (
+        {({ handleChange, handleBlur, setFieldValue, handleSubmit, values, errors, touched, isSubmitting, status}) => (
           <View>
             <SegmentedToggle
               label="Tipo da conta"
@@ -224,8 +224,8 @@ export default function RegisterScreen() {
               error={errors.complement}
               touched={touched.complement}
             />
+            {status && <Text style={{ color: "red", textAlign: "center", marginBottom: 12 }}>{status}</Text>}
             <Button label='Cadastrar' onPress={()=> handleSubmit()} disabled={isSubmitting}></Button>
-
           </View>
         )}
       </Formik>
