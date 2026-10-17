@@ -1,74 +1,161 @@
-import React, { useState } from 'react';
-import { ScrollView, View, StyleSheet, Text, TextInput } from "react-native";
-import { router } from "expo-router";
+import React, { useEffect, useState } from "react";
+import { ScrollView, View, StyleSheet, Text } from "react-native";
+import { Formik } from "formik";
 import { useTheme } from "@/hooks/use-theme";
-import { CardSelectItems } from '@/components/CardSelectItems';
-import { Button } from '@/components/Button';
+import { useAuth } from "@/hooks/use-auth";
+import { CardSelectItems } from "@/components/CardSelectItems";
+import { FormInput } from "@/components/FormInput";
+import { Button } from "@/components/Button";
+import { api, ApiError } from "@/services/api";
+import { router } from "expo-router";
 
-export default function VerifyScreen() {
+const STANDARD_FACILITIES = ["Maca", "Apoio de braço", "Carrinho auxiliar", "Luminária", "Lavatório", "Lâmina", "Papel toalha", "Luvas"];
+const AMENITIES = ["Televisão", "Sala de espera", "Frigobar", "Microondas", "Ar condicionado", "Recepção", "Armário", "Banheiros", "Wi-fi", "Estacionamento"];
+const ACCESSIBILITY = ["Banheiro adaptado", "Rampas de acesso", "Elevador/Plataforma", "Piso tátil", "Portas e corredores com largura mínima de 80 cm"];
+
+type AddInformationValues = {
+  description: string;
+  standardFacilities: string[];
+  amenities: string[];
+  accessibility: string[];
+};
+
+function toggle(list: string[], item: string) {
+  return list.includes(item) ? list.filter((i) => i !== item) : [...list, item];
+}
+
+function extractSelected(
+  info: { kind: string; description: string; active: boolean }[],
+  kind: string,
+  options: string[]
+) {
+  const activeDescriptions = info
+    .filter((item) => item.kind === kind && item.active)
+    .map((item) => item.description.toLowerCase());
+  return options.filter((option) => activeDescriptions.includes(option.toLowerCase()));
+}
+
+export default function AddInformationScreen() {
   const theme = useTheme();
-  const [selectedFacilities, setSelectedFacilities] = useState<string[]>([]);
-  const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
-  const [selectedAccessibility, setSelectedAccessibility] = useState<string[]>([]);
-  const [description, setDescription] = useState<string>()
+  const { session } = useAuth();
+  const [initialValues, setInitialValues] = useState<AddInformationValues | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  const STANDARD_FACILITIES = ["Maca", "Apoio de braço", "Carrinho auxiliar", "Luminária", "Lavatório", "Lâmina", "Papel toalha", "Luvas"]
-  const AMENITIES = ["Televisão", "Sala de espera", "Frigobar", "Microondas", "Ar condicionado", "Recepção", "Armário", "Banheiros", "Wi-fi", "Estacionamento"]
-  const ACCESSIBILITY = ["Banheiro adaptado", "Rampas de acesso", "Elevador/Plataforma", "Piso tátil", "Portas e corredores com largura mínima de 80 cm"]
+  useEffect(() => {
+    if (!session?.tattooStudioId) return;
 
-  function toggleFacilities(item:string) {
-    setSelectedFacilities((prev) =>
-      prev.includes(item) ? prev.filter((i) => i !== item) : [...prev, item]
-    );
-  }
-  function toggleAmenities(item:string) {
-    setSelectedAmenities((prev) =>
-      prev.includes(item) ? prev.filter((i) => i !== item) : [...prev, item]
-    );
-  }
-  function toggleAccessibility(item:string) {
-    setSelectedAccessibility((prev) =>
-      prev.includes(item) ? prev.filter((i) => i !== item) : [...prev, item]
-    );
-  }
-  return (
-    <ScrollView contentContainerStyle={[styles.container, {backgroundColor: theme.background}]}>
-      <View style={[{backgroundColor: theme.background, borderRadius: 18, borderColor: theme.backgroundElement, borderWidth: 1, shadowColor: theme.backgroundElement, shadowOpacity: 0.5, gap: 15, padding:10 }]}>
-        <CardSelectItems 
-          title='Estrutura padrão' 
-          items={STANDARD_FACILITIES}
-          selectedItems={selectedFacilities}
-          onToggleItem={toggleFacilities}
-        />
-        <CardSelectItems 
-          title='Comodidades' 
-          items={AMENITIES}
-          selectedItems={selectedAmenities}
-          onToggleItem={toggleAmenities}
-        />
-        <CardSelectItems 
-          title='Acessibilidade' 
-          items={ACCESSIBILITY}
-          selectedItems={selectedAccessibility}
-          onToggleItem={toggleAccessibility}
-        />
-        <Text style={[{ color: theme.backgroundElement, fontWeight:"700", fontSize: 20}]}>Fale um pouco do seu estúdio</Text>
-        <TextInput
-          multiline
-          numberOfLines={5}
-          placeholder='Conte um pouco sobre o seu estúdio...'
-          style={[styles.textarea, {borderColor: theme.textSecondary, backgroundColor: theme.backgroundInput, color: theme.textInput}]}
-          placeholderTextColor={theme.placeholder}
-          onChangeText={setDescription}
-          value={description}
-        />
-        <Button label='Salvar' onPress={() => router.replace("/home")}/>
+    api.getTattooStudio(session.token, session.tattooStudioId)
+      .then((studio) => {
+        setInitialValues({
+          description: studio.description ?? "",
+          standardFacilities: extractSelected(studio.additionalInformation, "STANDARD_FACILITIES", STANDARD_FACILITIES),
+          amenities: extractSelected(studio.additionalInformation, "AMENITIES", AMENITIES),
+          accessibility: extractSelected(studio.additionalInformation, "ACCESSIBILITY", ACCESSIBILITY),
+        });
+      })
+      .catch((error) => {
+        setLoadError(error instanceof ApiError ? error.message : "Erro de conexão. Tente novamente.");
+      });
+  }, [session?.tattooStudioId]);
+
+  if (loadError) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <Text style={{ color: "red" }}>{loadError}</Text>
       </View>
+    );
+  }
+
+  if (!initialValues) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <Text>Carregando...</Text>
+      </View>
+    );
+  }
+
+  return (
+    <ScrollView contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
+      <Formik<AddInformationValues>
+        initialValues={initialValues}
+        onSubmit={async (values, { setSubmitting, setStatus }) => {
+          if (!session?.tattooStudioId) {
+            setStatus("Você precisa estar logado como estúdio para salvar informações.");
+            setSubmitting(false);
+            return;
+          }
+
+          const additionalInformation = [
+            ...values.standardFacilities.map((description) => ({ kind: "STANDARD_FACILITIES", description })),
+            ...values.amenities.map((description) => ({ kind: "AMENITIES", description })),
+            ...values.accessibility.map((description) => ({ kind: "ACCESSIBILITY", description })),
+          ];
+
+          try {
+            await api.updateTattooStudioInformation(session.token, session.tattooStudioId, {
+              description: values.description,
+              additionalInformation,
+            });
+            router.replace("/profile");
+          } catch (error) {
+            setStatus(error instanceof ApiError ? error.message : "Erro de conexão. Tente novamente.");
+          } finally {
+            setSubmitting(false);
+          }
+        }}
+      >
+        {({ values, handleChange, setFieldValue, handleSubmit, isSubmitting, status }) => (
+          <View
+            style={[{
+              backgroundColor: theme.background,
+              borderRadius: 18,
+              borderColor: theme.backgroundElement,
+              borderWidth: 1,
+              shadowColor: theme.backgroundElement,
+              shadowOpacity: 0.5,
+              gap: 15,
+              padding: 10,
+            }]}
+          >
+            {status && <Text style={{ color: "red", textAlign: "center" }}>{status}</Text>}
+
+            <CardSelectItems
+              title="Estrutura padrão"
+              items={STANDARD_FACILITIES}
+              selectedItems={values.standardFacilities}
+              onToggleItem={(item) => setFieldValue("standardFacilities", toggle(values.standardFacilities, item))}
+            />
+            <CardSelectItems
+              title="Comodidades"
+              items={AMENITIES}
+              selectedItems={values.amenities}
+              onToggleItem={(item) => setFieldValue("amenities", toggle(values.amenities, item))}
+            />
+            <CardSelectItems
+              title="Acessibilidade"
+              items={ACCESSIBILITY}
+              selectedItems={values.accessibility}
+              onToggleItem={(item) => setFieldValue("accessibility", toggle(values.accessibility, item))}
+            />
+
+            <FormInput
+              label="Fale um pouco do seu estúdio"
+              multiline
+              numberOfLines={5}
+              placeholder="Conte um pouco sobre o seu estúdio..."
+              style={{ height: 120, textAlignVertical: "top" }}
+              onChangeText={handleChange("description")}
+              value={values.description}
+            />
+
+            <Button label="Salvar" disabled={isSubmitting} onPress={() => handleSubmit()} />
+          </View>
+        )}
+      </Formik>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flexGrow: 1, padding: 25, justifyContent:'space-between'},
-  textarea: { borderWidth: 2, borderRadius: 15, padding: 15, height:200 },
-}) 
+  container: { flexGrow: 1, padding: 25, justifyContent: "space-between" },
+});

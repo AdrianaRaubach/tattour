@@ -27,6 +27,8 @@ async function apiRequest<T>(path: string, { method = "GET", body, token }: Requ
 
         });
     } catch (error) {
+        console.log("ERRO NO FETCH:", error);
+
         throw new ApiError(0, `Não foi possível conectar em ${API_URL}`)
     }
 
@@ -34,7 +36,10 @@ async function apiRequest<T>(path: string, { method = "GET", body, token }: Requ
 
     const dados = await response.json().catch(() => null);
 
+    console.log("teste", dados)
+
     if (!response.ok) {
+        console.log("ERRO API:", response.status, dados);
         throw new ApiError(response.status, dados?.message ?? `Erro ${response.status}`);
     }
 
@@ -59,6 +64,19 @@ type LoginResponse = {
     tattooArtistId: string | null;
 };
 
+type VacancyPayload = {
+    dateMode: "ALL_DAYS" | "BUSINESS_DAYS" | "SPECIFIC_DATES";
+    startDate?: string;
+    endDate?: string;
+    dates?: string[];
+    startTime: string;
+    endTime: string;
+    quantityPerDate: number;
+    dailyRate?: number;
+    percentageValue?: number;
+    infrastructureIds: string[];
+}
+
 export const api = {
     registerTattooStudio: (data: { tattooStudioName: string; email: string; cnpj: string; password: string; address: Address }) =>
         apiRequest<{ id: string; userId: string}>("/tattoo-studio/register", { method: 'POST', body: data }),
@@ -74,4 +92,25 @@ export const api = {
 
     login: (email: string, password: string) =>
         apiRequest<LoginResponse>("/login", { method: "POST", body: { email, password } }),
+
+    createVacancy: (token: string, tattooStudioId: string, data: VacancyPayload) => 
+            apiRequest(`/vacancies/${tattooStudioId}/create-vacancies`, { method: "POST", body: data, token }),
+
+    updateTattooStudioInformation: (
+        token: string,
+        tattooStudioId: string,
+        data: { description: string; additionalInformation: { kind: string; description: string }[] }
+    ) => 
+        apiRequest<void>(`/tattoo-studio/additional-information/${tattooStudioId}`, {
+            method: "PUT",
+            body: data,
+            token,
+    }),
+
+    getTattooStudio: (token: string, tattooStudioId: string) =>
+        apiRequest<{
+            description: string;
+            additionalInformation: { id: string, kind: string; description: string; active: boolean }[];
+        }>(`/tattoo-studio/${tattooStudioId}`, { token }),
+
 };

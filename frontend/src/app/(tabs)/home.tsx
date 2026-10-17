@@ -26,6 +26,11 @@ export default function HomeScreen() {
       <Text>Encontre o estúdio ideal para seu próximo guest</Text>
     );
   }
+  return(
+    <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+      <Text>Não encontramos um perfil para essa conta.</Text>
+    </View>
+  )
 }
 
 const styles = StyleSheet.create({

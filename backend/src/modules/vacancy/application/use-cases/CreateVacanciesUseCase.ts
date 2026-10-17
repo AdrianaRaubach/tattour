@@ -50,7 +50,7 @@ export class CreateVacanciesUseCase {
         const data = result.data;
 
         const isValidInfrastructure = data.infrastructureIds.every((id:string) => 
-            studio.additionalInformation.some((info:any) => info.id === id && info.kind && info.active === "STANDARD_FACILITIES")
+            studio.additionalInformation.some((info:any) => info.id === id && info.active && info.kind === "STANDARD_FACILITIES")
         );
         if (!isValidInfrastructure) {
             throw new InvalidInfrastructureError()

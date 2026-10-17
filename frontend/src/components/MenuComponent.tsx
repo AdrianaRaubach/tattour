@@ -1,0 +1,45 @@
+import * as React from 'react';
+import { View } from 'react-native';
+import { Menu } from 'react-native-paper';
+import { useAuth } from '@/hooks/use-auth';
+import { router } from 'expo-router';
+import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
+import { useTheme } from "@/hooks/use-theme";
+
+export default function MenuComponent() {
+  const { logout } = useAuth();
+  const theme = useTheme();
+
+  const renderIcon = (name: React.ComponentProps<typeof FontAwesome6>['name']) =>
+    ({ size }: { size: number }) => (
+      <FontAwesome6 name={name} size={size} color={theme.textSecondary} />
+    );
+
+  const itemStyle = { borderColor: theme.textSecondary, borderBottomWidth: 1, width: "100%", maxWidth: "100%" } as const;
+  const itemContentStyle = { maxWidth: "100%" } as const;
+  const itemTitleStyle = { fontSize: 16, color: theme.textSecondary };
+
+  return (
+    <View>
+      <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("user")} onPress={() => {}} title="Dados pessoais" />
+      <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("id-card")} onPress={() => {}} title="Verificação de identidade" />
+      <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("credit-card")} onPress={() => {}} title="Pagamento" />
+      <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("sliders")} onPress={() => {}} title="Preferências" />
+      <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("star")} onPress={() => {}} title="Avaliações" />
+      <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("clock-rotate-left")} onPress={() => {}} title="Histórico" />
+      <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("lock")} onPress={() => {}} title="Segurança" />
+      <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("right-left")} onPress={() => {}} title="Trocar de perfil" />
+      <Menu.Item
+        style={itemStyle}
+        contentStyle={itemContentStyle}
+        titleStyle={itemTitleStyle}
+        leadingIcon={renderIcon("arrow-right-from-bracket")}
+        onPress={async () => {
+          await logout();
+          router.push("/auth/login");
+        }}
+        title="Sair"
+      />
+    </View>
+  );
+}

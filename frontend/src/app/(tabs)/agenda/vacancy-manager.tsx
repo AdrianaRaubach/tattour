@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { ScrollView, View, StyleSheet, Text, Pressable } from "react-native";
 import { Formik } from "formik";
 import { router } from "expo-router";
@@ -11,8 +11,10 @@ import { InputItem } from "@/components/InputItem";
 import { Button } from "@/components/Button";
 import { TimeField } from "@/components/TimeField";
 import { DateField } from "@/components/DateField";
+import { api, ApiError } from "@/services/api";
+import { useAuth } from "@/hooks/use-auth";
 
-const FACILITIES = ["Maca", "Apoio de braço", "Carrinho auxiliar"];
+type Facility = { id: string; description: string };
 
 type VacancyFormValues = {
   dateMode: "ALL_DAYS" | "BUSINESS_DAYS" | "SPECIFIC_DATES";
@@ -46,7 +48,20 @@ const initialValues: VacancyFormValues = {
 
 export default function VacancyManagerScreen() {
   const theme = useTheme();
+  const { session } = useAuth();
   const [datesVisible, setDatesVisible] = useState(false);
+  const [facilities, setFacilities] = useState<Facility[]>([])
+
+  useEffect(() => {
+    if (!session?.tattooStudioId) return;
+
+    api.getTattooStudio(session.token, session.tattooStudioId).then((studio) => {
+      const active = studio.additionalInformation
+        .filter((item) => item.kind === "STANDARD_FACILITIES" && item.active)
+        .map((item) => ({ id: item.id, description: item.description }));
+      setFacilities(active);
+    })
+  }, [session?.tattooStudioId]);
 
   return (
     <ScrollView contentContainerStyle={[styles.container, { 
@@ -54,14 +69,43 @@ export default function VacancyManagerScreen() {
         }]}>
       <Formik<VacancyFormValues>
         initialValues={initialValues}
-        onSubmit={(values, { setSubmitting }) => {
-          // TODO: enviar para a API quando chegar a hora
-          console.log(values);
-          setSubmitting(false);
+         onSubmit={async (values, { setSubmitting, setStatus }) => {
+          if(!session?.tattooStudioId) {
+            setStatus("Você precisa estar logado como estúdio para criar vagas.")
+            setSubmitting(false);
+            return;
+          }
+          const infrastructureIds = values.infrastructureIds
+            .map((description) => facilities.find((f) => f.description === description)?.id)
+            .filter((id): id is string => Boolean(id));
+          const payload = {
+            dateMode: values.dateMode,
+            startTime: values.startTime,
+            endTime: values.endTime,
+            quantityPerDate: Number(values.quantityPerDate),
+            dailyRate: values.chargeByDailyRate ? Number(values.dailyRate) : undefined,
+            percentageValue: values.chargeByPercentage ? Number(values.percentageValue) : undefined,
+            infrastructureIds: infrastructureIds,
+            ...(values.dateMode === "SPECIFIC_DATES"
+              ? { dates: values.dates.map((d) => d.toISOString()) }
+              : {
+                startDate: values.startDate?.toISOString(),
+                endDate: values.endDate?.toISOString(),
+              }),
+          };
+          try {
+            await api.createVacancy(session.token, session.tattooStudioId, payload);
+            router.replace("/agenda")
+          } catch (error) {
+            setStatus(error instanceof ApiError ? error.message: "Erro de conexão. Tente novamente.")
+          } finally {
+            setSubmitting(false);
+          }
         }}
       >
-        {({ values, handleChange, setFieldValue, handleSubmit, isSubmitting }) => (
+        {({ values, handleChange, setFieldValue, handleSubmit, isSubmitting, status }) => (
           <View style={[{backgroundColor: theme.background, borderRadius: 18, borderColor: theme.backgroundElement, borderWidth: 1, shadowColor: theme.backgroundElement, shadowOpacity: 0.5, padding: 15, gap: 20 }]}>
+            {status && <Text style={{ color: "red", textAlign: "center", marginBottom: 12 }}>{status}</Text>}
             <View style={styles.section}>
               <Text style={[styles.sectionTitle, { color: theme.backgroundElement }]}>
                 Horário das vagas
@@ -219,7 +263,7 @@ export default function VacancyManagerScreen() {
             <View>
               <CardSelectItems
                 title="Estrutura disponibilizada"
-                items={FACILITIES}
+                items={facilities.map((f) => f.description)}
                 selectedItems={values.infrastructureIds}
                 onToggleItem={(item) =>
                   setFieldValue(
@@ -234,8 +278,7 @@ export default function VacancyManagerScreen() {
                 label="Confirmar"
                 disabled={isSubmitting}
                 onPress={() => {
-                  handleSubmit();
-                  router.replace("/home");
+                  handleSubmit()
                 }}
               />
             </View>

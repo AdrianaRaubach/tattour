@@ -27,7 +27,7 @@ export class LoginUseCase {
     
     async execute(request: LoginRequest): Promise<{ user: User; token: string, tattooStudioId: string | null, tattooArtistId: string | null }> {
         const email = request.email.trim().toLocaleLowerCase();
-        const user = await this.userRepository.findByEmail(request.email);
+        const user = await this.userRepository.findByEmail(email);
         if (!user) {
             throw new InvalidCredentialsError();
         }
@@ -38,12 +38,13 @@ export class LoginUseCase {
         }
         const [tattooArtist, tattooStudio] =  await Promise.all([
             this.tattooArtistRepository.findByUserId(user.id),
-            this.tattooArtistRepository.findByUserId(user.id)
+            this.tattooStudioRepository.findByUserId(user.id)
         ])
 
         const tattooArtistId = tattooArtist && !tattooArtist.deletedAt ? tattooArtist?.id : null;
         const tattooStudioId = tattooStudio && !tattooStudio.deletedAt ? tattooStudio?.id : null;
         const token = this.tokenService.sign({ userId: user.id });
+        console.log("LOGIN" , { userId: user.id, tattooArtist, tattooStudio, tattooArtistId, tattooStudioId})
 
         return { user, token, tattooStudioId , tattooArtistId };
     }
