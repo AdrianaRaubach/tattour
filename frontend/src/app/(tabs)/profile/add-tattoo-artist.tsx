@@ -32,7 +32,6 @@ export default function AddTattooArtistScreen() {
         }}
         validate={zodValidate(addTattooArtistSchema)}
         onSubmit={(values, { setSubmitting }) => {
-          console.log(values);
           setSubmitting(false);
         }}
       >

@@ -77,6 +77,16 @@ type VacancyPayload = {
     infrastructureIds: string[];
 }
 
+type VacancyListItem = {
+    id: string;
+    date: string;
+    startTime: string;
+    endTime: string;
+    percentageValue: number | null;
+    dailyRate: number | null;
+    infrastructureIds: string[];
+}
+
 export const api = {
     registerTattooStudio: (data: { tattooStudioName: string; email: string; cnpj: string; password: string; address: Address }) =>
         apiRequest<{ id: string; userId: string}>("/tattoo-studio/register", { method: 'POST', body: data }),
@@ -113,4 +123,7 @@ export const api = {
             additionalInformation: { id: string, kind: string; description: string; active: boolean }[];
         }>(`/tattoo-studio/${tattooStudioId}`, { token }),
 
+    listVacanciesByStudio: (token: string, tattooStudioId: string) => 
+        apiRequest<VacancyListItem[]>(`/vacancies/${tattooStudioId}/vacancies`, { token }),
+    
 };

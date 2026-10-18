@@ -15,7 +15,7 @@ export type RegisterTattooArtistRequest = {
 
 export class CpfAlreadyInUseError extends Error {
     constructor() {
-        super("E-mail já está em uso");
+        super("Cpf já está em uso");
     }
 }
 

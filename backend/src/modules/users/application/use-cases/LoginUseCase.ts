@@ -44,7 +44,6 @@ export class LoginUseCase {
         const tattooArtistId = tattooArtist && !tattooArtist.deletedAt ? tattooArtist?.id : null;
         const tattooStudioId = tattooStudio && !tattooStudio.deletedAt ? tattooStudio?.id : null;
         const token = this.tokenService.sign({ userId: user.id });
-        console.log("LOGIN" , { userId: user.id, tattooArtist, tattooStudio, tattooArtistId, tattooStudioId})
 
         return { user, token, tattooStudioId , tattooArtistId };
     }

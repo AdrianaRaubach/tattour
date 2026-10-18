@@ -7,7 +7,6 @@ export default function RootLayout() {
   const theme = useTheme()
   return(
     <View style={[{ flex: 1 , backgroundColor: theme.background}]}>
-      <Header/>
       <Stack screenOptions={{ headerShown: false }} />
     </View>
   )

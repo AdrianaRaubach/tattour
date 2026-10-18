@@ -19,7 +19,11 @@ export const Colors = {
     backgroundCard: '#fbfbfb',
     textInput: '#1e1e1ecb',
     textSelected: '#1e1e1ecb',
-    placeholder: '#60646C'
+    placeholder: '#60646C',
+    statusColorApproved: '#34A853',
+    statusColorPending: '#FBBC05',
+    statusColorAvaiable: '#4285F4',
+    statusColorCancelled: '#EA4335'
   },
   light: {
     text: '#ffffff',
@@ -32,7 +36,11 @@ export const Colors = {
     backgroundCard: '#1e1e1ecb',
     textInput: '#cdcdcd',
     textSelected: '#cdcdcd',
-    placeholder: '#60646C'
+    placeholder: '#60646C',
+    statusColorApproved: '#34A853',
+    statusColorPending: '#FBBC05',
+    statusColorAvaiable: '#4285F4',
+    statusColorCancelled: '#EA4335'
   },
 } as const;
 
