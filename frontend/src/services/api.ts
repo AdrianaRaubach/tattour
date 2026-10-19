@@ -87,6 +87,21 @@ type VacancyListItem = {
     infrastructureIds: string[];
 }
 
+export type VacancyWithStudio = VacancyListItem & {
+    tattooStudio: {
+        id: string;
+        tattooStudioName: string;
+        address: { city: string; state: string; neighborhood: string; street: string; number: string };
+    };
+}
+
+type VacancyFilters = {
+    startDate?: string;
+    endDate?: string;
+    city?: string;
+    state?: string;
+}
+
 export const api = {
     registerTattooStudio: (data: { tattooStudioName: string; email: string; cnpj: string; password: string; address: Address }) =>
         apiRequest<{ id: string; userId: string}>("/tattoo-studio/register", { method: 'POST', body: data }),
@@ -126,4 +141,13 @@ export const api = {
     listVacanciesByStudio: (token: string, tattooStudioId: string) => 
         apiRequest<VacancyListItem[]>(`/vacancies/${tattooStudioId}/vacancies`, { token }),
     
+    getTattooArtist: (token: string, tattooArtistId: string) => 
+        apiRequest<{ id: string, name: string; address: Address }>(`/tattoo-artist/${tattooArtistId}`, { token }),
+
+    listVacancies: (token: string, filters: VacancyFilters = {}) => {
+        const query = new URLSearchParams(
+            Object.entries(filters).filter(([, value]) => value != null) as [string, string][]
+        ).toString();
+        return apiRequest<VacancyWithStudio[]>(`/vacancies/list${query ? `?${query}` : ""}`, { token });
+    }
 };

@@ -9,9 +9,11 @@ const querySchema = z.object({
     percentageMax: z.coerce.number().optional(),
     dailyRateMin: z.coerce.number().optional(),
     dailyRateMax: z.coerce.number().optional(),
+    city: z.string().trim().min(1).optional(),
+    state: z.string().trim().min(1).optional(),
     additionalInformations: z.array(
         z.object({
-            kind: z.enum(["STANDATD_FACILITIES", "AMENITIES", "ACESSIBILITY"]),
+            kind: z.enum(["STANDARD_FACILITIES", "AMENITIES", "ACCESSIBILITY"]),
             description: z.string(),
         })
     ).optional(),
@@ -29,7 +31,7 @@ export class ListVacancyController {
 
         try {
             const listVacancies = await this.listVacancyUseCase.execute(
-                request.query
+                result.data
             )
             return response.status(200).json(listVacancies)
         } catch (error) {

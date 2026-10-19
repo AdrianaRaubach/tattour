@@ -2,7 +2,7 @@ import { prisma } from "../../../../shared/database/prisma.js";
 import type { Vacancy } from "../../domain/entities/Vacancy.js";
 import type { VacancyRepository } from "../../domain/repositories/VacancyRepository.js";
 import type { TattooStudioInformationKind } from "@prisma/client";
-import type { VacancyFilters } from "../../domain/repositories/VacancyRepository.js";
+import type { VacancyFilters, VacancyWithStudio } from "../../domain/repositories/VacancyRepository.js";
 
 function toDomain(row: any): Vacancy {
     return {
@@ -67,9 +67,9 @@ export class PrismaVacancyRepository implements VacancyRepository {
     
     async findByFilters(
         filters: VacancyFilters
-    ): Promise<Vacancy[]> {
+    ): Promise<VacancyWithStudio[]> {
         const {
-            startDate, endDate, percentageMin, percentageMax, dailyRateMin, dailyRateMax, infrastructure = [], studioInformations = [],
+            startDate, endDate, percentageMin, percentageMax, dailyRateMin, dailyRateMax, city, state, infrastructure = [], studioInformations = [],
         } = filters;
         const rows = await prisma.vacancy.findMany({
             where: {
@@ -87,6 +87,10 @@ export class PrismaVacancyRepository implements VacancyRepository {
                 },
                 tattooStudio: {
                     deletedAt: null,
+                    address: {
+                        city: city ? { equals: city, mode: "insensitive" as const }: undefined,
+                        state: state ? { equals: state, mode: "insensitive" as const } : undefined,
+                    }
                 },
                 AND: [
                     ...(infrastructure).map((description) => ({
@@ -110,9 +114,19 @@ export class PrismaVacancyRepository implements VacancyRepository {
                     })),
                 ],
             },
-            include: { infrastructure: true }
+            include: {
+                infrastructure: true,
+                tattooStudio: {
+                    select: {
+                        id: true,
+                        tattooStudioName: true,
+                        address: { select: { city: true, state: true, neighborhood: true, street: true, number: true }},
+                    }
+                }
+            },
+            orderBy: { date: 'asc' },
         })
-        return rows.map(toDomain)
+        return rows.map((row) => ({ ...toDomain(row), tattooStudio: row.tattooStudio}))
     }
 
     async findByDateRangeAndTattooStudioId(

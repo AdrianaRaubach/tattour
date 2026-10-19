@@ -1,5 +1,5 @@
 import type { Vacancy } from "../../domain/entities/Vacancy.js";
-import type { VacancyRepository } from "../../domain/repositories/VacancyRepository.js";
+import type { VacancyRepository, VacancyWithStudio } from "../../domain/repositories/VacancyRepository.js";
 
 
 const STANDARD = "STANDARD_FACILITIES";
@@ -15,8 +15,10 @@ export class ListVacancyUseCase {
         percentageMax?: number,
         dailyRateMin?: number,
         dailyRateMax?: number,
+        city?: string,
+        state?: string,
         additionalInformations?: InformationFilter[];
-    }): Promise<Vacancy[]> {
+    }): Promise<VacancyWithStudio[]> {
 
         const items = filters.additionalInformations ?? [];
         const infrastructure = items.filter((i) => i.kind === STANDARD).map((i) => i.description);
