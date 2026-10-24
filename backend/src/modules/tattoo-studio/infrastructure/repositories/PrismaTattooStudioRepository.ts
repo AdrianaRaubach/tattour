@@ -1,7 +1,14 @@
 import { prisma } from "../../../../shared/database/prisma.js";
 import type { TattooStudioInformationKind } from "@prisma/client";
-import type { TattooStudio } from "../../domain/entities/TattooStudio.js";
-import type { TattooStudioRepository } from "../../domain/repositories/TattooStudioRepository.js";
+import type { Prisma } from "@prisma/client";
+import type { OpeningHour, TattooStudio } from "../../domain/entities/TattooStudio.js";
+import type { TattooStudioRepository, TattooStudioSearchFilters } from "../../domain/repositories/TattooStudioRepository.js";
+
+const fullInclude = {
+    address: true,
+    additionalInformation: true,
+    openingHours: { orderBy: { weekday: "asc" } },
+} satisfies Prisma.TattooStudioInclude;
 
 function toDomain(row: any): TattooStudio {
     return {
@@ -33,6 +40,14 @@ function toDomain(row: any): TattooStudio {
             createdAt: item.createdAt,
             updatedAt: item.updatedAt,
 
+        })),
+        capacity: row.capacity,
+        openingHours: (row.openingHours ?? []).map((item: any) => ({
+            weekday: item.weekday,
+            openTime: item.openTime,
+            closeTime: item.closeTime,
+            dailyRate: item.dailyRate != null ? Number(item.dailyRate) : null,
+            percentageValue: item.percentageValue != null ? Number(item.percentageValue) : null,
         })),
         createdAt: row.createdAt,
         updatedAt: row.updatedAt,
@@ -115,7 +130,7 @@ export class PrismaTattooStudioRepository implements TattooStudioRepository {
     async findById(id: string): Promise<TattooStudio | null> {
         const row = await prisma.tattooStudio.findFirst({ 
             where: { id, deletedAt: null },
-            include: { address: true, additionalInformation: true }
+            include: fullInclude
         });
         return row ? toDomain(row) : null;
     }
@@ -144,9 +159,51 @@ export class PrismaTattooStudioRepository implements TattooStudioRepository {
         return row ? toDomain(row) : null;
     }
 
+    async search(filters: TattooStudioSearchFilters): Promise<TattooStudio[]> {
+        const { city, state, percentageMin, percentageMax, dailyRateMin, dailyRateMax, information = [] } = filters;
+
+        const priceConditions: Prisma.TattooStudioWhereInput[] = [];
+        if (percentageMin != null || percentageMax != null) {
+            priceConditions.push({ openingHours: { some: { percentageValue: { gte: percentageMin, lte: percentageMax } } } });
+        }
+        if (dailyRateMin != null || dailyRateMax != null) {
+            priceConditions.push({ openingHours: { some: { dailyRate: { gte: dailyRateMin, lte: dailyRateMax } } } });
+        }
+
+        const rows = await prisma.tattooStudio.findMany({
+            where: {
+                deletedAt: null,
+                openingHours: { some: {} },
+                address: {
+                    city: city ? { equals: city, mode: "insensitive" } : undefined,
+                    state: state ? { equals: state, mode: "insensitive" } : undefined,
+                },
+                ...(priceConditions.length > 0 ? { OR: priceConditions } : {}),
+                AND: information.map(({ kind, description }) => ({
+                    additionalInformation: {
+                        some: { kind, active: true, description: { equals: description, mode: "insensitive" } },
+                    },
+                })),
+            },
+            include: fullInclude,
+            orderBy: { tattooStudioName: "asc" },
+        });
+        return rows.map(toDomain);
+    }
+
+    async replaceOpeningHours(tattooStudioId: string, openingHours: OpeningHour[]): Promise<void> {
+        await prisma.$transaction([
+            prisma.tattooStudioOpeningHour.deleteMany({ where: { tattooStudioId } }),
+            prisma.tattooStudioOpeningHour.createMany({
+                data: openingHours.map((hour) => ({ tattooStudioId, ...hour })),
+            }),
+        ]);
+    }
+
     async updateInformation(
         tattooStudioId: string,
         description: string,
+        capacity: number,
         additionalInformation: { kind: TattooStudioInformationKind; description: string}[]
     ): Promise<void> {
 
@@ -163,7 +220,7 @@ export class PrismaTattooStudioRepository implements TattooStudioRepository {
         await prisma.$transaction(async (tx) => {
             await tx.tattooStudio.update({
                 where: { id: tattooStudioId },
-                data: { description },
+                data: { description, capacity },
             });
 
             const existing = await tx.tattooStudioAdditionalInformation.findMany({

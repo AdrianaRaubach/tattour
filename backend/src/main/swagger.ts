@@ -80,7 +80,7 @@ export const swaggerSpec = {
             type: "array",
             properties: {
               id: { type: "string" },
-              kind: { type: "string", enum: ["STANDARD_FACILITIES", "AMENITIES", "ACESSIBILITY"]},
+              kind: { type: "string", enum: ["STANDARD_FACILITIES", "AMENITIES", "ACCESSIBILITY"]},
               description: { type: "string"},
               createdAt: { type: "string", format: "date-time" },
               updatedAt: { type: "string", format: "date-time" }
@@ -103,19 +103,64 @@ export const swaggerSpec = {
           updatedAt: { type: "string", format: "date-time" }
         }
       },
-      VacancyResponse: {
+      OpeningHour: {
+        type: "object",
+        description: "weekday: 0 = domingo ... 6 = sábado. Dia sem registro = estúdio fechado.",
+        properties: {
+          weekday: { type: "integer", example: 1 },
+          openTime: { type: "string", example: "09:00" },
+          closeTime: { type: "string", example: "22:00" },
+          dailyRate: { type: "number", nullable: true, example: 200 },
+          percentageValue: { type: "number", nullable: true, example: 15 }
+        }
+      },
+      DayAvailability: {
+        type: "object",
+        properties: {
+          date: { type: "string", format: "date", example: "2026-10-26" },
+          open: { type: "boolean" },
+          openTime: { type: "string", nullable: true, example: "09:00" },
+          closeTime: { type: "string", nullable: true, example: "22:00" },
+          dailyRate: { type: "number", nullable: true },
+          percentageValue: { type: "number", nullable: true },
+          remaining: { type: "integer", description: "Lugares livres no dia" }
+        }
+      },
+      StudioSearchResult: {
         type: "object",
         properties: {
           id: { type: "string" },
-          date: { type: "string", format: "date" },
-          startTime: { type: "string", exemple: "09:00" },
-          endTime: { type: "string", exemple: "18:00" },
-          percentageValue: { type: "number", nullable: true },
-          dailyRate: { type: "number", nullable: true },
-          tattooStudioId: { type: "string" },
-          infrastructureIds: { type: "array", items: { type: "string" } },
-          createdAt: { type: "string", format: "date-time" },
-          updatedAt: { type: "string", format: "date-time" }
+          tattooStudioName: { type: "string" },
+          description: { type: "string" },
+          capacity: { type: "integer" },
+          latitude: { type: "number", nullable: true },
+          longitude: { type: "number", nullable: true },
+          address: { type: "object" },
+          minDailyRate: { type: "number", nullable: true },
+          minPercentageValue: { type: "number", nullable: true }
+        }
+      },
+      Booking: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          status: { type: "string", enum: ["PENDING", "APPROVED", "REJECTED", "CANCELLED"] },
+          chargeType: { type: "string", enum: ["DAILY_RATE", "PERCENTAGE"] },
+          totalAmount: { type: "number", nullable: true, description: "Soma das diárias; null na porcentagem" },
+          days: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                date: { type: "string", format: "date" },
+                dailyRate: { type: "number", nullable: true },
+                percentageValue: { type: "number", nullable: true }
+              }
+            }
+          },
+          tattooArtist: { type: "object" },
+          tattooStudio: { type: "object" },
+          createdAt: { type: "string", format: "date-time" }
         }
       },
       Error: {
@@ -453,15 +498,16 @@ export const swaggerSpec = {
             "application/json": {
               schema: {
                 type: "object",
-                required: ["description", "additionalInformation"],
+                required: ["description", "capacity", "additionalInformation"],
                 properties: {
                   description: { type: "string", example: "Descrição do estúdio" },
+                  capacity: { type: "integer", example: 2, description: "Quantos tatuadores o estúdio recebe por dia" },
                   additionalInformation: { 
                     type: "array",
                     items: {
                       required: ["kind", "description"],
                       properties: {
-                        kind: { type: "string", enum: ["STANDARD_FACILITIES", "AMENITIES", "ACESSIBILITY"] },
+                        kind: { type: "string", enum: ["STANDARD_FACILITIES", "AMENITIES", "ACCESSIBILITY"] },
                         description: { type: "string", exemple: "Luminária"}
                       }
                     }
@@ -574,11 +620,51 @@ export const swaggerSpec = {
         }
       }
     },
-    "/tattoo-studio/{id}/create-vacancies": {
-      post: {
-        tags: ["Vacancies"],
-        summary: "Criar vagas em lote",
-        security: [],
+    "/tattoo-studio/search": {
+      get: {
+        tags: ["TattooStudio"],
+        summary: "Buscar estúdios com filtros",
+        description: "Listas (structure, amenities, accessibility) são parâmetros repetidos: ?amenities=Wi-fi&amenities=Frigobar. Com startDate/endDate, só voltam estúdios com pelo menos um dia disponível no período.",
+        parameters: [
+          { name: "city", in: "query", schema: { type: "string" } },
+          { name: "state", in: "query", schema: { type: "string", example: "RS" } },
+          { name: "startDate", in: "query", schema: { type: "string", format: "date" } },
+          { name: "endDate", in: "query", schema: { type: "string", format: "date" } },
+          { name: "percentageMin", in: "query", schema: { type: "number" } },
+          { name: "percentageMax", in: "query", schema: { type: "number" } },
+          { name: "dailyRateMin", in: "query", schema: { type: "number" } },
+          { name: "dailyRateMax", in: "query", schema: { type: "number" } },
+          { name: "structure", in: "query", schema: { type: "array", items: { type: "string" } }, style: "form", explode: true },
+          { name: "amenities", in: "query", schema: { type: "array", items: { type: "string" } }, style: "form", explode: true },
+          { name: "accessibility", in: "query", schema: { type: "array", items: { type: "string" } }, style: "form", explode: true }
+        ],
+        responses: {
+          "200": { description: "Estúdios encontrados", content: { "application/json": { schema: { type: "array", items: { $ref: "#/components/schemas/StudioSearchResult" } } } } },
+          "400": { description: "Filtros inválidos", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/tattoo-studio/{id}/availability": {
+      get: {
+        tags: ["TattooStudio"],
+        summary: "Disponibilidade do estúdio por dia",
+        description: "Padrão: de hoje até 60 dias. Máximo de 92 dias.",
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string" } },
+          { name: "from", in: "query", schema: { type: "string", format: "date" } },
+          { name: "to", in: "query", schema: { type: "string", format: "date" } }
+        ],
+        responses: {
+          "200": { description: "Dias do período", content: { "application/json": { schema: { type: "array", items: { $ref: "#/components/schemas/DayAvailability" } } } } },
+          "404": { description: "Estúdio não encontrado", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/tattoo-studio/{id}/opening-hours": {
+      put: {
+        tags: ["TattooStudio"],
+        summary: "Substituir horários e valores da semana",
+        description: "Só o próprio estúdio. Envie um item por dia aberto; dias ausentes ficam fechados.",
         parameters: [
           { name: "id", in: "path", required: true, schema: { type: "string" } }
         ],
@@ -588,37 +674,82 @@ export const swaggerSpec = {
             "application/json": {
               schema: {
                 type: "object",
-                required: ["dateMode", "startTime", "endTime", "quantityPerDate", "infrastructureIds"],
-                description: "Se dateMode for ALL_DAYS ou BUSSINES_DAYS, informe startDate/endDate. Se for SPECIFIC_DATES, informe dates (array). Inform percentageValue e/ou dailyRate (pelo menos um).",
+                required: ["openingHours"],
+                properties: { openingHours: { type: "array", items: { $ref: "#/components/schemas/OpeningHour" } } }
+              }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Horários salvos", content: { "application/json": { schema: { type: "array", items: { $ref: "#/components/schemas/OpeningHour" } } } } },
+          "400": { description: "Dados inválidos", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "403": { description: "Não é o dono do estúdio", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "404": { description: "Estúdio não encontrado", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/bookings": {
+      post: {
+        tags: ["Bookings"],
+        summary: "Criar agendamento (tatuador logado)",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["tattooStudioId", "chargeType", "dates"],
                 properties: {
-                  dateMode: { type: "string", enum: ["ALL_DAYS", "BUSINESS_DAYS", "SPECIFIC_DATES"] },
-                  startDate: { type: "string", format: "date", example: "2026-10-01" },
-                  endDate: { type: "string", format: "date", example: "2026-10-01" },
-                  dates: { type: "array", items: { type: "string", format: "date", example: "2026-10-01" } },
-                  startTime: { type: "string", example: "09:00" },
-                  endTime: { type: "string", example: "18:00" },
-                  quantityPerDate: { type: "number",  example: 3 },
-                  percentageValue: { type: "number", nullable: true, example: 15 },
-                  dailyRate: { type: "number", nullable: true, example: 150 },
-                  infrastructureIds: { type: "array", items: { type: "string"} },
+                  tattooStudioId: { type: "string" },
+                  chargeType: { type: "string", enum: ["DAILY_RATE", "PERCENTAGE"] },
+                  dates: { type: "array", items: { type: "string", format: "date", example: "2026-10-26" } }
                 }
               }
             }
           }
         },
         responses: {
-          "201": {
-            description: "Vagas criadas com sucesso",
-            content: { "application/json": { schema: { type: "array", items: { $ref: "#/components/schemas/VacancyResponse" } } } }
-          },
-          "400": {
-            description: "Dados inválidos",
-            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } }
-          },
-          "404": {
-            description: "Estúdio não encontrado",
-            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } }
-          }
+          "201": { description: "Agendamento criado como PENDING", content: { "application/json": { schema: { $ref: "#/components/schemas/Booking" } } } },
+          "400": { description: "Datas inválidas, passadas, estúdio fechado ou sem a forma de cobrança", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "403": { description: "A conta não é de tatuador", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "404": { description: "Estúdio não encontrado", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "409": { description: "Dia sem lugar ou tatuador já agendado no dia", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/bookings/tattoo-artist": {
+      get: {
+        tags: ["Bookings"],
+        summary: "Agendamentos do tatuador logado",
+        responses: {
+          "200": { description: "Agendamentos", content: { "application/json": { schema: { type: "array", items: { $ref: "#/components/schemas/Booking" } } } } },
+          "403": { description: "A conta não é de tatuador", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/bookings/tattoo-studio": {
+      get: {
+        tags: ["Bookings"],
+        summary: "Agendamentos do estúdio logado",
+        responses: {
+          "200": { description: "Agendamentos", content: { "application/json": { schema: { type: "array", items: { $ref: "#/components/schemas/Booking" } } } } },
+          "403": { description: "A conta não é de estúdio", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/bookings/{id}/{action}": {
+      patch: {
+        tags: ["Bookings"],
+        summary: "Aprovar, recusar (estúdio) ou cancelar (tatuador)",
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string" } },
+          { name: "action", in: "path", required: true, schema: { type: "string", enum: ["approve", "reject", "cancel"] } }
+        ],
+        responses: {
+          "200": { description: "Agendamento atualizado", content: { "application/json": { schema: { $ref: "#/components/schemas/Booking" } } } },
+          "403": { description: "Sem permissão para esta ação", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "404": { description: "Agendamento não encontrado", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "409": { description: "Status atual não permite a ação", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
         }
       }
     },

@@ -6,6 +6,7 @@ import type { TattooStudioRepository } from "../../domain/repositories/TattooStu
 export type UpdateTattooStudioInformationRequest = {
     id: string,
     description: string,
+    capacity: number,
     additionalInformation: Array<{ kind: string; description: string }>;
 };
 
@@ -13,6 +14,9 @@ export class InvalidTattooStudioInformationError extends Error {}
 
 const schema = z.object({
     description: z.string().min(1, "Informe a descrição do estúdio"),
+    capacity: z.coerce.number({ message: "Informe quantos tatuadores o estúdio recebe por dia" })
+        .int("A capacidade deve ser um número inteiro")
+        .min(1, "O estúdio precisa receber pelo menos 1 tatuador por dia"),
     additionalInformation: z.array(
         z.object({
             kind: z.enum(["STANDARD_FACILITIES", "AMENITIES", "ACCESSIBILITY"], {
@@ -34,6 +38,7 @@ export class UpdateTattooStudioInformationUseCase {
 
         const result = schema.safeParse({
             description: request.description,
+            capacity: request.capacity,
             additionalInformation: request.additionalInformation
         });
 
@@ -44,6 +49,7 @@ export class UpdateTattooStudioInformationUseCase {
         await this.tattooStudioRepository.updateInformation(
             request.id,
             result.data.description,
+            result.data.capacity,
             result.data.additionalInformation
         );
     }

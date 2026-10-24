@@ -6,12 +6,12 @@ import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth"
 import { Header } from '@/components/Header';
 import { CarouselHome } from '@/components/CarouselHome';
-import { api, ApiError, type VacancyWithStudio } from '@/services/api';
+import { api, ApiError, type StudioSearchResult } from '@/services/api';
 
 export default function HomeScreen() {
   const theme = useTheme();
   const { session } = useAuth();
-  const [regionVacancies, setRegionVacancies] = useState<VacancyWithStudio[]>([]);
+  const [regionStudios, setRegionStudios] = useState<StudioSearchResult[]>([]);
   const [status, setStaus] = useState<string | null>(null);
   const [region, setRegion] = useState<{ city:string; state: string} | null>(null);
 
@@ -26,14 +26,12 @@ export default function HomeScreen() {
   useEffect(() => {
     if (!session?.tattooArtistId) return;
 
-    const today = new Date().toISOString().slice(0, 10);
-
     api.getTattooArtist(session.token, session.tattooArtistId)
       .then(({ address }) => {
         setRegion({ city: address.city, state: address.state });
-        return api.listVacancies(session.token, { city: address.city, state: address.state, startDate: today })
+        return api.searchStudios(session.token, { city: address.city, state: address.state })
       })
-      .then(setRegionVacancies)
+      .then(setRegionStudios)
       .catch((error) => {
         setStaus(error instanceof ApiError ? error.message : "Erro de conexão")
       });
@@ -47,7 +45,7 @@ export default function HomeScreen() {
           <CardHome icon='user-check' label='Faça a verificação de identidade' onPress={() => router.push("/verify")}/>
           <CardHome icon='plus' label='Adicionar informações' onPress={() => router.push("/profile/add-information")}/>
           <CardHome icon='images' label='Adicionar fotos' onPress={() => router.push("/verify")}/>
-          <CardHome icon='calendar-days' label='Gerenciar vagas' onPress={() => router.push("/agenda/vacancy-manager")}/>
+          <CardHome icon='calendar-days' label='Horários e valores' onPress={() => router.push("/profile/opening-hours")}/>
         </ScrollView>
       </View>
     );
@@ -60,23 +58,23 @@ export default function HomeScreen() {
         {status && <Text style={{ color: "#ff0000", textAlign: "center"}}>{status}</Text>}
         <CarouselHome
           title='Na sua região'
-          vacancies={regionVacancies}
-          emptyMessage='Nenhuma vaga disponível na sua região'
-          onPressItem={(vacancy) => router.push('/(tabs)/agenda')}
+          studios={regionStudios}
+          emptyMessage='Nenhum estúdio na sua região'
+          onPressItem={(studio) => router.push({ pathname: '/explore/studio/[id]', params: { id: studio.id } })}
           label={region ? formatRegion(region.city, region.state) : undefined}
         />
         <CarouselHome
           title='Favoritos'
-          vacancies={regionVacancies}
-          emptyMessage='Nenhuma vaga disponível na sua região'
-          onPressItem={(vacancy) => router.push('/(tabs)/agenda')}
+          studios={regionStudios}
+          emptyMessage='Nenhum estúdio na sua região'
+          onPressItem={(studio) => router.push({ pathname: '/explore/studio/[id]', params: { id: studio.id } })}
           label='Meus favoritos'
         />
         <CarouselHome
           title='Melhor avaliados'
-          vacancies={regionVacancies}
-          emptyMessage='Nenhuma vaga disponível na sua região'
-          onPressItem={(vacancy) => router.push('/(tabs)/agenda')}
+          studios={regionStudios}
+          emptyMessage='Nenhum estúdio na sua região'
+          onPressItem={(studio) => router.push({ pathname: '/explore/studio/[id]', params: { id: studio.id } })}
           label='4 ou 5 estrelas'
         />
       </ScrollView>

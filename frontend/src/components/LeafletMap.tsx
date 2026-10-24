@@ -4,11 +4,12 @@ import { WebView, type WebViewMessageEvent } from "react-native-webview";
 
 export type MapBounds = { south: number; north: number; west: number; east: number };
 
-export type MapMarker = { id: string; latitude: number; longitude: number; count: number };
+export type MapMarker = { id: string; latitude: number; longitude: number; label: string };
 
 export type LeafletMapHandle = {
     fitBounds: (bounds: MapBounds) => void;
     setMarkers: (markers: MapMarker[]) => void;
+    focus: (latitude: number, longitude: number) => void;
 };
 
 type LeafletMapProps = {
@@ -58,11 +59,12 @@ const html = (lat: number, lng: number, zoom: number) => `<!DOCTYPE html>
     function setMarkers(markers) {
       markersLayer.clearLayers();
       markers.forEach(function (marker) {
-        var label = marker.count + (marker.count === 1 ? " vaga" : " vagas");
+        var label = document.createElement("div");
+        label.textContent = marker.label;
         var icon = L.divIcon({
           className: "",
           iconSize: [0, 0],
-          html: '<div class="pin"><div class="pin-label">' + label + '</div><div class="pin-tip"></div></div>'
+          html: '<div class="pin"><div class="pin-label">' + label.innerHTML + '</div><div class="pin-tip"></div></div>'
         });
         L.marker([marker.latitude, marker.longitude], { icon: icon })
           .on("click", function () {
@@ -89,6 +91,9 @@ export const LeafletMap = forwardRef<LeafletMapHandle, LeafletMapProps>(function
         },
         setMarkers: (markers) => {
             webViewRef.current?.injectJavaScript(`setMarkers(${JSON.stringify(markers)}); true;`);
+        },
+        focus: (latitude, longitude) => {
+            webViewRef.current?.injectJavaScript(`map.setView([${latitude}, ${longitude}], 16); true;`);
         },
     }));
 

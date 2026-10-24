@@ -33,23 +33,19 @@ import { AddTattooStudioUseCase } from "../modules/tattoo-studio/application/use
 import { AddTattooStudioController } from "../modules/tattoo-studio/interfaces/http/controllers/AddTattooStudioController.js";
 import { UpdateTattooStudioInformationUseCase } from "../modules/tattoo-studio/application/use-cases/UpdateTattooStudioInformationUseCase.js";
 import { UpdateTattooStudioInformationController } from "../modules/tattoo-studio/interfaces/http/controllers/UpdateTattooStudioInformationController.js";
-import { CreateVacanciesUseCase } from "../modules/vacancy/application/use-cases/CreateVacanciesUseCase.js";
-import { PrismaVacancyRepository } from "../modules/vacancy/infrastructure/repositories/PrismaVacancyRepository.js";
-import { CreateVacanciesController } from "../modules/vacancy/interfaces/http/controllers/CreateVacanciesController.js";
-import { UpdateVacancyUseCase } from "../modules/vacancy/application/use-cases/UpdateVacancyUseCase.js";
-import { UpdateVacancyController } from "../modules/vacancy/interfaces/http/controllers/UpdateVacancyController.js";
-import { ListVacancyController } from "../modules/vacancy/interfaces/http/controllers/ListVacancyController.js";
-import { ListVacancyUseCase } from "../modules/vacancy/application/use-cases/ListVacancyUseCase.js";
-import { ListStudiosOnMapUseCase } from "../modules/vacancy/application/use-cases/ListStudiosOnMapUseCase.js";
-import { ListStudiosOnMapController } from "../modules/vacancy/interfaces/http/controllers/ListStudiosOnMapController.js";
-import { ListVacancyByDateRangeAndTattooStudioUseCase } from "../modules/vacancy/application/use-cases/ListVacancyByDateRangeAndTattooStudioUseCase.js";
-import { ListVacancyByDateRangeAndTattooStudioController } from "../modules/vacancy/interfaces/http/controllers/ListVacancyByDateRangeAndTattooStudioController.js";
-import { ListVacancyByTattooStudioUseCase } from "../modules/vacancy/application/use-cases/ListVacancyByTattooStudioUseCase.js";
-import { ListVacancyByTattooStudioController } from "../modules/vacancy/interfaces/http/controllers/ListVacancyByTattooStudioController.js";
-import { DeleteVacancyUseCase } from "../modules/vacancy/application/use-cases/DeleteVacancyUseCase.js";
-import { DeleteVacancyController } from "../modules/vacancy/interfaces/http/controllers/DeleteVacancyController.js";
-import { GetVacancyUseCase } from "../modules/vacancy/application/use-cases/GetVacancyUseCase.js";
-import { GetVacancyController } from "../modules/vacancy/interfaces/http/controllers/GetVacancyController.js";
+import { UpdateOpeningHoursUseCase } from "../modules/tattoo-studio/application/use-cases/UpdateOpeningHoursUseCase.js";
+import { UpdateOpeningHoursController } from "../modules/tattoo-studio/interfaces/http/controllers/UpdateOpeningHoursController.js";
+import { SearchTattooStudiosUseCase } from "../modules/tattoo-studio/application/use-cases/SearchTattooStudiosUseCase.js";
+import { SearchTattooStudiosController } from "../modules/tattoo-studio/interfaces/http/controllers/SearchTattooStudiosController.js";
+import { PrismaBookingRepository } from "../modules/booking/infrastructure/repositories/PrismaBookingRepository.js";
+import { GetStudioAvailabilityUseCase } from "../modules/booking/application/use-cases/GetStudioAvailabilityUseCase.js";
+import { GetStudioAvailabilityController } from "../modules/booking/interfaces/http/controllers/GetStudioAvailabilityController.js";
+import { CreateBookingUseCase } from "../modules/booking/application/use-cases/CreateBookingUseCase.js";
+import { CreateBookingController } from "../modules/booking/interfaces/http/controllers/CreateBookingController.js";
+import { ListBookingsUseCase } from "../modules/booking/application/use-cases/ListBookingsUseCase.js";
+import { ListBookingsController } from "../modules/booking/interfaces/http/controllers/ListBookingsController.js";
+import { UpdateBookingStatusUseCase } from "../modules/booking/application/use-cases/UpdateBookingStatusUseCase.js";
+import { UpdateBookingStatusController } from "../modules/booking/interfaces/http/controllers/UpdateBookingStatusController.js";
 import { NominatimGeoCodingService } from "../shared/infrastructure/services/NominatimGeoCodingService.js";
 
 export const makeDependencies = () => {
@@ -94,23 +90,19 @@ export const makeDependencies = () => {
   const loginUseCase = new LoginUseCase(userRepository, tattooArtistRepository, tattooStudioRepository, passwordHasher, tokenService);
   const loginController = new LoginController(loginUseCase);
 
-  const vacancyRepository = new PrismaVacancyRepository();
-  const createVacancyUseCase = new CreateVacanciesUseCase(tattooStudioRepository, vacancyRepository);
-  const createVacanciesController = new CreateVacanciesController(createVacancyUseCase);
-  const updateVacancyUseCase = new UpdateVacancyUseCase(tattooStudioRepository, vacancyRepository);
-  const updateVacancyController = new UpdateVacancyController(updateVacancyUseCase);
-  const getVacancyUseCase = new GetVacancyUseCase(vacancyRepository);
-  const getVacancyController = new GetVacancyController(getVacancyUseCase);
-  const listVacancyUseCase = new ListVacancyUseCase(vacancyRepository);
-  const listVacancyController = new ListVacancyController(listVacancyUseCase);
-  const listStudiosOnMapUseCase = new ListStudiosOnMapUseCase(listVacancyUseCase);
-  const listStudiosOnMapController = new ListStudiosOnMapController(listStudiosOnMapUseCase);
-  const listVacancyByDateRangeAndTattooStudioUseCase = new ListVacancyByDateRangeAndTattooStudioUseCase(vacancyRepository);
-  const listVacancyByDateRangeAndTattooStudioController = new ListVacancyByDateRangeAndTattooStudioController(listVacancyByDateRangeAndTattooStudioUseCase);
-  const listVacancyByTattooStudioUseCase = new ListVacancyByTattooStudioUseCase(vacancyRepository);
-  const listVacancyByTattooStudioController = new ListVacancyByTattooStudioController(listVacancyByTattooStudioUseCase);
-  const deleteVacancyUseCase = new DeleteVacancyUseCase(vacancyRepository);
-  const deleteVacancyController = new DeleteVacancyController(deleteVacancyUseCase);
+  const bookingRepository = new PrismaBookingRepository();
+  const updateOpeningHoursUseCase = new UpdateOpeningHoursUseCase(tattooStudioRepository);
+  const updateOpeningHoursController = new UpdateOpeningHoursController(updateOpeningHoursUseCase);
+  const searchTattooStudiosUseCase = new SearchTattooStudiosUseCase(tattooStudioRepository, bookingRepository);
+  const searchTattooStudiosController = new SearchTattooStudiosController(searchTattooStudiosUseCase);
+  const getStudioAvailabilityUseCase = new GetStudioAvailabilityUseCase(tattooStudioRepository, bookingRepository);
+  const getStudioAvailabilityController = new GetStudioAvailabilityController(getStudioAvailabilityUseCase);
+  const createBookingUseCase = new CreateBookingUseCase(tattooStudioRepository, tattooArtistRepository, bookingRepository);
+  const createBookingController = new CreateBookingController(createBookingUseCase);
+  const listBookingsUseCase = new ListBookingsUseCase(tattooStudioRepository, tattooArtistRepository, bookingRepository);
+  const listBookingsController = new ListBookingsController(listBookingsUseCase);
+  const updateBookingStatusUseCase = new UpdateBookingStatusUseCase(tattooStudioRepository, tattooArtistRepository, bookingRepository);
+  const updateBookingStatusController = new UpdateBookingStatusController(updateBookingStatusUseCase);
 
   return {
     authMiddleware,
@@ -128,13 +120,11 @@ export const makeDependencies = () => {
     addTattooArtistController,
     addTattooStudioController,
     updateTattooStudioInformationController,
-    createVacanciesController,
-    updateVacancyController,
-    listVacancyByDateRangeAndTattooStudioController,
-    listVacancyByTattooStudioController,
-    listVacancyController,
-    listStudiosOnMapController,
-    deleteVacancyController,
-    getVacancyController,
+    updateOpeningHoursController,
+    searchTattooStudiosController,
+    getStudioAvailabilityController,
+    createBookingController,
+    listBookingsController,
+    updateBookingStatusController,
   };
 };

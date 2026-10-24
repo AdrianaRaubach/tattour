@@ -1,38 +1,37 @@
 import { Pressable, FlatList, Text, StyleSheet, View } from "react-native";
 import { useTheme } from "@/hooks/use-theme";
 import { CardHomeTattooArtist } from "./CardHomeTattooArtist";
-import type { VacancyWithStudio } from "@/services/api";
+import type { StudioSearchResult } from "@/services/api";
 
 interface CarouselHomeProps {
     title: string;
     label?: string
-    vacancies: VacancyWithStudio[];
+    studios: StudioSearchResult[];
     emptyMessage?: string;
-    onPressItem: (vacancy: VacancyWithStudio) => void;
+    onPressItem: (studio: StudioSearchResult) => void;
 }
 
-export function CarouselHome({ title, vacancies, onPressItem, emptyMessage = "Nenhuma vaga encontrada", label }: CarouselHomeProps) {
+export function CarouselHome({ title, studios, onPressItem, emptyMessage = "Nenhum estúdio encontrado", label }: CarouselHomeProps) {
     const theme = useTheme();
     return (
         <View style={styles.section}>
             <Text style={{color: theme.text, fontSize: 28}}>{title}</Text>
             <Text style={{ color: theme.textSecondary, fontSize: 18 }}>{label}</Text>
-            {vacancies.length === 0 ? (
+            {studios.length === 0 ? (
                 <Text style={{ color: theme.textSecondary}}>{emptyMessage}</Text>
                 ) : (
                     <FlatList 
                         horizontal
-                        data={vacancies}
+                        data={studios}
                         keyExtractor={(item) => item.id}
                         showsHorizontalScrollIndicator={false}
                         contentContainerStyle={styles.list}
                         renderItem={({ item }) => (
                             <CardHomeTattooArtist
-                                studioName={item.tattooStudio.tattooStudioName}
-                                address={`${item.tattooStudio.address.neighborhood}, ${item.tattooStudio.address.city}`}
-                                date={`${new Date(item.date).toLocaleDateString("pt-BR", { timeZone: "UTC" })} · ${item.startTime} - ${item.endTime}`}
-                                dailyRate={item.dailyRate ?? undefined}
-                                percentageValue={item.percentageValue ?? undefined}
+                                studioName={item.tattooStudioName}
+                                address={`${item.address.neighborhood}, ${item.address.city}`}
+                                dailyRate={item.minDailyRate ?? undefined}
+                                percentageValue={item.minPercentageValue ?? undefined}
                                 onPress={() => onPressItem(item)}
                             />  
                         )}

@@ -8,13 +8,11 @@ import { FormInput } from "@/components/FormInput";
 import { Button } from "@/components/Button";
 import { api, ApiError } from "@/services/api";
 import { router } from "expo-router";
-
-const STANDARD_FACILITIES = ["Maca", "Apoio de braço", "Carrinho auxiliar", "Luminária", "Lavatório", "Lâmina", "Papel toalha", "Luvas"];
-const AMENITIES = ["Televisão", "Sala de espera", "Frigobar", "Microondas", "Ar condicionado", "Recepção", "Armário", "Banheiros", "Wi-fi", "Estacionamento"];
-const ACCESSIBILITY = ["Banheiro adaptado", "Rampas de acesso", "Elevador/Plataforma", "Piso tátil", "Portas e corredores com largura mínima de 80 cm"];
+import { STANDARD_FACILITIES, AMENITIES, ACCESSIBILITY } from "@/constants/studio-information";
 
 type AddInformationValues = {
   description: string;
+  capacity: string;
   standardFacilities: string[];
   amenities: string[];
   accessibility: string[];
@@ -48,6 +46,7 @@ export default function AddInformationScreen() {
       .then((studio) => {
         setInitialValues({
           description: studio.description ?? "",
+          capacity: String(studio.capacity ?? 1),
           standardFacilities: extractSelected(studio.additionalInformation, "STANDARD_FACILITIES", STANDARD_FACILITIES),
           amenities: extractSelected(studio.additionalInformation, "AMENITIES", AMENITIES),
           accessibility: extractSelected(studio.additionalInformation, "ACCESSIBILITY", ACCESSIBILITY),
@@ -94,6 +93,7 @@ export default function AddInformationScreen() {
           try {
             await api.updateTattooStudioInformation(session.token, session.tattooStudioId, {
               description: values.description,
+              capacity: Number(values.capacity),
               additionalInformation,
             });
             router.replace("/profile");
@@ -118,6 +118,14 @@ export default function AddInformationScreen() {
             }]}
           >
             {status && <Text style={{ color: "red", textAlign: "center" }}>{status}</Text>}
+
+            <FormInput
+              label="Quantos tatuadores o estúdio recebe por dia?"
+              keyboardType="numeric"
+              placeholder="1"
+              onChangeText={handleChange("capacity")}
+              value={values.capacity}
+            />
 
             <CardSelectItems
               title="Estrutura padrão"

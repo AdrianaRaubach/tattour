@@ -7,10 +7,10 @@ export class UpdateTattooStudioInformationController {
 
     handle = async (request: Request, response: Response): Promise<Response> => {
         const { id } = request.params;
-        const { description, additionalInformation } = request.body;
+        const { description, capacity, additionalInformation } = request.body;
 
         try {
-            await this.updateTattooStudioInformationUseCase.execute({ id, description, additionalInformation });
+            await this.updateTattooStudioInformationUseCase.execute({ id, description, capacity, additionalInformation });
             return response.status(204).send();
         } catch (error) {
             if (error instanceof TattooStudioNotFoundError) {

@@ -44,6 +44,8 @@ export type TattooStudioProps = {
     address: Address;
     description?: string,
     additionalInformation?: TattooStudioAdditionalInformationItem[],
+    capacity?: number;
+    openingHours?: OpeningHour[];
     createdAt?: Date;
     updatedAt?: Date;
     deletedAt?: Date | null;
@@ -58,6 +60,14 @@ export type TattooStudioAdditionalInformationItem = {
     updatedAt: Date;
 }
 
+export type OpeningHour = {
+    weekday: number;
+    openTime: string;
+    closeTime: string;
+    dailyRate: number | null;
+    percentageValue: number | null;
+}
+
 export class TattooStudio {
     public readonly id: string;
     public readonly userId: string;
@@ -66,6 +76,8 @@ export class TattooStudio {
     public readonly address: Address;
     public readonly description: string;
     public readonly additionalInformation: TattooStudioAdditionalInformationItem[];
+    public readonly capacity: number;
+    public readonly openingHours: OpeningHour[];
     public readonly createdAt: Date;
     public readonly updatedAt: Date;
     public readonly deletedAt: Date | null;
@@ -78,6 +90,8 @@ export class TattooStudio {
         this.address = props.address
         this.description = props.description;
         this.additionalInformation = props.additionalInformation;
+        this.capacity = props.capacity;
+        this.openingHours = props.openingHours;
         this.createdAt = props.createdAt;
         this.updatedAt = props.updatedAt;
         this.deletedAt = props.deletedAt;
@@ -101,6 +115,8 @@ export class TattooStudio {
             address: props.address,
             description: props.description ?? "",
             additionalInformation: props.additionalInformation ?? [],
+            capacity: props.capacity ?? 1,
+            openingHours: props.openingHours ?? [],
             createdAt: props.createdAt ?? new Date,
             updatedAt: props.updatedAt ?? new Date,
             deletedAt: props.deletedAt ?? null,

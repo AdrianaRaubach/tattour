@@ -45,6 +45,7 @@ model TattooArtist {
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @default(now())
   deletedAt    DateTime?
+  bookings     Booking[]
 }
 
 model TattooStudio {
@@ -59,8 +60,10 @@ model TattooStudio {
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @default(now())
   deletedAt    DateTime?
+  capacity     Int           @default(1)
   additionalInformation TattooStudioAdditionalInformation[]
-  vacancies    Vacancy[]
+  openingHours TattooStudioOpeningHour[]
+  bookings     Booking[]
 }
 
 enum TattooStudioInformationKind {
@@ -77,19 +80,55 @@ model TattooStudioAdditionalInformation {
   active       Boolean       @default(true)
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @default(now())
-  vacancies    Vacancy[]     @relation("VacancyInfrastructure")
 }
 
-model Vacancy {
-  id           String        @id @default(uuid())
-  date         DateTime
-  startTime    String
-  endTime      String
-  percentageValue Decimal?   @db.Decimal(8, 2)
-  dailyRate   Decimal?   @db.Decimal(5, 2)
-  infrastructure  TattooStudioAdditionalInformation[] @relation("VacancyInfrastructure")
-  tattooStudioId    String
-  tattooStudio TattooStudio  @relation(fields: [tattooStudioId], references: [id])
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @default(now())
+model TattooStudioOpeningHour {
+  id              String        @id @default(uuid())
+  tattooStudioId  String
+  tattooStudio    TattooStudio  @relation(fields: [tattooStudioId], references: [id])
+  weekday         Int
+  openTime        String
+  closeTime       String
+  dailyRate       Decimal?      @db.Decimal(8, 2)
+  percentageValue Decimal?      @db.Decimal(5, 2)
+
+  @@unique([tattooStudioId, weekday])
+}
+
+enum BookingStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum ChargeType {
+  DAILY_RATE
+  PERCENTAGE
+}
+
+model Booking {
+  id             String         @id @default(uuid())
+  tattooArtistId String
+  tattooArtist   TattooArtist   @relation(fields: [tattooArtistId], references: [id])
+  tattooStudioId String
+  tattooStudio   TattooStudio   @relation(fields: [tattooStudioId], references: [id])
+  chargeType     ChargeType
+  status         BookingStatus  @default(PENDING)
+  totalAmount    Decimal?       @db.Decimal(10, 2)
+  days           BookingDay[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @default(now())
+}
+
+model BookingDay {
+  id              String    @id @default(uuid())
+  bookingId       String
+  booking         Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  date            DateTime  @db.Date
+  dailyRate       Decimal?  @db.Decimal(8, 2)
+  percentageValue Decimal?  @db.Decimal(5, 2)
+
+  @@unique([bookingId, date])
+  @@index([date])
 }

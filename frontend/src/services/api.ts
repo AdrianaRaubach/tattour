@@ -8,7 +8,7 @@ export class ApiError extends Error {
 }
 
 type RequestOptions = {
-    method?: "GET" | "POST" | "PUT" | "DELETE";
+    method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
     body?: unknown;
     token?: string | null;
 }
@@ -64,57 +64,86 @@ type LoginResponse = {
     tattooArtistId: string | null;
 };
 
-type VacancyPayload = {
-    dateMode: "ALL_DAYS" | "BUSINESS_DAYS" | "SPECIFIC_DATES";
-    startDate?: string;
-    endDate?: string;
-    dates?: string[];
-    startTime: string;
-    endTime: string;
-    quantityPerDate: number;
-    dailyRate?: number;
-    percentageValue?: number;
-    infrastructureIds: string[];
-}
+type StudioAddress = { city: string; state: string; neighborhood: string; street: string; number: string };
 
-type VacancyListItem = {
-    id: string;
-    date: string;
-    startTime: string;
-    endTime: string;
-    percentageValue: number | null;
+export type OpeningHour = {
+    weekday: number;
+    openTime: string;
+    closeTime: string;
     dailyRate: number | null;
-    infrastructureIds: string[];
+    percentageValue: number | null;
 }
 
-export type VacancyWithStudio = VacancyListItem & {
-    tattooStudio: {
-        id: string;
-        tattooStudioName: string;
-        address: { city: string; state: string; neighborhood: string; street: string; number: string };
-    };
+export type StudioInformationItem = { id: string; kind: string; description: string; active: boolean };
+
+export type TattooStudioDetail = {
+    id: string;
+    tattooStudioName: string;
+    description: string;
+    capacity: number;
+    address: StudioAddress & { latitude: number | null; longitude: number | null };
+    additionalInformation: StudioInformationItem[];
+    openingHours: OpeningHour[];
 }
 
-type VacancyFilters = {
+export type StudioSearchFilters = {
     startDate?: string;
     endDate?: string;
     city?: string;
     state?: string;
+    percentageMin?: number;
+    percentageMax?: number;
+    dailyRateMin?: number;
+    dailyRateMax?: number;
+    structure?: string[];
+    amenities?: string[];
+    accessibility?: string[];
 }
 
-export type StudioOnMap = {
+export type StudioSearchResult = {
     id: string;
     tattooStudioName: string;
-    latitude: number;
-    longitude: number;
-    address: { city: string; state: string; neighborhood: string; street: string; number: string };
-    vacanciesCount: number;
+    description: string;
+    capacity: number;
+    latitude: number | null;
+    longitude: number | null;
+    address: StudioAddress;
+    minDailyRate: number | null;
+    minPercentageValue: number | null;
 }
 
-function toQueryString(filters: VacancyFilters): string {
-    const query = new URLSearchParams(
-        Object.entries(filters).filter(([, value]) => value != null) as [string, string][]
-    ).toString();
+export type DayAvailability = {
+    date: string;
+    open: boolean;
+    openTime: string | null;
+    closeTime: string | null;
+    dailyRate: number | null;
+    percentageValue: number | null;
+    remaining: number;
+}
+
+export type ChargeType = "DAILY_RATE" | "PERCENTAGE";
+export type BookingStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+export type BookingAction = "approve" | "reject" | "cancel";
+
+export type Booking = {
+    id: string;
+    status: BookingStatus;
+    chargeType: ChargeType;
+    totalAmount: number | null;
+    days: { date: string; dailyRate: number | null; percentageValue: number | null }[];
+    tattooArtist: { id: string; name: string };
+    tattooStudio: { id: string; tattooStudioName: string; address: StudioAddress };
+    createdAt: string;
+}
+
+function toQueryString(filters: Record<string, string | number | string[] | undefined>): string {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(filters)) {
+        if (value == null) continue;
+        for (const item of [value].flat()) params.append(key, String(item));
+    }
+    const query = params.toString();
     return query ? `?${query}` : "";
 }
 
@@ -134,13 +163,10 @@ export const api = {
     login: (email: string, password: string) =>
         apiRequest<LoginResponse>("/login", { method: "POST", body: { email, password } }),
 
-    createVacancy: (token: string, tattooStudioId: string, data: VacancyPayload) => 
-            apiRequest(`/vacancies/${tattooStudioId}/create-vacancies`, { method: "POST", body: data, token }),
-
     updateTattooStudioInformation: (
         token: string,
         tattooStudioId: string,
-        data: { description: string; additionalInformation: { kind: string; description: string }[] }
+        data: { description: string; capacity: number; additionalInformation: { kind: string; description: string }[] }
     ) => 
         apiRequest<void>(`/tattoo-studio/additional-information/${tattooStudioId}`, {
             method: "PUT",
@@ -149,20 +175,29 @@ export const api = {
     }),
 
     getTattooStudio: (token: string, tattooStudioId: string) =>
-        apiRequest<{
-            description: string;
-            additionalInformation: { id: string, kind: string; description: string; active: boolean }[];
-        }>(`/tattoo-studio/${tattooStudioId}`, { token }),
+        apiRequest<TattooStudioDetail>(`/tattoo-studio/${tattooStudioId}`, { token }),
 
-    listVacanciesByStudio: (token: string, tattooStudioId: string) => 
-        apiRequest<VacancyListItem[]>(`/vacancies/${tattooStudioId}/vacancies`, { token }),
-    
-    getTattooArtist: (token: string, tattooArtistId: string) => 
+    updateOpeningHours: (token: string, tattooStudioId: string, openingHours: OpeningHour[]) =>
+        apiRequest<OpeningHour[]>(`/tattoo-studio/${tattooStudioId}/opening-hours`, { method: "PUT", body: { openingHours }, token }),
+
+    getTattooArtist: (token: string, tattooArtistId: string) =>
         apiRequest<{ id: string, name: string; address: Address }>(`/tattoo-artist/${tattooArtistId}`, { token }),
 
-    listVacancies: (token: string, filters: VacancyFilters = {}) =>
-        apiRequest<VacancyWithStudio[]>(`/vacancies/list${toQueryString(filters)}`, { token }),
+    searchStudios: (token: string, filters: StudioSearchFilters = {}) =>
+        apiRequest<StudioSearchResult[]>(`/tattoo-studio/search${toQueryString(filters)}`, { token }),
 
-    listStudiosOnMap: (token: string, filters: VacancyFilters = {}) =>
-        apiRequest<StudioOnMap[]>(`/vacancies/map${toQueryString(filters)}`, { token }),
+    getStudioAvailability: (token: string, tattooStudioId: string, from?: string, to?: string) =>
+        apiRequest<DayAvailability[]>(`/tattoo-studio/${tattooStudioId}/availability${toQueryString({ from, to })}`, { token }),
+
+    createBooking: (token: string, data: { tattooStudioId: string; chargeType: ChargeType; dates: string[] }) =>
+        apiRequest<Booking>("/bookings", { method: "POST", body: data, token }),
+
+    listTattooArtistBookings: (token: string) =>
+        apiRequest<Booking[]>("/bookings/tattoo-artist", { token }),
+
+    listTattooStudioBookings: (token: string) =>
+        apiRequest<Booking[]>("/bookings/tattoo-studio", { token }),
+
+    updateBookingStatus: (token: string, bookingId: string, action: BookingAction) =>
+        apiRequest<Booking>(`/bookings/${bookingId}/${action}`, { method: "PATCH", token }),
 };
