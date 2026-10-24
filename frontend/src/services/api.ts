@@ -102,6 +102,22 @@ type VacancyFilters = {
     state?: string;
 }
 
+export type StudioOnMap = {
+    id: string;
+    tattooStudioName: string;
+    latitude: number;
+    longitude: number;
+    address: { city: string; state: string; neighborhood: string; street: string; number: string };
+    vacanciesCount: number;
+}
+
+function toQueryString(filters: VacancyFilters): string {
+    const query = new URLSearchParams(
+        Object.entries(filters).filter(([, value]) => value != null) as [string, string][]
+    ).toString();
+    return query ? `?${query}` : "";
+}
+
 export const api = {
     registerTattooStudio: (data: { tattooStudioName: string; email: string; cnpj: string; password: string; address: Address }) =>
         apiRequest<{ id: string; userId: string}>("/tattoo-studio/register", { method: 'POST', body: data }),
@@ -144,10 +160,9 @@ export const api = {
     getTattooArtist: (token: string, tattooArtistId: string) => 
         apiRequest<{ id: string, name: string; address: Address }>(`/tattoo-artist/${tattooArtistId}`, { token }),
 
-    listVacancies: (token: string, filters: VacancyFilters = {}) => {
-        const query = new URLSearchParams(
-            Object.entries(filters).filter(([, value]) => value != null) as [string, string][]
-        ).toString();
-        return apiRequest<VacancyWithStudio[]>(`/vacancies/list${query ? `?${query}` : ""}`, { token });
-    }
+    listVacancies: (token: string, filters: VacancyFilters = {}) =>
+        apiRequest<VacancyWithStudio[]>(`/vacancies/list${toQueryString(filters)}`, { token }),
+
+    listStudiosOnMap: (token: string, filters: VacancyFilters = {}) =>
+        apiRequest<StudioOnMap[]>(`/vacancies/map${toQueryString(filters)}`, { token }),
 };
