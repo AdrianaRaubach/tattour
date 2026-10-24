@@ -120,7 +120,7 @@ export class PrismaVacancyRepository implements VacancyRepository {
                     select: {
                         id: true,
                         tattooStudioName: true,
-                        address: { select: { city: true, state: true, neighborhood: true, street: true, number: true }},
+                        address: { select: { city: true, state: true, neighborhood: true, street: true, number: true, latitude: true, longitude: true }},
                     }
                 }
             },

@@ -20,7 +20,15 @@ export type VacancyWithStudio = Vacancy & {
     tattooStudio: {
         id: string;
         tattooStudioName: string;
-        address: { city: string; state: string; neighborhood: string; street: string, number: string };
+        address: {
+            city: string;
+            state: string;
+            neighborhood: string;
+            street: string;
+            number: string;
+            latitude: number | null;
+            longitude: number | null;
+        };
     }
 }
 

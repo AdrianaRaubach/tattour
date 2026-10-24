@@ -1,24 +1,25 @@
-import type { Vacancy } from "../../domain/entities/Vacancy.js";
 import type { VacancyRepository, VacancyWithStudio } from "../../domain/repositories/VacancyRepository.js";
 
 
 const STANDARD = "STANDARD_FACILITIES";
 type InformationFilter = { kind: string, description: string };
 
+export type ListVacancyFilters = {
+    startDate?: string,
+    endDate?: string,
+    percentageMin?: number,
+    percentageMax?: number,
+    dailyRateMin?: number,
+    dailyRateMax?: number,
+    city?: string,
+    state?: string,
+    additionalInformations?: InformationFilter[];
+};
+
 export class ListVacancyUseCase {
     constructor(private readonly vacancyRepository: VacancyRepository){};
 
-    public async execute(filters: {
-        startDate?: string,
-        endDate?: string,
-        percentageMin?: number,
-        percentageMax?: number,
-        dailyRateMin?: number,
-        dailyRateMax?: number,
-        city?: string,
-        state?: string,
-        additionalInformations?: InformationFilter[];
-    }): Promise<VacancyWithStudio[]> {
+    public async execute(filters: ListVacancyFilters): Promise<VacancyWithStudio[]> {
 
         const items = filters.additionalInformations ?? [];
         const infrastructure = items.filter((i) => i.kind === STANDARD).map((i) => i.description);

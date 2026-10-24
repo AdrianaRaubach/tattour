@@ -32,6 +32,7 @@ export const createRoutes = (dependencies: AppDependencies): Router => {
   router.post("/vacancies/:tattooStudioId/create-vacancies", authMiddleware, asyncHandler(dependencies.createVacanciesController.handle))
   router.put("/vacancies/:tattooStudioId/update-vacancy/:id", authMiddleware, asyncHandler(dependencies.updateVacancyController.handle))
   router.get("/vacancies/list", authMiddleware, asyncHandler(dependencies.listVacancyController.handle))
+  router.get("/vacancies/map", authMiddleware, asyncHandler(dependencies.listStudiosOnMapController.handle))
   router.get("/vacancies/:id/vacancies", authMiddleware, asyncHandler(dependencies.listVacancyByTattooStudioController.handle))
   router.get("/vacancies/:tattooStudioId/vacancies-date-range", authMiddleware, asyncHandler(dependencies.listVacancyByDateRangeAndTattooStudioController.handle))
   router.get("/vacancies/:id", authMiddleware, asyncHandler(dependencies.getVacancyController.handle))

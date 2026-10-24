@@ -40,6 +40,8 @@ import { UpdateVacancyUseCase } from "../modules/vacancy/application/use-cases/U
 import { UpdateVacancyController } from "../modules/vacancy/interfaces/http/controllers/UpdateVacancyController.js";
 import { ListVacancyController } from "../modules/vacancy/interfaces/http/controllers/ListVacancyController.js";
 import { ListVacancyUseCase } from "../modules/vacancy/application/use-cases/ListVacancyUseCase.js";
+import { ListStudiosOnMapUseCase } from "../modules/vacancy/application/use-cases/ListStudiosOnMapUseCase.js";
+import { ListStudiosOnMapController } from "../modules/vacancy/interfaces/http/controllers/ListStudiosOnMapController.js";
 import { ListVacancyByDateRangeAndTattooStudioUseCase } from "../modules/vacancy/application/use-cases/ListVacancyByDateRangeAndTattooStudioUseCase.js";
 import { ListVacancyByDateRangeAndTattooStudioController } from "../modules/vacancy/interfaces/http/controllers/ListVacancyByDateRangeAndTattooStudioController.js";
 import { ListVacancyByTattooStudioUseCase } from "../modules/vacancy/application/use-cases/ListVacancyByTattooStudioUseCase.js";
@@ -101,6 +103,8 @@ export const makeDependencies = () => {
   const getVacancyController = new GetVacancyController(getVacancyUseCase);
   const listVacancyUseCase = new ListVacancyUseCase(vacancyRepository);
   const listVacancyController = new ListVacancyController(listVacancyUseCase);
+  const listStudiosOnMapUseCase = new ListStudiosOnMapUseCase(listVacancyUseCase);
+  const listStudiosOnMapController = new ListStudiosOnMapController(listStudiosOnMapUseCase);
   const listVacancyByDateRangeAndTattooStudioUseCase = new ListVacancyByDateRangeAndTattooStudioUseCase(vacancyRepository);
   const listVacancyByDateRangeAndTattooStudioController = new ListVacancyByDateRangeAndTattooStudioController(listVacancyByDateRangeAndTattooStudioUseCase);
   const listVacancyByTattooStudioUseCase = new ListVacancyByTattooStudioUseCase(vacancyRepository);
@@ -129,6 +133,7 @@ export const makeDependencies = () => {
     listVacancyByDateRangeAndTattooStudioController,
     listVacancyByTattooStudioController,
     listVacancyController,
+    listStudiosOnMapController,
     deleteVacancyController,
     getVacancyController,
   };

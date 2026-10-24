@@ -89,6 +89,8 @@ export class PrismaTattooStudioRepository implements TattooStudioRepository {
                         street: studio.address.street,
                         number: studio.address.number,
                         complement: studio.address.complement,
+                        latitude: studio.address.latitude,
+                        longitude: studio.address.longitude,
                         createdAt: studio.address.createdAt,
                         updatedAt: studio.address.updatedAt,
                     }
