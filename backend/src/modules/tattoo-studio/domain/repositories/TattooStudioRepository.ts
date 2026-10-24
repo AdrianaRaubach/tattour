@@ -2,6 +2,7 @@ import { TattooStudioInformationKind } from "@prisma/client";
 import { OpeningHour, TattooStudio } from "../entities/TattooStudio.js";
 
 export type TattooStudioSearchFilters = {
+    ids?: string[];
     city?: string;
     state?: string;
     percentageMin?: number;

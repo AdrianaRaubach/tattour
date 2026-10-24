@@ -137,7 +137,32 @@ export const swaggerSpec = {
           longitude: { type: "number", nullable: true },
           address: { type: "object" },
           minDailyRate: { type: "number", nullable: true },
-          minPercentageValue: { type: "number", nullable: true }
+          minPercentageValue: { type: "number", nullable: true },
+          coverPhotoUrl: { type: "string", nullable: true, example: "/photos/3f2c..." },
+          favorited: { type: "boolean", description: "Se o tatuador logado favoritou o estúdio" }
+        }
+      },
+      StudioEnvironment: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          name: { type: "string", example: "Sala de espera" },
+          photos: {
+            type: "array",
+            items: { type: "object", properties: { id: { type: "string" }, url: { type: "string", example: "/photos/3f2c..." } } }
+          }
+        }
+      },
+      PhotoUpload: {
+        type: "array",
+        maxItems: 10,
+        items: {
+          type: "object",
+          required: ["mimeType", "base64"],
+          properties: {
+            mimeType: { type: "string", enum: ["image/jpeg", "image/png", "image/webp"] },
+            base64: { type: "string", description: "Conteúdo da imagem em base64, até 3 MB" }
+          }
         }
       },
       Booking: {
@@ -750,6 +775,121 @@ export const swaggerSpec = {
           "403": { description: "Sem permissão para esta ação", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
           "404": { description: "Agendamento não encontrado", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
           "409": { description: "Status atual não permite a ação", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/tattoo-studio/{id}/environments": {
+      get: {
+        tags: ["StudioPhotos"],
+        summary: "Ambientes e fotos do estúdio",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        responses: {
+          "200": { description: "Ambientes", content: { "application/json": { schema: { type: "array", items: { $ref: "#/components/schemas/StudioEnvironment" } } } } },
+          "404": { description: "Estúdio não encontrado", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      },
+      post: {
+        tags: ["StudioPhotos"],
+        summary: "Criar ambiente com fotos (só o próprio estúdio)",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["name", "photos"],
+                properties: { name: { type: "string", example: "Sala de procedimento" }, photos: { $ref: "#/components/schemas/PhotoUpload" } }
+              }
+            }
+          }
+        },
+        responses: {
+          "201": { description: "Ambiente criado", content: { "application/json": { schema: { $ref: "#/components/schemas/StudioEnvironment" } } } },
+          "400": { description: "Nome ou fotos inválidos", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "403": { description: "Não é o dono do estúdio", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/environments/{id}/photos": {
+      post: {
+        tags: ["StudioPhotos"],
+        summary: "Adicionar fotos a um ambiente",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        requestBody: {
+          required: true,
+          content: { "application/json": { schema: { type: "object", required: ["photos"], properties: { photos: { $ref: "#/components/schemas/PhotoUpload" } } } } }
+        },
+        responses: {
+          "201": { description: "Ambiente atualizado", content: { "application/json": { schema: { $ref: "#/components/schemas/StudioEnvironment" } } } },
+          "400": { description: "Fotos inválidas", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "403": { description: "Não é o dono do estúdio", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "404": { description: "Ambiente não encontrado", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/environments/{id}": {
+      delete: {
+        tags: ["StudioPhotos"],
+        summary: "Excluir ambiente e suas fotos",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        responses: {
+          "204": { description: "Excluído" },
+          "403": { description: "Não é o dono do estúdio", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "404": { description: "Ambiente não encontrado", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/photos/{id}": {
+      get: {
+        tags: ["StudioPhotos"],
+        summary: "Arquivo da foto (público)",
+        security: [],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        responses: {
+          "200": { description: "Imagem", content: { "image/jpeg": {}, "image/png": {}, "image/webp": {} } },
+          "404": { description: "Foto não encontrada", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      },
+      delete: {
+        tags: ["StudioPhotos"],
+        summary: "Excluir foto",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        responses: {
+          "204": { description: "Excluída" },
+          "403": { description: "Não é o dono do estúdio", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "404": { description: "Foto não encontrada", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/favorites": {
+      get: {
+        tags: ["Favorites"],
+        summary: "Estúdios favoritos do tatuador logado (mais recentes primeiro)",
+        responses: {
+          "200": { description: "Favoritos", content: { "application/json": { schema: { type: "array", items: { $ref: "#/components/schemas/StudioSearchResult" } } } } },
+          "403": { description: "A conta não é de tatuador", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/favorites/{tattooStudioId}": {
+      put: {
+        tags: ["Favorites"],
+        summary: "Favoritar estúdio (repetir não gera erro)",
+        parameters: [{ name: "tattooStudioId", in: "path", required: true, schema: { type: "string" } }],
+        responses: {
+          "200": { description: "{ favorited: true }" },
+          "403": { description: "A conta não é de tatuador", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "404": { description: "Estúdio não encontrado", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      },
+      delete: {
+        tags: ["Favorites"],
+        summary: "Desfavoritar estúdio",
+        parameters: [{ name: "tattooStudioId", in: "path", required: true, schema: { type: "string" } }],
+        responses: {
+          "200": { description: "{ favorited: false }" },
+          "403": { description: "A conta não é de tatuador", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
         }
       }
     },

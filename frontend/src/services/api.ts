@@ -110,6 +110,8 @@ export type StudioSearchResult = {
     address: StudioAddress;
     minDailyRate: number | null;
     minPercentageValue: number | null;
+    coverPhotoUrl: string | null;
+    favorited: boolean;
 }
 
 export type DayAvailability = {
@@ -135,6 +137,21 @@ export type Booking = {
     tattooArtist: { id: string; name: string };
     tattooStudio: { id: string; tattooStudioName: string; address: StudioAddress };
     createdAt: string;
+}
+
+export type StudioPhoto = { id: string; url: string };
+
+export type StudioEnvironment = {
+    id: string;
+    tattooStudioId: string;
+    name: string;
+    photos: StudioPhoto[];
+}
+
+export type PhotoUpload = { mimeType: string; base64: string };
+
+export function photoUrl(path: string): string {
+    return `${API_URL}${path}`;
 }
 
 function toQueryString(filters: Record<string, string | number | string[] | undefined>): string {
@@ -200,4 +217,25 @@ export const api = {
 
     updateBookingStatus: (token: string, bookingId: string, action: BookingAction) =>
         apiRequest<Booking>(`/bookings/${bookingId}/${action}`, { method: "PATCH", token }),
+
+    listStudioEnvironments: (token: string, tattooStudioId: string) =>
+        apiRequest<StudioEnvironment[]>(`/tattoo-studio/${tattooStudioId}/environments`, { token }),
+
+    createStudioEnvironment: (token: string, tattooStudioId: string, data: { name: string; photos: PhotoUpload[] }) =>
+        apiRequest<StudioEnvironment>(`/tattoo-studio/${tattooStudioId}/environments`, { method: "POST", body: data, token }),
+
+    addEnvironmentPhotos: (token: string, environmentId: string, photos: PhotoUpload[]) =>
+        apiRequest<StudioEnvironment>(`/environments/${environmentId}/photos`, { method: "POST", body: { photos }, token }),
+
+    deleteStudioEnvironment: (token: string, environmentId: string) =>
+        apiRequest<void>(`/environments/${environmentId}`, { method: "DELETE", token }),
+
+    deleteStudioPhoto: (token: string, photoId: string) =>
+        apiRequest<void>(`/photos/${photoId}`, { method: "DELETE", token }),
+
+    listFavoriteStudios: (token: string) =>
+        apiRequest<StudioSearchResult[]>("/favorites", { token }),
+
+    setFavoriteStudio: (token: string, tattooStudioId: string, favorited: boolean) =>
+        apiRequest<{ favorited: boolean }>(`/favorites/${tattooStudioId}`, { method: favorited ? "PUT" : "DELETE", token }),
 };

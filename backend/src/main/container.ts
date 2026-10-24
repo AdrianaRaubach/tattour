@@ -46,6 +46,24 @@ import { ListBookingsUseCase } from "../modules/booking/application/use-cases/Li
 import { ListBookingsController } from "../modules/booking/interfaces/http/controllers/ListBookingsController.js";
 import { UpdateBookingStatusUseCase } from "../modules/booking/application/use-cases/UpdateBookingStatusUseCase.js";
 import { UpdateBookingStatusController } from "../modules/booking/interfaces/http/controllers/UpdateBookingStatusController.js";
+import { PrismaStudioEnvironmentRepository } from "../modules/tattoo-studio/infrastructure/repositories/PrismaStudioEnvironmentRepository.js";
+import { ListStudioEnvironmentsUseCase } from "../modules/tattoo-studio/application/use-cases/ListStudioEnvironmentsUseCase.js";
+import { ListStudioEnvironmentsController } from "../modules/tattoo-studio/interfaces/http/controllers/ListStudioEnvironmentsController.js";
+import { CreateStudioEnvironmentUseCase } from "../modules/tattoo-studio/application/use-cases/CreateStudioEnvironmentUseCase.js";
+import { CreateStudioEnvironmentController } from "../modules/tattoo-studio/interfaces/http/controllers/CreateStudioEnvironmentController.js";
+import { AddStudioPhotosUseCase } from "../modules/tattoo-studio/application/use-cases/AddStudioPhotosUseCase.js";
+import { AddStudioPhotosController } from "../modules/tattoo-studio/interfaces/http/controllers/AddStudioPhotosController.js";
+import { DeleteStudioEnvironmentUseCase } from "../modules/tattoo-studio/application/use-cases/DeleteStudioEnvironmentUseCase.js";
+import { DeleteStudioEnvironmentController } from "../modules/tattoo-studio/interfaces/http/controllers/DeleteStudioEnvironmentController.js";
+import { DeleteStudioPhotoUseCase } from "../modules/tattoo-studio/application/use-cases/DeleteStudioPhotoUseCase.js";
+import { DeleteStudioPhotoController } from "../modules/tattoo-studio/interfaces/http/controllers/DeleteStudioPhotoController.js";
+import { GetStudioPhotoUseCase } from "../modules/tattoo-studio/application/use-cases/GetStudioPhotoUseCase.js";
+import { GetStudioPhotoController } from "../modules/tattoo-studio/interfaces/http/controllers/GetStudioPhotoController.js";
+import { PrismaFavoriteStudioRepository } from "../modules/favorite/infrastructure/repositories/PrismaFavoriteStudioRepository.js";
+import { SetFavoriteStudioUseCase } from "../modules/favorite/application/use-cases/SetFavoriteStudioUseCase.js";
+import { SetFavoriteStudioController } from "../modules/favorite/interfaces/http/controllers/SetFavoriteStudioController.js";
+import { ListFavoriteStudiosUseCase } from "../modules/favorite/application/use-cases/ListFavoriteStudiosUseCase.js";
+import { ListFavoriteStudiosController } from "../modules/favorite/interfaces/http/controllers/ListFavoriteStudiosController.js";
 import { NominatimGeoCodingService } from "../shared/infrastructure/services/NominatimGeoCodingService.js";
 
 export const makeDependencies = () => {
@@ -93,7 +111,9 @@ export const makeDependencies = () => {
   const bookingRepository = new PrismaBookingRepository();
   const updateOpeningHoursUseCase = new UpdateOpeningHoursUseCase(tattooStudioRepository);
   const updateOpeningHoursController = new UpdateOpeningHoursController(updateOpeningHoursUseCase);
-  const searchTattooStudiosUseCase = new SearchTattooStudiosUseCase(tattooStudioRepository, bookingRepository);
+  const studioEnvironmentRepository = new PrismaStudioEnvironmentRepository();
+  const favoriteStudioRepository = new PrismaFavoriteStudioRepository();
+  const searchTattooStudiosUseCase = new SearchTattooStudiosUseCase(tattooStudioRepository, bookingRepository, studioEnvironmentRepository, tattooArtistRepository, favoriteStudioRepository);
   const searchTattooStudiosController = new SearchTattooStudiosController(searchTattooStudiosUseCase);
   const getStudioAvailabilityUseCase = new GetStudioAvailabilityUseCase(tattooStudioRepository, bookingRepository);
   const getStudioAvailabilityController = new GetStudioAvailabilityController(getStudioAvailabilityUseCase);
@@ -103,6 +123,23 @@ export const makeDependencies = () => {
   const listBookingsController = new ListBookingsController(listBookingsUseCase);
   const updateBookingStatusUseCase = new UpdateBookingStatusUseCase(tattooStudioRepository, tattooArtistRepository, bookingRepository);
   const updateBookingStatusController = new UpdateBookingStatusController(updateBookingStatusUseCase);
+  const setFavoriteStudioUseCase = new SetFavoriteStudioUseCase(tattooArtistRepository, tattooStudioRepository, favoriteStudioRepository);
+  const setFavoriteStudioController = new SetFavoriteStudioController(setFavoriteStudioUseCase);
+  const listFavoriteStudiosUseCase = new ListFavoriteStudiosUseCase(tattooArtistRepository, favoriteStudioRepository, searchTattooStudiosUseCase);
+  const listFavoriteStudiosController = new ListFavoriteStudiosController(listFavoriteStudiosUseCase);
+
+  const listStudioEnvironmentsUseCase = new ListStudioEnvironmentsUseCase(tattooStudioRepository, studioEnvironmentRepository);
+  const listStudioEnvironmentsController = new ListStudioEnvironmentsController(listStudioEnvironmentsUseCase);
+  const createStudioEnvironmentUseCase = new CreateStudioEnvironmentUseCase(tattooStudioRepository, studioEnvironmentRepository);
+  const createStudioEnvironmentController = new CreateStudioEnvironmentController(createStudioEnvironmentUseCase);
+  const addStudioPhotosUseCase = new AddStudioPhotosUseCase(tattooStudioRepository, studioEnvironmentRepository);
+  const addStudioPhotosController = new AddStudioPhotosController(addStudioPhotosUseCase);
+  const deleteStudioEnvironmentUseCase = new DeleteStudioEnvironmentUseCase(tattooStudioRepository, studioEnvironmentRepository);
+  const deleteStudioEnvironmentController = new DeleteStudioEnvironmentController(deleteStudioEnvironmentUseCase);
+  const deleteStudioPhotoUseCase = new DeleteStudioPhotoUseCase(tattooStudioRepository, studioEnvironmentRepository);
+  const deleteStudioPhotoController = new DeleteStudioPhotoController(deleteStudioPhotoUseCase);
+  const getStudioPhotoUseCase = new GetStudioPhotoUseCase(studioEnvironmentRepository);
+  const getStudioPhotoController = new GetStudioPhotoController(getStudioPhotoUseCase);
 
   return {
     authMiddleware,
@@ -126,5 +163,13 @@ export const makeDependencies = () => {
     createBookingController,
     listBookingsController,
     updateBookingStatusController,
+    setFavoriteStudioController,
+    listFavoriteStudiosController,
+    listStudioEnvironmentsController,
+    createStudioEnvironmentController,
+    addStudioPhotosController,
+    deleteStudioEnvironmentController,
+    deleteStudioPhotoController,
+    getStudioPhotoController,
   };
 };

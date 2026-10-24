@@ -1,7 +1,7 @@
 import { Pressable, FlatList, Text, StyleSheet, View } from "react-native";
 import { useTheme } from "@/hooks/use-theme";
 import { CardHomeTattooArtist } from "./CardHomeTattooArtist";
-import type { StudioSearchResult } from "@/services/api";
+import { photoUrl, type StudioSearchResult } from "@/services/api";
 
 interface CarouselHomeProps {
     title: string;
@@ -9,9 +9,10 @@ interface CarouselHomeProps {
     studios: StudioSearchResult[];
     emptyMessage?: string;
     onPressItem: (studio: StudioSearchResult) => void;
+    onToggleFavorite?: (studio: StudioSearchResult) => void;
 }
 
-export function CarouselHome({ title, studios, onPressItem, emptyMessage = "Nenhum estúdio encontrado", label }: CarouselHomeProps) {
+export function CarouselHome({ title, studios, onPressItem, onToggleFavorite, emptyMessage = "Nenhum estúdio encontrado", label }: CarouselHomeProps) {
     const theme = useTheme();
     return (
         <View style={styles.section}>
@@ -32,6 +33,9 @@ export function CarouselHome({ title, studios, onPressItem, emptyMessage = "Nenh
                                 address={`${item.address.neighborhood}, ${item.address.city}`}
                                 dailyRate={item.minDailyRate ?? undefined}
                                 percentageValue={item.minPercentageValue ?? undefined}
+                                image={item.coverPhotoUrl ? photoUrl(item.coverPhotoUrl) : undefined}
+                                favorited={item.favorited}
+                                onToggleFavorite={onToggleFavorite ? () => onToggleFavorite(item) : undefined}
                                 onPress={() => onPressItem(item)}
                             />  
                         )}

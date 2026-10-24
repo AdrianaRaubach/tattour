@@ -1,9 +1,10 @@
+import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { FontAwesome6 } from "@expo/vector-icons";
 import { useTheme } from "@/hooks/use-theme";
 
-export function ScreenHeader({ title }: { title: string }) {
+export function ScreenHeader({ title, right }: { title: string; right?: ReactNode }) {
   const theme = useTheme();
   return (
     <View style={[styles.header, { backgroundColor: theme.backgroundElement }]}>
@@ -11,6 +12,7 @@ export function ScreenHeader({ title }: { title: string }) {
         <FontAwesome6 name="arrow-left" size={20} color={theme.textBtn} />
       </Pressable>
       <Text style={[styles.title, { color: theme.textBtn }]} numberOfLines={1}>{title}</Text>
+      {right}
     </View>
   );
 }

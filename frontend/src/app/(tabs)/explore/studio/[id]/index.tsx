@@ -1,12 +1,15 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { FontAwesome6 } from "@expo/vector-icons";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/Button";
 import { ScreenHeader } from "@/components/ScreenHeader";
-import { api, ApiError, type TattooStudioDetail } from "@/services/api";
+import { PhotoGrid } from "@/components/PhotoGrid";
+import { FavoriteButton } from "@/components/FavoriteButton";
+import { useToggleFavorite } from "@/hooks/use-toggle-favorite";
+import { api, ApiError, photoUrl, type StudioEnvironment, type TattooStudioDetail } from "@/services/api";
 import { STANDARD_FACILITIES, AMENITIES, ACCESSIBILITY } from "@/constants/studio-information";
 import { formatCurrency, formatPrice, formatRegion, groupOpeningHours } from "@/utils/format";
 
@@ -39,14 +42,32 @@ export default function StudioScreen() {
   const { session } = useAuth();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [studio, setStudio] = useState<TattooStudioDetail | null>(null);
+  const [environments, setEnvironments] = useState<StudioEnvironment[]>([]);
+  const [favorited, setFavorited] = useState(false);
+  const toggleFavorite = useToggleFavorite();
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!session || !id) return;
-    api.getTattooStudio(session.token, id)
-      .then(setStudio)
+    Promise.all([api.getTattooStudio(session.token, id), api.listStudioEnvironments(session.token, id)])
+      .then(([foundStudio, foundEnvironments]) => {
+        setStudio(foundStudio);
+        setEnvironments(foundEnvironments);
+      })
       .catch((err) => setError(err instanceof ApiError ? err.message : "Erro de conexão"));
+
+    if (session.tattooArtistId) {
+      api.listFavoriteStudios(session.token)
+        .then((favorites) => setFavorited(favorites.some((favorite) => favorite.id === id)))
+        .catch(() => setFavorited(false));
+    }
   }, [session, id]);
+
+  async function handleToggleFavorite() {
+    if (!id) return;
+    setFavorited(!favorited);
+    setFavorited(await toggleFavorite(id, favorited));
+  }
 
   if (error || !studio) {
     return (
@@ -66,12 +87,16 @@ export default function StudioScreen() {
   };
   const minDailyRate = Math.min(...studio.openingHours.map((hour) => hour.dailyRate ?? Infinity));
   const minPercentage = Math.min(...studio.openingHours.map((hour) => hour.percentageValue ?? Infinity));
+  const allPhotos = environments.flatMap((environment) => environment.photos);
   const startingPrice = formatPrice(Number.isFinite(minDailyRate) ? minDailyRate : null, Number.isFinite(minPercentage) ? minPercentage : null);
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
       <View style={[styles.frame, { borderColor: theme.backgroundElement }]}>
-        <ScreenHeader title={studio.tattooStudioName} />
+        <ScreenHeader
+          title={studio.tattooStudioName}
+          right={session?.tattooArtistId ? <FavoriteButton favorited={favorited} onPress={handleToggleFavorite} size={16} /> : undefined}
+        />
 
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.summary}>
@@ -87,11 +112,20 @@ export default function StudioScreen() {
             )}
           </View>
 
-          <View style={[styles.photo, styles.photoLarge, { backgroundColor: theme.backgroundInput }]} />
-          <View style={styles.photoRow}>
-            <View style={[styles.photo, styles.photoSmall, { backgroundColor: theme.backgroundInput }]} />
-            <View style={[styles.photo, styles.photoSmall, { backgroundColor: theme.backgroundInput }]} />
-          </View>
+          {allPhotos.length > 0 ? (
+            <>
+              <PhotoGrid photos={allPhotos.slice(0, 3).map((photo) => ({ key: photo.id, uri: photoUrl(photo.url) }))} />
+              <Pressable onPress={() => router.push({ pathname: "/explore/studio/[id]/photos", params: { id: studio.id } })} hitSlop={8}>
+                <Text style={[styles.link, { color: theme.backgroundElement }]}>
+                  {`Ver todas as fotos (${allPhotos.length})`}
+                </Text>
+              </Pressable>
+            </>
+          ) : (
+            <View style={[styles.photo, styles.photoLarge, styles.noPhotos, { backgroundColor: theme.backgroundInput }]}>
+              <Text style={{ color: theme.textSecondary }}>O estúdio ainda não adicionou fotos</Text>
+            </View>
+          )}
 
           {studio.description !== "" && (
             <Text style={{ color: theme.text, fontSize: 13, lineHeight: 19 }}>{studio.description}</Text>
@@ -160,8 +194,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 4 },
   photo: { borderRadius: 14 },
   photoLarge: { height: 160 },
-  photoRow: { flexDirection: "row", gap: 10 },
-  photoSmall: { flex: 1, height: 110 },
+  noPhotos: { alignItems: "center", justifyContent: "center" },
+  link: { fontWeight: "600", textAlign: "right" },
   section: { gap: 10, paddingTop: 14, borderTopWidth: 1 },
   sectionTitle: { fontSize: 18, fontWeight: "700" },
   group: { gap: 6 },

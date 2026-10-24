@@ -46,6 +46,7 @@ model TattooArtist {
   updatedAt    DateTime      @default(now())
   deletedAt    DateTime?
   bookings     Booking[]
+  favoriteStudios FavoriteStudio[]
 }
 
 model TattooStudio {
@@ -64,6 +65,8 @@ model TattooStudio {
   additionalInformation TattooStudioAdditionalInformation[]
   openingHours TattooStudioOpeningHour[]
   bookings     Booking[]
+  environments StudioEnvironment[]
+  favoritedBy  FavoriteStudio[]
 }
 
 enum TattooStudioInformationKind {
@@ -131,4 +134,32 @@ model BookingDay {
 
   @@unique([bookingId, date])
   @@index([date])
+}
+
+model StudioEnvironment {
+  id             String         @id @default(uuid())
+  tattooStudioId String
+  tattooStudio   TattooStudio   @relation(fields: [tattooStudioId], references: [id])
+  name           String
+  photos         StudioPhoto[]
+  createdAt      DateTime       @default(now())
+}
+
+model StudioPhoto {
+  id            String             @id @default(uuid())
+  environmentId String
+  environment   StudioEnvironment  @relation(fields: [environmentId], references: [id], onDelete: Cascade)
+  mimeType      String
+  data          Bytes
+  createdAt     DateTime           @default(now())
+}
+
+model FavoriteStudio {
+  tattooArtistId String
+  tattooArtist   TattooArtist  @relation(fields: [tattooArtistId], references: [id])
+  tattooStudioId String
+  tattooStudio   TattooStudio  @relation(fields: [tattooStudioId], references: [id])
+  createdAt      DateTime      @default(now())
+
+  @@id([tattooArtistId, tattooStudioId])
 }

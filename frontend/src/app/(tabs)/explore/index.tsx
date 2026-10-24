@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { FontAwesome6 } from "@expo/vector-icons";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
+import { useToggleFavorite } from "@/hooks/use-toggle-favorite";
 import { LeafletMap, type LeafletMapHandle, type MapBounds } from "@/components/LeafletMap";
 import { StudioListCard } from "@/components/StudioListCard";
 import { StudioFiltersForm, EMPTY_FILTER_VALUES, toApiFilters, type StudioFilterValues } from "@/components/StudioFiltersForm";
@@ -72,6 +73,7 @@ export default function ExploreScreen() {
   const [panel, setPanel] = useState<Panel>("map");
   const [region, setRegion] = useState<CitySearchResult | null>(null);
   const [filterValues, setFilterValues] = useState<StudioFilterValues>(EMPTY_FILTER_VALUES);
+  const toggleFavorite = useToggleFavorite();
 
   async function fetchStudios(target: CitySearchResult, values: StudioFilterValues) {
     if (!session) return;
@@ -129,6 +131,15 @@ export default function ExploreScreen() {
     setPanel((current) => (current === target ? "map" : target));
   }
 
+  function setFavorited(id: string, favorited: boolean) {
+    setStudios((current) => current.map((studio) => (studio.id === id ? { ...studio, favorited } : studio)));
+  }
+
+  async function handleToggleFavorite(studio: StudioSearchResult) {
+    setFavorited(studio.id, !studio.favorited);
+    setFavorited(studio.id, await toggleFavorite(studio.id, studio.favorited));
+  }
+
   function openStudio(id: string) {
     router.push({ pathname: "/explore/studio/[id]", params: { id } });
   }
@@ -175,7 +186,13 @@ export default function ExploreScreen() {
                   Busque uma cidade para ver os estúdios
                 </Text>
               }
-              renderItem={({ item }) => <StudioListCard studio={item} onPress={() => openStudio(item.id)} />}
+              renderItem={({ item }) => (
+                <StudioListCard
+                  studio={item}
+                  onPress={() => openStudio(item.id)}
+                  onToggleFavorite={session?.tattooArtistId ? () => handleToggleFavorite(item) : undefined}
+                />
+              )}
             />
           </MapPanel>
         )}

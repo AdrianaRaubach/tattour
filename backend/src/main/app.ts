@@ -10,7 +10,7 @@ export const createApp = () => {
   const app = express();
   const dependencies = makeDependencies();
 
-  app.use(express.json());
+  app.use(express.json({ limit: "40mb" }));
   app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
   app.use(createRoutes(dependencies));
 

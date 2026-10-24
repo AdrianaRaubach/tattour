@@ -160,7 +160,7 @@ export class PrismaTattooStudioRepository implements TattooStudioRepository {
     }
 
     async search(filters: TattooStudioSearchFilters): Promise<TattooStudio[]> {
-        const { city, state, percentageMin, percentageMax, dailyRateMin, dailyRateMax, information = [] } = filters;
+        const { ids, city, state, percentageMin, percentageMax, dailyRateMin, dailyRateMax, information = [] } = filters;
 
         const priceConditions: Prisma.TattooStudioWhereInput[] = [];
         if (percentageMin != null || percentageMax != null) {
@@ -173,7 +173,7 @@ export class PrismaTattooStudioRepository implements TattooStudioRepository {
         const rows = await prisma.tattooStudio.findMany({
             where: {
                 deletedAt: null,
-                openingHours: { some: {} },
+                ...(ids ? { id: { in: ids } } : { openingHours: { some: {} } }),
                 address: {
                     city: city ? { equals: city, mode: "insensitive" } : undefined,
                     state: state ? { equals: state, mode: "insensitive" } : undefined,

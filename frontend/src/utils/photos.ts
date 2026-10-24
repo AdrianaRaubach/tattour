@@ -1,0 +1,28 @@
+import * as ImagePicker from "expo-image-picker";
+import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
+import type { PhotoUpload } from "@/services/api";
+
+const MAX_WIDTH = 1280;
+export const MAX_PHOTOS_PER_UPLOAD = 10;
+
+export type PickedPhoto = PhotoUpload & { uri: string };
+
+export async function pickPhotos(limit = MAX_PHOTOS_PER_UPLOAD): Promise<PickedPhoto[]> {
+  const result = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ["images"],
+    allowsMultipleSelection: true,
+    selectionLimit: limit,
+    quality: 1,
+  });
+  if (result.canceled) return [];
+
+  return Promise.all(
+    result.assets.slice(0, limit).map(async (asset) => {
+      const context = ImageManipulator.manipulate(asset.uri);
+      if (asset.width > MAX_WIDTH) context.resize({ width: MAX_WIDTH });
+      const image = await context.renderAsync();
+      const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.7, base64: true });
+      return { uri: saved.uri, mimeType: "image/jpeg", base64: saved.base64 ?? "" };
+    })
+  );
+}

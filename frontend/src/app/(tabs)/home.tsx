@@ -1,17 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { ScrollView, View, StyleSheet, Text } from "react-native";
 import { CardHome } from '@/components/CardHome';
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth"
 import { Header } from '@/components/Header';
 import { CarouselHome } from '@/components/CarouselHome';
 import { api, ApiError, type StudioSearchResult } from '@/services/api';
+import { useToggleFavorite } from '@/hooks/use-toggle-favorite';
 
 export default function HomeScreen() {
   const theme = useTheme();
   const { session } = useAuth();
   const [regionStudios, setRegionStudios] = useState<StudioSearchResult[]>([]);
+  const [favoriteStudios, setFavoriteStudios] = useState<StudioSearchResult[]>([]);
+  const toggleFavorite = useToggleFavorite();
   const [status, setStaus] = useState<string | null>(null);
   const [region, setRegion] = useState<{ city:string; state: string} | null>(null);
 
@@ -23,7 +26,7 @@ export default function HomeScreen() {
     return `${formattedCity}, ${state.toUpperCase()}`;
   }
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     if (!session?.tattooArtistId) return;
 
     api.getTattooArtist(session.token, session.tattooArtistId)
@@ -35,7 +38,28 @@ export default function HomeScreen() {
       .catch((error) => {
         setStaus(error instanceof ApiError ? error.message : "Erro de conexão")
       });
-  }, [session?.tattooArtistId])
+
+    api.listFavoriteStudios(session.token)
+      .then(setFavoriteStudios)
+      .catch(() => setFavoriteStudios([]));
+  }, [session]))
+
+  function applyFavorite(studio: StudioSearchResult, favorited: boolean) {
+    setRegionStudios((current) => current.map((item) => (item.id === studio.id ? { ...item, favorited } : item)));
+    setFavoriteStudios((current) => {
+      const others = current.filter((item) => item.id !== studio.id);
+      return favorited ? [{ ...studio, favorited }, ...others] : others;
+    });
+  }
+
+  async function handleToggleFavorite(studio: StudioSearchResult) {
+    applyFavorite(studio, !studio.favorited);
+    const favorited = await toggleFavorite(studio.id, studio.favorited);
+    if (favorited === studio.favorited) applyFavorite(studio, favorited);
+  }
+
+  const openStudio = (studio: StudioSearchResult) =>
+    router.push({ pathname: '/explore/studio/[id]', params: { id: studio.id } });
 
   if(session?.tattooStudioId) {
     return (
@@ -44,7 +68,7 @@ export default function HomeScreen() {
           <Text style={[{ color: theme.text, fontSize: 18, textAlign:"center" }]}>Complete o cadastro do seu estúdio e seja encontrado por diversos tatuadores</Text>
           <CardHome icon='user-check' label='Faça a verificação de identidade' onPress={() => router.push("/verify")}/>
           <CardHome icon='plus' label='Adicionar informações' onPress={() => router.push("/profile/add-information")}/>
-          <CardHome icon='images' label='Adicionar fotos' onPress={() => router.push("/verify")}/>
+          <CardHome icon='images' label='Adicionar fotos' onPress={() => router.push("/profile/photos")}/>
           <CardHome icon='calendar-days' label='Horários e valores' onPress={() => router.push("/profile/opening-hours")}/>
         </ScrollView>
       </View>
@@ -60,21 +84,24 @@ export default function HomeScreen() {
           title='Na sua região'
           studios={regionStudios}
           emptyMessage='Nenhum estúdio na sua região'
-          onPressItem={(studio) => router.push({ pathname: '/explore/studio/[id]', params: { id: studio.id } })}
+          onPressItem={openStudio}
+          onToggleFavorite={handleToggleFavorite}
           label={region ? formatRegion(region.city, region.state) : undefined}
         />
         <CarouselHome
           title='Favoritos'
-          studios={regionStudios}
-          emptyMessage='Nenhum estúdio na sua região'
-          onPressItem={(studio) => router.push({ pathname: '/explore/studio/[id]', params: { id: studio.id } })}
+          studios={favoriteStudios}
+          emptyMessage='Toque no coração de um estúdio para salvá-lo aqui'
+          onPressItem={openStudio}
+          onToggleFavorite={handleToggleFavorite}
           label='Meus favoritos'
         />
         <CarouselHome
           title='Melhor avaliados'
           studios={regionStudios}
           emptyMessage='Nenhum estúdio na sua região'
-          onPressItem={(studio) => router.push({ pathname: '/explore/studio/[id]', params: { id: studio.id } })}
+          onPressItem={openStudio}
+          onToggleFavorite={handleToggleFavorite}
           label='4 ou 5 estrelas'
         />
       </ScrollView>

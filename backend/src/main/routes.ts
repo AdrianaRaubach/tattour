@@ -24,6 +24,8 @@ export const createRoutes = (dependencies: AppDependencies): Router => {
   router.get("/tattoo-studio/search", authMiddleware, asyncHandler(dependencies.searchTattooStudiosController.handle));
   router.get("/tattoo-studio/:id/availability", authMiddleware, asyncHandler(dependencies.getStudioAvailabilityController.handle));
   router.put("/tattoo-studio/:id/opening-hours", authMiddleware, asyncHandler(dependencies.updateOpeningHoursController.handle));
+  router.get("/tattoo-studio/:id/environments", authMiddleware, asyncHandler(dependencies.listStudioEnvironmentsController.handle));
+  router.post("/tattoo-studio/:id/environments", authMiddleware, asyncHandler(dependencies.createStudioEnvironmentController.handle));
   router.get("/tattoo-studio/:id", authMiddleware, asyncHandler(dependencies.getTattooStudioController.handle));
   router.put("/tattoo-studio/:id", authMiddleware, asyncHandler(dependencies.updateTattooStudioController.handle));
   router.put("/tattoo-studio/additional-information/:id", authMiddleware, asyncHandler(dependencies.updateTattooStudioInformationController.handle));
@@ -31,6 +33,15 @@ export const createRoutes = (dependencies: AppDependencies): Router => {
   router.put("/users/:userId/tattoo-studio", authMiddleware, asyncHandler(dependencies.addTattooStudioController.handle));
 
   router.post("/login", asyncHandler(dependencies.loginController.handle));
+
+  router.get("/favorites", authMiddleware, asyncHandler(dependencies.listFavoriteStudiosController.handle));
+  router.put("/favorites/:tattooStudioId", authMiddleware, asyncHandler(dependencies.setFavoriteStudioController.handleFor(true)));
+  router.delete("/favorites/:tattooStudioId", authMiddleware, asyncHandler(dependencies.setFavoriteStudioController.handleFor(false)));
+
+  router.post("/environments/:id/photos", authMiddleware, asyncHandler(dependencies.addStudioPhotosController.handle));
+  router.delete("/environments/:id", authMiddleware, asyncHandler(dependencies.deleteStudioEnvironmentController.handle));
+  router.get("/photos/:id", asyncHandler(dependencies.getStudioPhotoController.handle));
+  router.delete("/photos/:id", authMiddleware, asyncHandler(dependencies.deleteStudioPhotoController.handle));
 
   router.post("/bookings", authMiddleware, asyncHandler(dependencies.createBookingController.handle));
   router.get("/bookings/tattoo-artist", authMiddleware, asyncHandler(dependencies.listBookingsController.handleFor("tattoo-artist")));

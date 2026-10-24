@@ -1,15 +1,18 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { FontAwesome6 } from "@expo/vector-icons";
+import { Image } from "expo-image";
 import { useTheme } from "@/hooks/use-theme";
-import type { StudioSearchResult } from "@/services/api";
+import { photoUrl, type StudioSearchResult } from "@/services/api";
+import { FavoriteButton } from "./FavoriteButton";
 import { formatPrice, formatRegion } from "@/utils/format";
 
 interface StudioListCardProps {
   studio: StudioSearchResult;
   onPress: () => void;
+  onToggleFavorite?: () => void;
 }
 
-export function StudioListCard({ studio, onPress }: StudioListCardProps) {
+export function StudioListCard({ studio, onPress, onToggleFavorite }: StudioListCardProps) {
   const theme = useTheme();
   const { address } = studio;
   const price = formatPrice(studio.minDailyRate, studio.minPercentageValue);
@@ -22,7 +25,14 @@ export function StudioListCard({ studio, onPress }: StudioListCardProps) {
       </Text>
 
       <View style={[styles.image, { backgroundColor: theme.backgroundInput }]}>
-        <FontAwesome6 name="heart" size={14} color={theme.backgroundElement} style={styles.favorite} />
+        {studio.coverPhotoUrl && (
+          <Image source={{ uri: photoUrl(studio.coverPhotoUrl) }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
+        )}
+        {onToggleFavorite && (
+          <View style={styles.favorite}>
+            <FavoriteButton favorited={studio.favorited} onPress={onToggleFavorite} />
+          </View>
+        )}
       </View>
 
       <View style={styles.row}>
@@ -39,7 +49,7 @@ export function StudioListCard({ studio, onPress }: StudioListCardProps) {
 const styles = StyleSheet.create({
   card: { padding: 14, gap: 6, borderRadius: 16, borderWidth: 1 },
   name: { fontSize: 16, fontWeight: "700" },
-  image: { height: 120, borderRadius: 12, marginVertical: 4 },
+  image: { height: 120, borderRadius: 12, marginVertical: 4, overflow: "hidden" },
   favorite: { position: "absolute", top: 8, right: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: 4 },
 });

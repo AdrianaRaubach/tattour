@@ -11,7 +11,7 @@ export class SearchTattooStudiosController {
             return response.status(400).json({ message: result.error.issues[0].message });
         }
 
-        const studios = await this.searchTattooStudiosUseCase.execute(result.data);
+        const studios = await this.searchTattooStudiosUseCase.execute(result.data, request.userId);
         return response.status(200).json(studios);
     };
 }
