@@ -3,7 +3,7 @@ import type { AddressProps } from "../../../../shared/domain/entities/Address.js
 import { TattooStudioNotFoundError } from "../../../tattoo-studio/domain/errors/TattooStudioNotFoundError.js";
 import { TattooStudio } from "../../domain/entities/TattooStudio.js";
 import type { TattooStudioRepository } from "../../domain/repositories/TattooStudioRepository.js";
-
+import type { GeoCodingService } from "../../../../shared/domain/services/GeocodingAddress.js";
 export type UpdateTattooStudioRequest = {
     id: string;
     tattooStudioName: string;
@@ -20,7 +20,8 @@ export class CnpjBelongsToAnotherUserError extends Error {
 
 export class UpdateTattooStudioUseCase {
     constructor(
-        private readonly tattooStudioRepository: TattooStudioRepository
+        private readonly tattooStudioRepository: TattooStudioRepository,
+        private readonly geocodingService: GeoCodingService,
     ) {}
 
     async execute(request: UpdateTattooStudioRequest): Promise<{studio: TattooStudio}> {
@@ -33,8 +34,11 @@ export class UpdateTattooStudioUseCase {
         if (existingBycnpj && existingBycnpj.id !== request.id) {
             throw new CnpjBelongsToAnotherUserError();
         }
+
+        const coordinates = await this.geocodingService.geocode(request.address);
         const address = Address.create({
             ...request.address,
+            ...coordinates,
             id: existing.address.id,
             createdAt: existing.address.createdAt
         });

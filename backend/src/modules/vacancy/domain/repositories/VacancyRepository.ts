@@ -12,7 +12,6 @@ export type VacancyFilters = {
     dailyRateMax?: number;
     city?: string;
     state?: string;
-    tattooStudioName: string;
     infrastructure?: string[];
     studioInformations?: InformationFilter[];
 };
@@ -20,7 +19,7 @@ export type VacancyFilters = {
 export type VacancyWithStudio = Vacancy & {
     tattooStudio: {
         id: string;
-        tatooStudioName: string;
+        tattooStudioName: string;
         address: { city: string; state: string; neighborhood: string; street: string, number: string };
     }
 }

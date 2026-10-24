@@ -19,6 +19,8 @@ function toDomain(row: any): TattooStudio {
             street: row.address.street,
             number: row.address.number,
             complement: row.address.complement,
+            latitude: row.address.latitude,
+            longitude: row.address.longitude,
             createdAt: row.address.createdAt,
             updatedAt: row.address.updatedAt,
 
@@ -56,6 +58,8 @@ export class PrismaTattooStudioRepository implements TattooStudioRepository {
                         street: studio.address.street,
                         number: studio.address.number,
                         complement: studio.address.complement,
+                        latitude: studio.address.latitude,
+                        longitude: studio.address.longitude,
                         createdAt: studio.address.createdAt,
                         updatedAt: studio.address.updatedAt,
                     }

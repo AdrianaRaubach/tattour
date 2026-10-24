@@ -17,6 +17,8 @@ function toDomain(row: any): TattooArtist {
             street: row.address.street,
             number: row.address.number,
             complement: row.address.complement,
+            latitude: row.address.latitude,
+            longitude: row.address.longitude,
             createdAt: row.address.createdAt,
             updatedAt: row.address.updatedAt,
 

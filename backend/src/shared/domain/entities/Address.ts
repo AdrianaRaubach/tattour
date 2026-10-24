@@ -26,6 +26,8 @@ export type AddressProps = {
     street: string;
     number: string;
     complement?: string;
+    latitude?: number | null;
+    longitude?: number | null;
     createdAt?: Date;
     updatedAt?: Date;
 };
@@ -39,6 +41,8 @@ export class Address {
     public readonly street: string;
     public readonly number: string;
     public readonly complement: string;
+    public readonly latitude: number | null;
+    public readonly longitude: number | null;
     public readonly createdAt: Date;
     public readonly updatedAt: Date;
 
@@ -52,6 +56,8 @@ export class Address {
         this.street = props.street;
         this.number = props.number;
         this.complement = props.complement;
+        this.latitude = props.latitude;
+        this.longitude = props.longitude;
         this.createdAt = props.createdAt;
         this.updatedAt = props.updatedAt;
     }
@@ -78,6 +84,8 @@ export class Address {
             street,
             number,
             complement: props.complement ?? "",
+            latitude: props.latitude ?? null,
+            longitude: props.longitude ?? null,
             zipCode,
             createdAt: props.createdAt ?? new Date(),
             updatedAt: props.updatedAt ?? new Date()

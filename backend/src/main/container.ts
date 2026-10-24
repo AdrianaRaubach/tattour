@@ -48,8 +48,10 @@ import { DeleteVacancyUseCase } from "../modules/vacancy/application/use-cases/D
 import { DeleteVacancyController } from "../modules/vacancy/interfaces/http/controllers/DeleteVacancyController.js";
 import { GetVacancyUseCase } from "../modules/vacancy/application/use-cases/GetVacancyUseCase.js";
 import { GetVacancyController } from "../modules/vacancy/interfaces/http/controllers/GetVacancyController.js";
+import { NominatimGeoCodingService } from "../shared/infrastructure/services/NominatimGeoCodingService.js";
 
 export const makeDependencies = () => {
+  const geocodingService = new NominatimGeoCodingService();
   const userRepository = new PrismaUserRepository();
   const passwordHasher = new BcryptPasswordHasher();
   const tokenService = new JwtTokenService();
@@ -72,17 +74,17 @@ export const makeDependencies = () => {
   const addTattooArtistController = new AddTattooArtistController(addTattooArtistUseCase);
 
   const tattooStudioRepository = new PrismaTattooStudioRepository();
-  const registerTattooStudioUseCase = new RegisterTattooStudioUseCase(createUserUseCase, tattooStudioRepository);
+  const registerTattooStudioUseCase = new RegisterTattooStudioUseCase(createUserUseCase, tattooStudioRepository, geocodingService);
   const registerTattooStudioController = new RegisterTattooStudioController(registerTattooStudioUseCase)
   const listTattooStudioUseCase = new ListTattooStudioUseCase(tattooStudioRepository)
   const listTattooStudioController = new ListTattooStudioController(listTattooStudioUseCase)
   const getTattooStudioUseCase = new GetTattooStudioUseCase(tattooStudioRepository)
   const getTattooStudioController = new GetTattooStudioController(getTattooStudioUseCase)
-  const updateTattooStudioUseCase = new UpdateTattooStudioUseCase(tattooStudioRepository);
+  const updateTattooStudioUseCase = new UpdateTattooStudioUseCase(tattooStudioRepository, geocodingService);
   const updateTattooStudioController = new UpdateTattooStudioController(updateTattooStudioUseCase);
   const deleteTattooStudioUseCase = new DeleteTattooStudioUseCase(tattooStudioRepository);
   const deleteTattooStudioController = new DeleteTattooStudioController(deleteTattooStudioUseCase);
-  const addTattooStudioUseCase = new AddTattooStudioUseCase(userRepository, tattooStudioRepository);
+  const addTattooStudioUseCase = new AddTattooStudioUseCase(userRepository, tattooStudioRepository, geocodingService);
   const addTattooStudioController = new AddTattooStudioController(addTattooStudioUseCase);
   const updateTattooStudioInformationUseCase = new UpdateTattooStudioInformationUseCase(tattooStudioRepository);
   const updateTattooStudioInformationController = new UpdateTattooStudioInformationController(updateTattooStudioInformationUseCase);
@@ -105,7 +107,6 @@ export const makeDependencies = () => {
   const listVacancyByTattooStudioController = new ListVacancyByTattooStudioController(listVacancyByTattooStudioUseCase);
   const deleteVacancyUseCase = new DeleteVacancyUseCase(vacancyRepository);
   const deleteVacancyController = new DeleteVacancyController(deleteVacancyUseCase);
-
 
   return {
     authMiddleware,

@@ -4,6 +4,7 @@ import { TattooStudio } from "../../domain/entities/TattooStudio.js";
 import type { TattooStudioRepository } from "../../domain/repositories/TattooStudioRepository.js";
 import { UserNotFoundError } from "../../../users/domain/errors/UserNotFoundError.js";
 import { UserRepository } from "../../../users/domain/repositories/UserRepository.js";
+import type { GeoCodingService } from "../../../../shared/domain/services/GeocodingAddress.js";
 
 export type AddTattooStudioRequest = {
     userId: string;
@@ -28,7 +29,9 @@ export class TattooStudioAlreadyExistisError extends Error {
 export class AddTattooStudioUseCase {
     constructor(
         private readonly userRepository: UserRepository,
-        private readonly tattooStudioRepository: TattooStudioRepository
+        private readonly tattooStudioRepository: TattooStudioRepository,
+        private readonly geocodingService: GeoCodingService,
+
     ) {}
 
     async execute(request: AddTattooStudioRequest): Promise<TattooStudio> {
@@ -50,8 +53,11 @@ export class AddTattooStudioUseCase {
                 throw new TattooStudioAlreadyExistisError()
             }
 
+            const coordinates = await this.geocodingService.geocode(request.address);
+
             const address = Address.create({
                 ...request.address,
+                ...coordinates,
                 id: existingByUserId.address.id,
                 createdAt: existingByUserId.address.createdAt
             })
@@ -69,7 +75,8 @@ export class AddTattooStudioUseCase {
             return this.tattooStudioRepository.update(restoredArtist)
         }
 
-        const address = Address.create(request.address);
+        const coordinates = await this.geocodingService.geocode(request.address);
+        const address = Address.create({...request.address, ...coordinates});
         const artist = TattooStudio.create({ userId: request.userId, tattooStudioName: request.tattooStudioName, cnpj, address });
 
         return this.tattooStudioRepository.create(artist);
