@@ -4,13 +4,16 @@ import { FontAwesome6 } from "@expo/vector-icons";
 import { View } from "react-native";
 import { Header } from "@/components/Header";
 import { useTheme } from "@/hooks/use-theme";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function AppTabsLayout() {
     const theme = useTheme();
+    const { session } = useAuth();
     return (
         <View style={{ flex: 1, backgroundColor: theme.background }}>
             <Header />
             <Tabs
+                key={session?.activeProfile}
                 tabBar={({ state, descriptors, navigation}) => (
                     <BottomNavigation.Bar
                         navigationState={state}

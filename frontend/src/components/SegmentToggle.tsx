@@ -5,7 +5,7 @@ type SegmentedToggleOption = { label: string; value: string };
 
 interface SegmentedToggleProps {
     label?: string;
-    options: [SegmentedToggleOption, SegmentedToggleOption];
+    options: SegmentedToggleOption[];
     value: string;
     onChange: (value: string) => void;
 }

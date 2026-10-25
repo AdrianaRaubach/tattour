@@ -7,7 +7,7 @@ import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { useTheme } from "@/hooks/use-theme";
 
 export default function MenuComponent() {
-  const { logout } = useAuth();
+  const { session, logout, switchProfile } = useAuth();
   const theme = useTheme();
 
   const renderIcon = (name: React.ComponentProps<typeof FontAwesome6>['name']) =>
@@ -19,16 +19,35 @@ export default function MenuComponent() {
   const itemContentStyle = { maxWidth: "100%" } as const;
   const itemTitleStyle = { fontSize: 16, color: theme.textSecondary };
 
+  async function handleSwitchProfile() {
+    const target = session?.activeProfile === "tattooStudio" ? "tattooArtist" : "tattooStudio";
+
+    if (await switchProfile(target)) {
+      router.replace("/home");
+      return;
+    }
+    router.push(target === "tattooArtist" ? "/profile/add-tattoo-artist" : "/profile/add-tattoo-studio");
+  }
+
+  const isStudio = session?.activeProfile === "tattooStudio";
+
   return (
     <View>
-      <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("user")} onPress={() => {}} title="Dados pessoais" />
+      <Menu.Item
+        style={itemStyle}
+        contentStyle={itemContentStyle}
+        titleStyle={itemTitleStyle}
+        leadingIcon={renderIcon(isStudio ? "shop" : "user")}
+        onPress={() => router.push(isStudio ? "/profile/add-tattoo-studio" : "/profile/add-tattoo-artist")}
+        title={isStudio ? "Dados estúdio" : "Dados pessoais"}
+      />
       <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("id-card")} onPress={() => {}} title="Verificação de identidade" />
       <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("credit-card")} onPress={() => {}} title="Pagamento" />
       <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("sliders")} onPress={() => {}} title="Preferências" />
       <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("star")} onPress={() => {}} title="Avaliações" />
       <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("clock-rotate-left")} onPress={() => {}} title="Histórico" />
       <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("lock")} onPress={() => {}} title="Segurança" />
-      <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("right-left")} onPress={() => {}} title="Trocar de perfil" />
+      <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("right-left")} onPress={handleSwitchProfile} title="Trocar de perfil" />
       <Menu.Item
         style={itemStyle}
         contentStyle={itemContentStyle}

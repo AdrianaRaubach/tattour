@@ -79,9 +79,10 @@ export type StudioInformationItem = { id: string; kind: string; description: str
 export type TattooStudioDetail = {
     id: string;
     tattooStudioName: string;
+    cnpj: string;
     description: string;
     capacity: number;
-    address: StudioAddress & { latitude: number | null; longitude: number | null };
+    address: StudioAddress & { zipCode: string; complement?: string; latitude: number | null; longitude: number | null };
     additionalInformation: StudioInformationItem[];
     openingHours: OpeningHour[];
 }
@@ -171,10 +172,10 @@ export const api = {
     registerTattooArtist: (data: { name: string; email: string; cpf: string; password: string; address: Address }) =>
         apiRequest<{ id: string; userId: string}>("/tattoo-artist/register", { method: 'POST', body: data }),
     
-    addTattooStudio: (token: string, userId: string, data: { tattooStudioName: string; email: string; cnpj: string; password: string; address: Address }) =>
+    addTattooStudio: (token: string, userId: string, data: { tattooStudioName: string; cnpj: string; address: Address }) =>
         apiRequest<{ id: string; userId: string}>(`/users/${userId}/tattoo-studio`, { method: 'PUT', body: data, token }),
     
-    addTattooArtist: (token: string, userId: string, data: { name: string; email: string; cpf: string; password: string; address: Address }) =>
+    addTattooArtist: (token: string, userId: string, data: { name: string; cpf: string; address: Address }) =>
         apiRequest<{ id: string; userId: string}>(`/users/${userId}/tattoo-artist`, { method: 'PUT', body: data, token }),
 
     login: (email: string, password: string) =>
@@ -198,7 +199,13 @@ export const api = {
         apiRequest<OpeningHour[]>(`/tattoo-studio/${tattooStudioId}/opening-hours`, { method: "PUT", body: { openingHours }, token }),
 
     getTattooArtist: (token: string, tattooArtistId: string) =>
-        apiRequest<{ id: string, name: string; address: Address }>(`/tattoo-artist/${tattooArtistId}`, { token }),
+        apiRequest<{ id: string, name: string; cpf: string; address: Address }>(`/tattoo-artist/${tattooArtistId}`, { token }),
+
+    updateTattooArtist: (token: string, tattooArtistId: string, data: { name: string; cpf: string; address: Address }) =>
+        apiRequest<{ id: string }>(`/tattoo-artist/${tattooArtistId}`, { method: "PUT", body: data, token }),
+
+    updateTattooStudio: (token: string, tattooStudioId: string, data: { tattooStudioName: string; cnpj: string; address: Address }) =>
+        apiRequest<{ id: string }>(`/tattoo-studio/${tattooStudioId}`, { method: "PUT", body: data, token }),
 
     searchStudios: (token: string, filters: StudioSearchFilters = {}) =>
         apiRequest<StudioSearchResult[]>(`/tattoo-studio/search${toQueryString(filters)}`, { token }),

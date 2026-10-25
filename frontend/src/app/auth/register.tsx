@@ -9,6 +9,8 @@ import { FormHeader } from "@/components/FormHeader"
 import { SegmentedToggle } from '@/components/SegmentToggle';
 import { registerSchema, type RegisterFormValues } from "@/validations/registerShema"
 import { zodValidate } from '@/validations/zodValidate';
+import { AddressFields } from '@/components/AddressFields';
+import { maskCpf, maskCnpj } from '@/utils/masks';
 import { api, ApiError} from "@/services/api"
 import { useAuth } from "@/hooks/use-auth"
 
@@ -41,7 +43,7 @@ export default function RegisterScreen() {
         validate={zodValidate(registerSchema)}
         onSubmit={async (values, { setSubmitting, setStatus }) => {
           const address = {
-            zipCode: values.zipCode,
+            zipCode: values.zipCode.replace(/[^0-9]/g, ""),
             state: values.state,
             city: values.city,
             neighborhood: values.neighborhood,
@@ -103,7 +105,9 @@ export default function RegisterScreen() {
               <FormInput
                 label='CPF'
                 autoCapitalize='none'
-                onChangeText={handleChange("cpf")}
+                placeholder='000.000.000-00'
+                keyboardType='numeric'
+                onChangeText={(text) => setFieldValue("cpf", maskCpf(text))}
                 onBlur={handleBlur('cpf')}
                 value={values.cpf}
                 error={errors.cpf}
@@ -123,9 +127,11 @@ export default function RegisterScreen() {
                   touched={touched.tattooStudioName}
                   />
                 <FormInput
-                  label='Cnpj'
+                  label='CNPJ'
                   autoCapitalize='none'
-                  onChangeText={handleChange("cnpj")}
+                  placeholder='00.000.000/0000-00'
+                  keyboardType='numeric'
+                  onChangeText={(text) => setFieldValue("cnpj", maskCnpj(text))}
                   onBlur={handleBlur('cnpj')}
                   value={values.cnpj}
                   error={errors.cnpj}
@@ -161,69 +167,7 @@ export default function RegisterScreen() {
               error={errors.confirmPassword}
               touched={touched.confirmPassword}
             />
-            <FormInput
-              label='CEP'
-              autoCapitalize='none'
-              onChangeText={handleChange("zipCode")}
-              onBlur={handleBlur('zipCode')}
-              value={values.zipCode}
-              error={errors.zipCode}
-              touched={touched.zipCode}
-            />
-            <FormInput
-              label='Cidade'
-              autoCapitalize='none'
-              onChangeText={handleChange("city")}
-              onBlur={handleBlur('city')}
-              value={values.city}
-              error={errors.city}
-              touched={touched.city}
-            />
-            <FormInput
-              label='Estado'
-              autoCapitalize='none'
-              onChangeText={handleChange("state")}
-              onBlur={handleBlur('state')}
-              value={values.state}
-              error={errors.state}
-              touched={touched.state}
-            />
-            <FormInput
-              label='Bairro'
-              autoCapitalize='none'
-              onChangeText={handleChange("neighborhood")}
-              onBlur={handleBlur('neighborhood')}
-              value={values.neighborhood}
-              error={errors.neighborhood}
-              touched={touched.neighborhood}
-            />
-            <FormInput
-              label='Logradouro'
-              autoCapitalize='none'
-              onChangeText={handleChange("street")}
-              onBlur={handleBlur('street')}
-              value={values.street}
-              error={errors.street}
-              touched={touched.street}
-            />
-            <FormInput
-              label='Número'
-              autoCapitalize='none'
-              onChangeText={handleChange("number")}
-              onBlur={handleBlur('number')}
-              value={values.number}
-              error={errors.number}
-              touched={touched.number}
-            />
-            <FormInput
-              label='Complemento'
-              autoCapitalize='none'
-              onChangeText={handleChange("complement")}
-              onBlur={handleBlur('complement')}
-              value={values.complement}
-              error={errors.complement}
-              touched={touched.complement}
-            />
+            <AddressFields />
             {status && <Text style={{ color: "red", textAlign: "center", marginBottom: 12 }}>{status}</Text>}
             <Button label='Cadastrar' onPress={()=> handleSubmit()} disabled={isSubmitting}></Button>
           </View>

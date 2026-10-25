@@ -8,52 +8,64 @@ import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
 import { api, photoUrl } from "@/services/api";
 
-type StudioProfile = { name: string; description: string; coverUrl: string | null };
+type ProfileInfo = { name: string; role: string; description: string; coverUrl: string | null; isStudio: boolean };
 
 export default function ProfileScreen() {
   const theme = useTheme();
   const { session } = useAuth();
-  const [studio, setStudio] = useState<StudioProfile | null>(null);
+  const [profile, setProfile] = useState<ProfileInfo | null>(null);
 
   useFocusEffect(
     useCallback(() => {
-      if (!session?.tattooStudioId) return;
-      Promise.all([
-        api.getTattooStudio(session.token, session.tattooStudioId),
-        api.listStudioEnvironments(session.token, session.tattooStudioId),
-      ])
-        .then(([found, environments]) => {
-          const cover = environments.flatMap((environment) => environment.photos)[0];
-          setStudio({
-            name: found.tattooStudioName,
-            description: found.description,
-            coverUrl: cover ? photoUrl(cover.url) : null,
-          });
-        })
-        .catch(() => setStudio(null));
+      setProfile(null);
+      if (!session) return;
+
+      if (session.tattooStudioId) {
+        Promise.all([
+          api.getTattooStudio(session.token, session.tattooStudioId),
+          api.listStudioEnvironments(session.token, session.tattooStudioId),
+        ])
+          .then(([found, environments]) => {
+            const cover = environments.flatMap((environment) => environment.photos)[0];
+            setProfile({
+              name: found.tattooStudioName,
+              role: "Estúdio",
+              description: found.description,
+              coverUrl: cover ? photoUrl(cover.url) : null,
+              isStudio: true,
+            });
+          })
+          .catch(() => setProfile(null));
+      } else if (session.tattooArtistId) {
+        api.getTattooArtist(session.token, session.tattooArtistId)
+          .then((found) => setProfile({ name: found.name, role: "Tatuador", description: "", coverUrl: null, isStudio: false }))
+          .catch(() => setProfile(null));
+      }
     }, [session])
   );
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-      {studio && (
+      {profile && (
         <View style={styles.header}>
-          <Pressable
-            onPress={() => router.push("/profile/photos")}
-            style={[styles.cover, { backgroundColor: theme.backgroundInput }]}
-            accessibilityLabel="Fotos do estúdio"
-          >
-            {studio.coverUrl ? (
-              <Image source={{ uri: studio.coverUrl }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
-            ) : (
-              <FontAwesome6 name="camera" size={36} color={theme.backgroundElement} />
-            )}
-          </Pressable>
-          <Text style={[styles.name, { color: theme.backgroundElement }]}>{studio.name}</Text>
-          <Text style={{ color: theme.textSecondary }}>Estúdio</Text>
-          {studio.description !== "" && (
+          {profile.isStudio && (
+            <Pressable
+              onPress={() => router.push("/profile/photos")}
+              style={[styles.cover, { backgroundColor: theme.backgroundInput }]}
+              accessibilityLabel="Fotos do estúdio"
+            >
+              {profile.coverUrl ? (
+                <Image source={{ uri: profile.coverUrl }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
+              ) : (
+                <FontAwesome6 name="camera" size={36} color={theme.backgroundElement} />
+              )}
+            </Pressable>
+          )}
+          <Text style={[styles.name, { color: theme.backgroundElement }]}>{profile.name}</Text>
+          <Text style={{ color: theme.textSecondary }}>{profile.role}</Text>
+          {profile.description !== "" && (
             <Text style={[styles.description, { color: theme.text }]} numberOfLines={4}>
-              {studio.description}
+              {profile.description}
             </Text>
           )}
         </View>
