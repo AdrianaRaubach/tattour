@@ -1,6 +1,8 @@
 export type GeoCodingAddress = {
     street: string;
     number: string;
+    neighborhood: string;
+    zipCode: string;
     city: string;
     state: string;
 }
