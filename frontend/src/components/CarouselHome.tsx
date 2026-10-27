@@ -1,4 +1,5 @@
-import { Pressable, FlatList, Text, StyleSheet, View } from "react-native";
+import { Pressable, FlatList, StyleSheet, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { useTheme } from "@/hooks/use-theme";
 import { CardHomeTattooArtist } from "./CardHomeTattooArtist";
 import { photoUrl, type StudioSearchResult } from "@/services/api";

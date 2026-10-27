@@ -1,4 +1,5 @@
-import { View, Text, StyleSheet } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { Text } from "@/components/AppText";
 import { useTheme } from "@/hooks/use-theme";
 import { SelectItem } from "@/components/SelectItem"
 

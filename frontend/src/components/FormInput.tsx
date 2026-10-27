@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { View, Text, TextInput, Pressable, StyleSheet, TextInputProps, ViewStyle, StyleProp } from "react-native";
+import { View, Pressable, StyleSheet, TextInputProps, ViewStyle, StyleProp } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { FontAwesome6 } from "@expo/vector-icons";
 import { useTheme } from "@/hooks/use-theme";
 
@@ -38,7 +39,7 @@ export function FormInput({ label, error, touched, style, containerStyle, secure
 
 const styles = StyleSheet.create({
   container: { marginBottom: 20 },
-  label: { fontSize: 14, fontWeight: "600", marginBottom: 6 },
+  label: { fontSize: 14, fontWeight: "400", marginBottom: 6 },
   input: { borderWidth: 2, borderColor: "#A4ABB8", borderRadius: 15, padding: 15 },
   inputWithIcon: { paddingRight: 50 },
   inputError: { borderColor: "red" },

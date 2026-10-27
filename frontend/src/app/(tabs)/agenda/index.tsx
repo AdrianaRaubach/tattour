@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { Alert, RefreshControl, SectionList, StyleSheet, Text, View } from "react-native";
+import { Alert, RefreshControl, SectionList, StyleSheet, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { router, useFocusEffect } from "expo-router";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";

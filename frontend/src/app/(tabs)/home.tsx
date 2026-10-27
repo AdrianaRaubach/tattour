@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react';
-import { ScrollView, View, StyleSheet, Text } from "react-native";
+import { ScrollView, View, StyleSheet } from "react-native";
+import { Text } from "@/components/AppText";
 import { CardHome } from '@/components/CardHome';
 import { router, useFocusEffect } from "expo-router";
 import { useTheme } from "@/hooks/use-theme";
@@ -8,6 +9,7 @@ import { Header } from '@/components/Header';
 import { CarouselHome } from '@/components/CarouselHome';
 import { api, ApiError, type StudioSearchResult } from '@/services/api';
 import { useToggleFavorite } from '@/hooks/use-toggle-favorite';
+import { FontFamily } from "@/constants/theme";
 
 export default function HomeScreen() {
   const theme = useTheme();
@@ -63,15 +65,16 @@ export default function HomeScreen() {
 
   if(session?.tattooStudioId) {
     return (
-      <View>
-        <ScrollView contentContainerStyle={[styles.container, { backgroundColor: theme.background}]}>
-          <Text style={[{ color: theme.text, fontSize: 18, textAlign:"center" }]}>Complete o cadastro do seu estúdio e seja encontrado por diversos tatuadores</Text>
-          <CardHome icon='user-check' label='Faça a verificação de identidade' onPress={() => router.push("/verify")}/>
-          <CardHome icon='plus' label='Adicionar informações' onPress={() => router.push("/profile/add-information")}/>
-          <CardHome icon='images' label='Adicionar fotos' onPress={() => router.push("/profile/photos")}/>
-          <CardHome icon='calendar-days' label='Horários e valores' onPress={() => router.push("/profile/opening-hours")}/>
-        </ScrollView>
-      </View>
+      <ScrollView style={{ flex: 1, backgroundColor: theme.background }} contentContainerStyle={styles.containerStudio}>
+        <View style={styles.intro}>
+          <Text style={[styles.introTitle, { color: theme.textStrong }]}>Parabéns, o perfil do seu estúdio foi criado com sucesso!</Text>
+          <Text style={[styles.introText, { color: theme.text }]}>Complete o cadastro do seu estúdio e seja encontrado por diversos tatuadores</Text>
+        </View>
+        <CardHome icon='user-clock' label='Faça a verificação de identidade' onPress={() => router.push("/verify")}/>
+        <CardHome icon='plus' label='Adicionar informações' onPress={() => router.push("/profile/add-information")}/>
+        <CardHome icon='images' label='Adicionar fotos' onPress={() => router.push("/profile/photos")}/>
+        <CardHome icon='calendar-days' label='Horários e valores' onPress={() => router.push("/profile/opening-hours")}/>
+      </ScrollView>
     );
   }
 
@@ -119,4 +122,8 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: { flexGrow: 1, justifyContent: "center", padding: 24, gap: 40 },
   containerArtist: { flexGrow: 1, padding: 24, gap: 32 },
+  containerStudio: { flexGrow: 1, padding: 24, gap: 20 },
+  intro: { alignItems: "center", gap: 8, marginBottom: 6 },
+  introTitle: { fontFamily: FontFamily.bold, fontSize: 17, textAlign: "center" },
+  introText: { fontFamily: FontFamily.regular, fontSize: 15, textAlign: "center" },
 })

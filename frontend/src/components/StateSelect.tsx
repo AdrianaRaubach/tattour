@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { View, Text, Pressable, Modal, FlatList, StyleSheet, ActivityIndicator, ViewStyle, StyleProp } from "react-native";
+import { View, Pressable, Modal, FlatList, StyleSheet, ActivityIndicator, ViewStyle, StyleProp } from "react-native";
+import { Text } from "@/components/AppText";
 import { FontAwesome6 } from "@expo/vector-icons";
 import { useTheme } from "@/hooks/use-theme";
 import { fetchStates, type State } from "@/services/address";
@@ -86,7 +87,7 @@ export function StateSelect({ label, value, onChange, onBlur, error, touched, co
 
 const styles = StyleSheet.create({
     container: { marginBottom: 20 },
-    label: { fontSize: 14, fontWeight: "600", marginBottom: 6 },
+    label: { fontSize: 14, fontWeight: "400", marginBottom: 6 },
     input: { borderWidth: 2, borderColor: "#A4ABB8", borderRadius: 15, padding: 15, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
     inputError: { borderColor: "red" },
     error: { color: "red", fontSize: 12, marginTop: 4 },

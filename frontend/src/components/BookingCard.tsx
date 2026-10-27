@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { FontAwesome6 } from "@expo/vector-icons";
 import { useTheme } from "@/hooks/use-theme";
 import type { Booking, BookingAction } from "@/services/api";

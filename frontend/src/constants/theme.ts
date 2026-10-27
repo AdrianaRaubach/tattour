@@ -10,6 +10,7 @@ import { Platform } from 'react-native';
 export const Colors = {
   dark: {
     text: '#4C5666',
+    textStrong: '#111111',
     background: '#ffffff',
     backgroundElement: '#6155F5',
     backgroundSelected: '#8279eb',
@@ -30,6 +31,7 @@ export const Colors = {
   },
   light: {
     text: '#ffffff',
+    textStrong: '#ffffff',
     background: '#000000',
     backgroundElement: '#6155F5',
     backgroundSelected: '#8279eb',
@@ -48,6 +50,16 @@ export const Colors = {
     statusColorAvaiable: '#4285F4',
     statusColorCancelled: '#EA4335'
   },
+} as const;
+
+// Nomes registrados em useFonts (app/_layout.tsx). Com fonte customizada o peso vem da família, não do fontWeight.
+export const FontFamily = {
+  logo: 'LoversQuarrel_400Regular',
+  light: 'RedHatText_300Light',
+  regular: 'RedHatText_400Regular',
+  medium: 'RedHatText_500Medium',
+  semiBold: 'RedHatText_600SemiBold',
+  bold: 'RedHatText_700Bold',
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;

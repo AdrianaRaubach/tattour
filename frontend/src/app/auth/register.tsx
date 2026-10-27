@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, StyleSheet, Text, ScrollView } from "react-native";
+import { View, StyleSheet, ScrollView } from "react-native";
+import { Text } from "@/components/AppText";
 import { Formik, type FormikErrors } from 'formik';
 import { Button } from '@/components/Button';
 import { FormInput } from '@/components/FormInput';

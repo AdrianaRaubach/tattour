@@ -1,6 +1,8 @@
-import { Pressable, Text, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { useTheme } from "@/hooks/use-theme";
 import { FontAwesome6 } from "@expo/vector-icons";
+import { FontFamily } from "@/constants/theme";
 
 interface CardHomeProps {
     icon: string;
@@ -15,17 +17,27 @@ export function CardHome({ label, onPress, disabled, icon }: CardHomeProps) {
         <Pressable
             onPress={onPress}
             disabled={disabled}
-            style={[styles.card, { alignItems:"center", padding: 25, backgroundColor: theme.backgroundCard, borderRadius: 18, borderColor:theme. backgroundElement, borderWidth: 1, shadowColor: theme.backgroundElement, shadowOpacity: 80 }]}
+            style={[styles.card, { backgroundColor: theme.backgroundCard, borderColor: theme.backgroundSelected, shadowColor: theme.backgroundElement }]}
         >
-            <View style={[{padding: 20 }]}>
-                <FontAwesome6 name={icon} size={35} color={theme.backgroundElement} />
-            </View>
-            <Text style={[{ color: theme.backgroundElement, fontWeight:"700", fontSize: 20, textAlign: "center" }]}>{label}</Text>
+            <FontAwesome6 name={icon} size={36} color={theme.backgroundSelected} />
+            <Text style={[styles.label, { color: theme.backgroundElement }]}>{label}</Text>
         </Pressable>
 
     );
 }
 
 const styles = StyleSheet.create({
-    card: { padding: 15, borderRadius: 15, alignItems:"center", alignContent: "center", boxShadow: "#f2f2f2"},
+    card: {
+        alignItems: "center",
+        gap: 14,
+        paddingVertical: 26,
+        paddingHorizontal: 20,
+        borderRadius: 18,
+        borderWidth: 1,
+        shadowOpacity: 0.18,
+        shadowRadius: 10,
+        shadowOffset: { width: 0, height: 4 },
+        elevation: 4,
+    },
+    label: { fontFamily: FontFamily.semiBold, fontSize: 17, textAlign: "center" },
 });

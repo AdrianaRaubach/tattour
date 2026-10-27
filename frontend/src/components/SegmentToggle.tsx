@@ -1,4 +1,5 @@
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Pressable, StyleSheet } from "react-native";
+import { Text } from "@/components/AppText";
 import { useTheme } from "@/hooks/use-theme";
 
 type SegmentedToggleOption = { label: string; value: string };
@@ -40,7 +41,7 @@ export function SegmentedToggle({ label, options, value, onChange }: SegmentedTo
 
 const styles = StyleSheet.create({
     container: { marginBottom: 20 },
-    label: { fontSize: 14, fontWeight: "600", marginBottom: 6 },
+    label: { fontSize: 14, fontWeight: "400", marginBottom: 6 },
     track: {
         flexDirection: "row",
         borderWidth: 2,

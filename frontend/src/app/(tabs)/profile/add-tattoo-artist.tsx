@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, Text, ScrollView } from "react-native";
+import { View, StyleSheet, ScrollView } from "react-native";
+import { Text } from "@/components/AppText";
 import { Formik } from 'formik';
 import { Button } from '@/components/Button';
 import { FormInput } from '@/components/FormInput';
@@ -139,5 +140,5 @@ export default function AddTattooArtistScreen() {
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, justifyContent: "center", padding: 24, gap: 40 },
-  label: { fontSize: 14, fontWeight: "600", marginBottom: 6 },
+  label: { fontSize: 14, fontWeight: "400", marginBottom: 6 },
 })

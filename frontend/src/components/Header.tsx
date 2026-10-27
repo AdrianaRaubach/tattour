@@ -1,16 +1,23 @@
-import { View, StyleSheet, Text } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { Text } from "@/components/AppText";
 import { useTheme } from "@/hooks/use-theme";
+import { FontFamily } from "@/constants/theme";
+import { BrushStroke } from "@/components/BrushStroke";
 
 export function Header() {
   const theme = useTheme();
   return (
-    <View style={[styles.container, {backgroundColor: theme.background}]}>
-        <Text style={[{color: theme.text, fontSize: 25}]}>Tattour</Text>
-        <Text style={[{color: theme.text, fontSize: 16, fontWeight: "200"}]}>Seu aplicativo de guest</Text>
+    <View style={[styles.container, { backgroundColor: theme.background }]}>
+      <Text style={[styles.logo, { color: theme.backgroundElement }]}>Tattour</Text>
+      <Text style={[styles.tagline, { color: theme.textSecondary }]}>seu aplicativo de guest</Text>
+      <BrushStroke flip style={styles.stroke} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { justifyContent: "center", alignItems: "center", gap: 3 },
+  container: { paddingHorizontal: 30, paddingTop: 15, paddingBottom: 10 },
+  logo: { fontFamily: FontFamily.logo, fontSize: 55, lineHeight: 56, paddingBottom: 5 },
+  tagline: { fontFamily: FontFamily.regular, fontSize: 13, marginTop: -15, marginLeft: 34 },
+  stroke: { width: "78%", marginTop: 4 },
 })

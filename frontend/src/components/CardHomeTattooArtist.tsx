@@ -1,4 +1,5 @@
-import { Pressable, Text, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { useTheme } from "@/hooks/use-theme";
 import { FontAwesome6 } from "@expo/vector-icons";
 import { Image } from "expo-image";

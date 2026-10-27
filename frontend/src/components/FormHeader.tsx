@@ -1,5 +1,6 @@
 import { FontAwesome6 } from "@expo/vector-icons";
-import { View, StyleSheet, Text } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { Text } from "@/components/AppText";
 import { useTheme } from "@/hooks/use-theme";
 
 type FormHeaderProps = {

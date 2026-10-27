@@ -1,8 +1,10 @@
 import React from 'react';
-import { ScrollView, View, StyleSheet, Text } from "react-native";
+import { ScrollView, View, StyleSheet } from "react-native";
+import { Text } from "@/components/AppText";
 import { Formik, type FormikErrors } from 'formik';
 import { Button } from '@/components/Button';
 import { FormInput } from '@/components/FormInput';
+import { Logo } from '@/components/Logo';
 import { router } from "expo-router";
 import { useTheme } from "@/hooks/use-theme";
 import { api, ApiError} from "@/services/api"
@@ -21,6 +23,7 @@ export default function LoginScreen() {
 
   return (
     <ScrollView contentContainerStyle={[styles.container, { backgroundColor: theme.background}]}>
+      <Logo />
       <Formik<LoginValues>
         initialValues={{ email: "", password: ""}}
         validate={zodValidate(loginSchema)}

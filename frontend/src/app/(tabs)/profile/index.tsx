@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { router, useFocusEffect } from "expo-router";
 import { Image } from "expo-image";
 import { FontAwesome6 } from "@expo/vector-icons";

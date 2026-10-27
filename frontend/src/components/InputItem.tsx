@@ -1,4 +1,5 @@
-import { View, Text, TextInput, StyleSheet, TextInputProps, ViewStyle, StyleProp } from "react-native";
+import { View, StyleSheet, TextInputProps, ViewStyle, StyleProp } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { useTheme } from "@/hooks/use-theme";
 import { FontAwesome6 } from "@expo/vector-icons";
 
