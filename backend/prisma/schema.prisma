@@ -45,8 +45,31 @@ model TattooArtist {
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @default(now())
   deletedAt    DateTime?
+  biography            String  @default("")
+  portfolioDescription String  @default("")
+  profilePhoto         TattooArtistProfilePhoto?
+  portfolioPhotos      PortfolioPhoto[]
   bookings     Booking[]
   favoriteStudios FavoriteStudio[]
+}
+
+model TattooArtistProfilePhoto {
+  tattooArtistId String        @id
+  tattooArtist   TattooArtist  @relation(fields: [tattooArtistId], references: [id], onDelete: Cascade)
+  mimeType       String
+  data           Bytes
+  updatedAt      DateTime      @default(now())
+}
+
+model PortfolioPhoto {
+  id             String        @id @default(uuid())
+  tattooArtistId String
+  tattooArtist   TattooArtist  @relation(fields: [tattooArtistId], references: [id], onDelete: Cascade)
+  mimeType       String
+  data           Bytes
+  createdAt      DateTime      @default(now())
+
+  @@index([tattooArtistId])
 }
 
 model TattooStudio {

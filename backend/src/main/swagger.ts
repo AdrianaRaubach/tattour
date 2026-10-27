@@ -153,6 +153,26 @@ export const swaggerSpec = {
           }
         }
       },
+      TattooArtistProfile: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          name: { type: "string" },
+          biography: { type: "string", example: "Tatuadora há 8 anos, especialista em fine line." },
+          profilePhotoUrl: { type: "string", nullable: true, example: "/tattoo-artist/3f2c.../profile-photo?v=1792888967167" }
+        }
+      },
+      TattooArtistPortfolio: {
+        type: "object",
+        properties: {
+          tattooArtistId: { type: "string" },
+          description: { type: "string" },
+          photos: {
+            type: "array",
+            items: { type: "object", properties: { id: { type: "string" }, url: { type: "string", example: "/portfolio-photos/3f2c..." } } }
+          }
+        }
+      },
       PhotoUpload: {
         type: "array",
         maxItems: 10,
@@ -858,6 +878,139 @@ export const swaggerSpec = {
         responses: {
           "204": { description: "Excluída" },
           "403": { description: "Não é o dono do estúdio", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "404": { description: "Foto não encontrada", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/tattoo-artist/{id}/profile": {
+      get: {
+        tags: ["TattooArtistProfile"],
+        summary: "Perfil do tatuador: nome, biografia e foto de perfil",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        responses: {
+          "200": { description: "Perfil", content: { "application/json": { schema: { $ref: "#/components/schemas/TattooArtistProfile" } } } },
+          "404": { description: "Tatuador não encontrado", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/tattoo-artist/{id}/biography": {
+      put: {
+        tags: ["TattooArtistProfile"],
+        summary: "Editar a biografia (só o próprio tatuador, até 500 caracteres)",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        requestBody: {
+          required: true,
+          content: { "application/json": { schema: { type: "object", required: ["biography"], properties: { biography: { type: "string", maxLength: 500 } } } } }
+        },
+        responses: {
+          "200": { description: "Perfil atualizado", content: { "application/json": { schema: { $ref: "#/components/schemas/TattooArtistProfile" } } } },
+          "400": { description: "Biografia inválida", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "403": { description: "Não é o próprio tatuador", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/tattoo-artist/{id}/profile-photo": {
+      get: {
+        tags: ["TattooArtistProfile"],
+        summary: "Arquivo da foto de perfil (público)",
+        security: [],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        responses: {
+          "200": { description: "Imagem", content: { "image/jpeg": {}, "image/png": {}, "image/webp": {} } },
+          "404": { description: "Sem foto de perfil", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      },
+      put: {
+        tags: ["TattooArtistProfile"],
+        summary: "Definir ou trocar a foto de perfil (só o próprio tatuador, até 3 MB)",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["mimeType", "base64"],
+                properties: { mimeType: { type: "string", enum: ["image/jpeg", "image/png", "image/webp"] }, base64: { type: "string" } }
+              }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Perfil atualizado", content: { "application/json": { schema: { $ref: "#/components/schemas/TattooArtistProfile" } } } },
+          "400": { description: "Foto inválida", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "403": { description: "Não é o próprio tatuador", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      },
+      delete: {
+        tags: ["TattooArtistProfile"],
+        summary: "Remover a foto de perfil",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        responses: {
+          "204": { description: "Removida" },
+          "403": { description: "Não é o próprio tatuador", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/tattoo-artist/{id}/portfolio": {
+      get: {
+        tags: ["TattooArtistPortfolio"],
+        summary: "Portfólio do tatuador: descrição e fotos",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        responses: {
+          "200": { description: "Portfólio", content: { "application/json": { schema: { $ref: "#/components/schemas/TattooArtistPortfolio" } } } },
+          "404": { description: "Tatuador não encontrado", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      },
+      put: {
+        tags: ["TattooArtistPortfolio"],
+        summary: "Editar a descrição do portfólio (só o próprio tatuador, até 1000 caracteres)",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        requestBody: {
+          required: true,
+          content: { "application/json": { schema: { type: "object", required: ["description"], properties: { description: { type: "string", maxLength: 1000 } } } } }
+        },
+        responses: {
+          "200": { description: "Portfólio atualizado", content: { "application/json": { schema: { $ref: "#/components/schemas/TattooArtistPortfolio" } } } },
+          "400": { description: "Descrição inválida", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "403": { description: "Não é o próprio tatuador", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/tattoo-artist/{id}/portfolio/photos": {
+      post: {
+        tags: ["TattooArtistPortfolio"],
+        summary: "Adicionar fotos ao portfólio (só o próprio tatuador)",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        requestBody: {
+          required: true,
+          content: { "application/json": { schema: { type: "object", required: ["photos"], properties: { photos: { $ref: "#/components/schemas/PhotoUpload" } } } } }
+        },
+        responses: {
+          "201": { description: "Portfólio atualizado", content: { "application/json": { schema: { $ref: "#/components/schemas/TattooArtistPortfolio" } } } },
+          "400": { description: "Fotos inválidas", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "403": { description: "Não é o próprio tatuador", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/portfolio-photos/{id}": {
+      get: {
+        tags: ["TattooArtistPortfolio"],
+        summary: "Arquivo da foto do portfólio (público)",
+        security: [],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        responses: {
+          "200": { description: "Imagem", content: { "image/jpeg": {}, "image/png": {}, "image/webp": {} } },
+          "404": { description: "Foto não encontrada", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      },
+      delete: {
+        tags: ["TattooArtistPortfolio"],
+        summary: "Excluir foto do portfólio (só o próprio tatuador)",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        responses: {
+          "204": { description: "Excluída" },
+          "403": { description: "Não é o próprio tatuador", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
           "404": { description: "Foto não encontrada", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
         }
       }

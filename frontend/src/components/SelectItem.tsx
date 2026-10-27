@@ -12,7 +12,7 @@ export function SelectItem({ label, onPress, selected }: SelectItemProps) {
     return (
         <Pressable
             onPress={onPress}
-            style={[styles.item,{borderColor: theme.backgroundElement}, selected?{ backgroundColor: theme.backgroundSelected } : {backgroundColor: theme.background}]}
+            style={[styles.item,{borderColor: theme.backgroundElement}, selected?{ backgroundColor: theme.backgroundSelected, } : {backgroundColor: theme.background}]}
         >
             <Text style={[selected? {color: theme.textSelected, fontWeight:"700"} : {color: theme.text, fontWeight:"700"} ]}>{label}</Text>
         </Pressable>

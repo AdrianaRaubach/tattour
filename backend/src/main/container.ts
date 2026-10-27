@@ -59,6 +59,27 @@ import { DeleteStudioPhotoUseCase } from "../modules/tattoo-studio/application/u
 import { DeleteStudioPhotoController } from "../modules/tattoo-studio/interfaces/http/controllers/DeleteStudioPhotoController.js";
 import { GetStudioPhotoUseCase } from "../modules/tattoo-studio/application/use-cases/GetStudioPhotoUseCase.js";
 import { GetStudioPhotoController } from "../modules/tattoo-studio/interfaces/http/controllers/GetStudioPhotoController.js";
+import { PrismaTattooArtistProfileRepository } from "../modules/tattoo-artist/infrastructure/repositories/PrismaTattooArtistProfileRepository.js";
+import { GetTattooArtistProfileUseCase } from "../modules/tattoo-artist/application/use-cases/GetTattooArtistProfileUseCase.js";
+import { GetTattooArtistProfileController } from "../modules/tattoo-artist/interfaces/http/controllers/GetTattooArtistProfileController.js";
+import { UpdateTattooArtistBiographyUseCase } from "../modules/tattoo-artist/application/use-cases/UpdateTattooArtistBiographyUseCase.js";
+import { UpdateTattooArtistBiographyController } from "../modules/tattoo-artist/interfaces/http/controllers/UpdateTattooArtistBiographyController.js";
+import { SetTattooArtistProfilePhotoUseCase } from "../modules/tattoo-artist/application/use-cases/SetTattooArtistProfilePhotoUseCase.js";
+import { SetTattooArtistProfilePhotoController } from "../modules/tattoo-artist/interfaces/http/controllers/SetTattooArtistProfilePhotoController.js";
+import { DeleteTattooArtistProfilePhotoUseCase } from "../modules/tattoo-artist/application/use-cases/DeleteTattooArtistProfilePhotoUseCase.js";
+import { DeleteTattooArtistProfilePhotoController } from "../modules/tattoo-artist/interfaces/http/controllers/DeleteTattooArtistProfilePhotoController.js";
+import { GetTattooArtistProfilePhotoUseCase } from "../modules/tattoo-artist/application/use-cases/GetTattooArtistProfilePhotoUseCase.js";
+import { GetTattooArtistProfilePhotoController } from "../modules/tattoo-artist/interfaces/http/controllers/GetTattooArtistProfilePhotoController.js";
+import { GetTattooArtistPortfolioUseCase } from "../modules/tattoo-artist/application/use-cases/GetTattooArtistPortfolioUseCase.js";
+import { GetTattooArtistPortfolioController } from "../modules/tattoo-artist/interfaces/http/controllers/GetTattooArtistPortfolioController.js";
+import { UpdateTattooArtistPortfolioDescriptionUseCase } from "../modules/tattoo-artist/application/use-cases/UpdateTattooArtistPortfolioDescriptionUseCase.js";
+import { UpdateTattooArtistPortfolioDescriptionController } from "../modules/tattoo-artist/interfaces/http/controllers/UpdateTattooArtistPortfolioDescriptionController.js";
+import { AddPortfolioPhotosUseCase } from "../modules/tattoo-artist/application/use-cases/AddPortfolioPhotosUseCase.js";
+import { AddPortfolioPhotosController } from "../modules/tattoo-artist/interfaces/http/controllers/AddPortfolioPhotosController.js";
+import { DeletePortfolioPhotoUseCase } from "../modules/tattoo-artist/application/use-cases/DeletePortfolioPhotoUseCase.js";
+import { DeletePortfolioPhotoController } from "../modules/tattoo-artist/interfaces/http/controllers/DeletePortfolioPhotoController.js";
+import { GetPortfolioPhotoUseCase } from "../modules/tattoo-artist/application/use-cases/GetPortfolioPhotoUseCase.js";
+import { GetPortfolioPhotoController } from "../modules/tattoo-artist/interfaces/http/controllers/GetPortfolioPhotoController.js";
 import { PrismaFavoriteStudioRepository } from "../modules/favorite/infrastructure/repositories/PrismaFavoriteStudioRepository.js";
 import { SetFavoriteStudioUseCase } from "../modules/favorite/application/use-cases/SetFavoriteStudioUseCase.js";
 import { SetFavoriteStudioController } from "../modules/favorite/interfaces/http/controllers/SetFavoriteStudioController.js";
@@ -141,6 +162,28 @@ export const makeDependencies = () => {
   const getStudioPhotoUseCase = new GetStudioPhotoUseCase(studioEnvironmentRepository);
   const getStudioPhotoController = new GetStudioPhotoController(getStudioPhotoUseCase);
 
+  const tattooArtistProfileRepository = new PrismaTattooArtistProfileRepository();
+  const getTattooArtistProfileUseCase = new GetTattooArtistProfileUseCase(tattooArtistRepository, tattooArtistProfileRepository);
+  const getTattooArtistProfileController = new GetTattooArtistProfileController(getTattooArtistProfileUseCase);
+  const updateTattooArtistBiographyUseCase = new UpdateTattooArtistBiographyUseCase(tattooArtistRepository, tattooArtistProfileRepository);
+  const updateTattooArtistBiographyController = new UpdateTattooArtistBiographyController(updateTattooArtistBiographyUseCase);
+  const setTattooArtistProfilePhotoUseCase = new SetTattooArtistProfilePhotoUseCase(tattooArtistRepository, tattooArtistProfileRepository);
+  const setTattooArtistProfilePhotoController = new SetTattooArtistProfilePhotoController(setTattooArtistProfilePhotoUseCase);
+  const deleteTattooArtistProfilePhotoUseCase = new DeleteTattooArtistProfilePhotoUseCase(tattooArtistRepository, tattooArtistProfileRepository);
+  const deleteTattooArtistProfilePhotoController = new DeleteTattooArtistProfilePhotoController(deleteTattooArtistProfilePhotoUseCase);
+  const getTattooArtistProfilePhotoUseCase = new GetTattooArtistProfilePhotoUseCase(tattooArtistProfileRepository);
+  const getTattooArtistProfilePhotoController = new GetTattooArtistProfilePhotoController(getTattooArtistProfilePhotoUseCase);
+  const getTattooArtistPortfolioUseCase = new GetTattooArtistPortfolioUseCase(tattooArtistRepository, tattooArtistProfileRepository);
+  const getTattooArtistPortfolioController = new GetTattooArtistPortfolioController(getTattooArtistPortfolioUseCase);
+  const updateTattooArtistPortfolioDescriptionUseCase = new UpdateTattooArtistPortfolioDescriptionUseCase(tattooArtistRepository, tattooArtistProfileRepository);
+  const updateTattooArtistPortfolioDescriptionController = new UpdateTattooArtistPortfolioDescriptionController(updateTattooArtistPortfolioDescriptionUseCase);
+  const addPortfolioPhotosUseCase = new AddPortfolioPhotosUseCase(tattooArtistRepository, tattooArtistProfileRepository);
+  const addPortfolioPhotosController = new AddPortfolioPhotosController(addPortfolioPhotosUseCase);
+  const deletePortfolioPhotoUseCase = new DeletePortfolioPhotoUseCase(tattooArtistRepository, tattooArtistProfileRepository);
+  const deletePortfolioPhotoController = new DeletePortfolioPhotoController(deletePortfolioPhotoUseCase);
+  const getPortfolioPhotoUseCase = new GetPortfolioPhotoUseCase(tattooArtistProfileRepository);
+  const getPortfolioPhotoController = new GetPortfolioPhotoController(getPortfolioPhotoUseCase);
+
   return {
     authMiddleware,
     registerTattooArtistController,
@@ -171,5 +214,15 @@ export const makeDependencies = () => {
     deleteStudioEnvironmentController,
     deleteStudioPhotoController,
     getStudioPhotoController,
+    getTattooArtistProfileController,
+    updateTattooArtistBiographyController,
+    setTattooArtistProfilePhotoController,
+    deleteTattooArtistProfilePhotoController,
+    getTattooArtistProfilePhotoController,
+    getTattooArtistPortfolioController,
+    updateTattooArtistPortfolioDescriptionController,
+    addPortfolioPhotosController,
+    deletePortfolioPhotoController,
+    getPortfolioPhotoController,
   };
 };
