@@ -1,7 +1,6 @@
 import { Tabs } from "expo-router";
-import { BottomNavigation } from "react-native-paper";
-import { FontAwesome6 } from "@expo/vector-icons";
-import { View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { Pressable, View } from "react-native";
 import { Header } from "@/components/Header";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
@@ -15,27 +14,37 @@ export default function AppTabsLayout() {
             <Tabs
                 key={session?.activeProfile}
                 tabBar={({ state, descriptors, navigation}) => (
-                    <BottomNavigation.Bar
-                        navigationState={state}
-                        safeAreaInsets={{ bottom: 0 }}
-                        onTabPress={({ route, preventDefault }) => {
-                            const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-                            if (event.defaultPrevented) preventDefault();
-                            else navigation.navigate(route.name, route.params);
-                        }}
-                        renderIcon={({ route, focused, color }) =>
-                            descriptors[route.key].options.tabBarIcon?.({ focused, color, size: 24}) ?? null
-                        }
-                        getLabelText={ ({ route }) => descriptors[route.key].options.title ?? route.name }
-                    />
+                    <View style={{ flexDirection: "row", height: 80, backgroundColor: theme.background, borderTopWidth: 1, borderTopColor: theme.tabBorder }}>
+                        {state.routes.map((route, index) => {
+                            const focused = state.index === index;
+                            const { options } = descriptors[route.key];
+                            const onPress = () => {
+                                const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
+                                if (!event.defaultPrevented) navigation.navigate(route.name, route.params);
+                            };
+
+                            return (
+                                <Pressable
+                                    key={route.key}
+                                    onPress={onPress}
+                                    accessibilityRole="tab"
+                                    accessibilityState={{ selected: focused }}
+                                    accessibilityLabel={options.title ?? route.name}
+                                    style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
+                                >
+                                    {options.tabBarIcon?.({ focused, color: focused ? theme.backgroundElement : theme.tabIcon, size: 30 })}
+                                </Pressable>
+                            );
+                        })}
+                    </View>
         )}
                 screenOptions= {{ headerShown: false }}
             >
-                <Tabs.Screen name="home" options={{ title: "Início", tabBarIcon: ({ color, size }) => <FontAwesome6 name="house" color={color} size={size} /> }} />
-                <Tabs.Screen name="explore" options={{ title: "Explorar", tabBarIcon: ({ color, size }) => <FontAwesome6 name="magnifying-glass" color={color} size={size} /> }} />
-                <Tabs.Screen name="agenda" options={{ title: "Agenda", tabBarIcon: ({ color, size }) => <FontAwesome6 name="calendar-days" color={color} size={size} /> }} />
-                <Tabs.Screen name="notifications" options={{ title: "Notificações", tabBarIcon: ({ color, size }) => <FontAwesome6 name="bell" color={color} size={size} /> }} />
-                <Tabs.Screen name="profile" options={{ title: "Perfil", tabBarIcon: ({ color, size }) => <FontAwesome6 name="user" color={color} size={size} /> }} />
+                <Tabs.Screen name="home" options={{ title: "Início", tabBarIcon: ({ color, size }) => <Ionicons name="home-outline" color={color} size={size} /> }} />
+                <Tabs.Screen name="explore" options={{ title: "Explorar", tabBarIcon: ({ color, size }) => <Ionicons name="search-outline" color={color} size={size} /> }} />
+                <Tabs.Screen name="agenda" options={{ title: "Agenda", tabBarIcon: ({ color, size }) => <Ionicons name="calendar-outline" color={color} size={size} /> }} />
+                <Tabs.Screen name="notifications" options={{ title: "Notificações", tabBarIcon: ({ color, size }) => <Ionicons name="notifications-outline" color={color} size={size} /> }} />
+                <Tabs.Screen name="profile" options={{ title: "Perfil", tabBarIcon: ({ color, size }) => <Ionicons name="person-outline" color={color} size={size} /> }} />
             </Tabs>
         </View>
     );

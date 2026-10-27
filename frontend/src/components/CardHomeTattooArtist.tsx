@@ -8,7 +8,6 @@ interface CardHomeTattooArtistProps {
     studioName: string;
     favorited?: boolean;
     address?: string;
-    date?: string;
     countReviews?: number;
     dailyRate?: number;
     percentageValue?: number;
@@ -25,7 +24,7 @@ function formatPrice(dailyRate?: number, percentageValue?: number) {
     return "";
 }
 
-export function CardHomeTattooArtist({ studioName, onPress, onToggleFavorite, favorited, date, countReviews, address, dailyRate, percentageValue, image, rating }: CardHomeTattooArtistProps) {
+export function CardHomeTattooArtist({ studioName, onPress, onToggleFavorite, favorited, countReviews, address, dailyRate, percentageValue, image, rating }: CardHomeTattooArtistProps) {
     const theme = useTheme();
     return (
         <Pressable
@@ -51,12 +50,10 @@ export function CardHomeTattooArtist({ studioName, onPress, onToggleFavorite, fa
                 )}
 
                 <View style={styles.row}>
-                    <FontAwesome6 name="location-pin" size={12} color="black" />
+                    <FontAwesome6 name="location-dot" size={12} color={theme.textSecondary} />
                     <Text style={[{ color: theme.textSecondary, fontSize: 14, }]}>{address}</Text>
                 </View>
-                <Text style={{ color: theme.text, fontSize: 14, fontWeight: "600" }}>{date}</Text>
                 <Text style={{ color: theme.text, fontSize: 14, fontWeight: "600"}}>{formatPrice(dailyRate, percentageValue)}</Text>
-
             </View>
         </Pressable>
 
@@ -67,5 +64,5 @@ const styles = StyleSheet.create({
     card: { width: 300, shadowOpacity: 0.2, gap: 8 },
     image: { height: 150, borderRadius: 16, overflow: "hidden" },
     favorite: { position: "absolute", top: 8, right: 8 },
-    row: { flexDirection: "row", alignItems: "center", gap: 6 },
+    row: { flexDirection: "row", alignItems: "center", gap: 4 },
 });

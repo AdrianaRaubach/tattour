@@ -1,6 +1,7 @@
-import { useRef, useState, type ReactNode } from "react";
-import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useRef, useState, type ReactNode, type RefObject } from "react";
+import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, useColorScheme, View } from "react-native";
 import { router } from "expo-router";
+import { BlurTargetView, BlurView } from "expo-blur";
 import { FontAwesome6 } from "@expo/vector-icons";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
@@ -47,11 +48,28 @@ function markerLabel(studio: StudioSearchResult): string {
   return studio.tattooStudioName;
 }
 
-function MapPanel({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+interface MapPanelProps {
+  title: string;
+  blurTarget: RefObject<View | null>;
+  onClose: () => void;
+  children: ReactNode;
+}
+
+// Painel com efeito de vidro: o mapa aparece desfocado por trás.
+function MapPanel({ title, blurTarget, onClose, children }: MapPanelProps) {
   const theme = useTheme();
+  const scheme = useColorScheme();
   return (
-    <View style={[styles.panel, { backgroundColor: theme.background }]}>
-      <View style={[styles.panelHeader, { backgroundColor: theme.backgroundElement }]}>
+    <View style={styles.panel}>
+      <BlurView
+        blurTarget={blurTarget}
+        blurMethod="dimezisBlurViewSdk31Plus"
+        intensity={scheme === "dark" ? 35 : 60}
+        tint={scheme === "dark" ? "dark" : "light"}
+        style={StyleSheet.absoluteFill}
+      />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.panelGlass }]} />
+      <View style={[styles.panelHeader, { backgroundColor: `${theme.backgroundElement}E6` }]}>
         <Text style={[styles.panelTitle, { color: theme.textBtn }]} numberOfLines={1}>{title}</Text>
         <Pressable onPress={onClose} hitSlop={8} style={styles.panelClose}>
           <FontAwesome6 name="xmark" size={20} color={theme.textBtn} />
@@ -66,6 +84,7 @@ export default function ExploreScreen() {
   const theme = useTheme();
   const { session } = useAuth();
   const mapRef = useRef<LeafletMapHandle>(null);
+  const blurTarget = useRef<View | null>(null);
   const [city, setCity] = useState("");
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
@@ -147,12 +166,14 @@ export default function ExploreScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
       <View style={[styles.mapContainer, { borderColor: theme.backgroundElement }]}>
-        <LeafletMap
-          ref={mapRef}
-          initialCenter={{ latitude: -30.0346, longitude: -51.2177 }}
-          initialZoom={6}
-          onMarkerPress={openStudio}
-        />
+        <BlurTargetView ref={blurTarget} style={StyleSheet.absoluteFill}>
+          <LeafletMap
+            ref={mapRef}
+            initialCenter={{ latitude: -30.0346, longitude: -51.2177 }}
+            initialZoom={6}
+            onMarkerPress={openStudio}
+          />
+        </BlurTargetView>
 
         <View style={[styles.searchBar, { backgroundColor: theme.backgroundCard, borderColor: theme.backgroundElement }]}>
           <TextInput
@@ -176,7 +197,7 @@ export default function ExploreScreen() {
         )}
 
         {panel === "list" && (
-          <MapPanel title="Estúdios" onClose={() => setPanel("map")}>
+          <MapPanel title="Estúdios" blurTarget={blurTarget} onClose={() => setPanel("map")}>
             <FlatList
               data={studios}
               keyExtractor={(studio) => studio.id}
@@ -198,7 +219,7 @@ export default function ExploreScreen() {
         )}
 
         {panel === "filters" && (
-          <MapPanel title="Filtros" onClose={() => setPanel("map")}>
+          <MapPanel title="Filtros" blurTarget={blurTarget} onClose={() => setPanel("map")}>
             <ScrollView contentContainerStyle={styles.panelContent}>
               <StudioFiltersForm initialValues={filterValues} onSubmit={handleApplyFilters} />
             </ScrollView>

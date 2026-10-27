@@ -1,18 +1,19 @@
-import React, { useCallback, useState } from "react";
-import { Alert, FlatList, RefreshControl, StyleSheet, Text } from "react-native";
+import React, { useCallback, useMemo, useState } from "react";
+import { Alert, RefreshControl, SectionList, StyleSheet, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
-import { BookingCard } from "@/components/BookingCard";
-import { api, ApiError, type Booking, type BookingAction, type BookingStatus } from "@/services/api";
-
-const STATUS_ORDER: Record<BookingStatus, number> = { PENDING: 0, APPROVED: 1, REJECTED: 2, CANCELLED: 3 };
+import { BookingCard, bookingDates, getBookingPhase, type BookingPhase } from "@/components/BookingCard";
+import { api, ApiError, type Booking, type BookingAction } from "@/services/api";
+import { toDateParam } from "@/utils/format";
 
 const CONFIRMATIONS: Record<BookingAction, { title: string; message: string }> = {
   approve: { title: "Aprovar agendamento", message: "O tatuador será confirmado nesses dias." },
   reject: { title: "Recusar agendamento", message: "Os dias voltam a ficar disponíveis para outros tatuadores." },
   cancel: { title: "Cancelar agendamento", message: "Os dias voltam a ficar disponíveis no estúdio." },
 };
+
+type AgendaItem = { booking: Booking; phase: BookingPhase };
 
 export default function AgendaScreen() {
   const theme = useTheme();
@@ -28,10 +29,9 @@ export default function AgendaScreen() {
     setLoading(true);
     setStatus(null);
     try {
-      const found = viewer === "tattoo-studio"
+      setBookings(viewer === "tattoo-studio"
         ? await api.listTattooStudioBookings(session.token)
-        : await api.listTattooArtistBookings(session.token);
-      setBookings([...found].sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]));
+        : await api.listTattooArtistBookings(session.token));
     } catch (error) {
       setStatus(error instanceof ApiError ? error.message : "Erro de conexão.");
     } finally {
@@ -40,6 +40,21 @@ export default function AgendaScreen() {
   }, [session, viewer]);
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
+
+  const sections = useMemo(() => {
+    const today = toDateParam(new Date());
+    const items: AgendaItem[] = bookings.map((booking) => ({ booking, phase: getBookingPhase(booking, today) }));
+    const firstDate = (item: AgendaItem) => bookingDates(item.booking)[0] ?? "";
+    const lastDate = (item: AgendaItem) => bookingDates(item.booking).at(-1) ?? "";
+
+    const upcoming = items.filter((item) => item.phase.upcoming).sort((a, b) => firstDate(a).localeCompare(firstDate(b)));
+    const closed = items.filter((item) => !item.phase.upcoming).sort((a, b) => lastDate(b).localeCompare(lastDate(a)));
+
+    return [
+      { title: "Próximos compromissos", data: upcoming },
+      { title: "Encerrados", data: closed },
+    ].filter((section) => section.data.length > 0);
+  }, [bookings]);
 
   async function runAction(booking: Booking, action: BookingAction) {
     if (!session) return;
@@ -63,43 +78,55 @@ export default function AgendaScreen() {
   }
 
   return (
-    <FlatList
-      style={{ backgroundColor: theme.background }}
-      contentContainerStyle={styles.container}
-      data={bookings}
-      keyExtractor={(booking) => booking.id}
-      refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}
-      ListHeaderComponent={
-        <>
-          <Text style={[styles.title, { color: theme.backgroundElement }]}>
-            {viewer === "tattoo-studio" ? "Pedidos de agendamento" : "Meus agendamentos"}
-          </Text>
-          {status && <Text style={{ color: "red", textAlign: "center" }}>{status}</Text>}
-        </>
-      }
-      ListEmptyComponent={
-        !loading && !status ? (
-          <Text style={{ color: theme.textSecondary, textAlign: "center" }}>
-            {viewer === "tattoo-studio" ? "Nenhum pedido de agendamento ainda" : "Você ainda não fez nenhum agendamento"}
-          </Text>
-        ) : null
-      }
-      renderItem={({ item }) => (
-        <BookingCard
-          booking={item}
-          viewer={viewer}
-          busy={busyId === item.id}
-          onAction={(action) => confirmAction(item, action)}
-          onPressTitle={viewer === "tattoo-studio"
-            ? () => router.push({ pathname: "/agenda/artist/[id]", params: { id: item.tattooArtist.id } })
-            : undefined}
+    <View style={[styles.screen, { backgroundColor: theme.background }]}>
+      <View style={[styles.frame, { borderColor: theme.backgroundSelected }]}>
+        <View style={[styles.header, { backgroundColor: theme.backgroundSelected }]}>
+          <Text style={[styles.headerTitle, { color: theme.textBtn }]}>Agenda</Text>
+        </View>
+
+        <SectionList
+          sections={sections}
+          keyExtractor={({ booking }) => booking.id}
+          contentContainerStyle={styles.content}
+          refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}
+          stickySectionHeadersEnabled={false}
+          ListHeaderComponent={status ? <Text style={{ color: "red", textAlign: "center" }}>{status}</Text> : null}
+          ListEmptyComponent={
+            !loading && !status ? (
+              <Text style={{ color: theme.textSecondary, textAlign: "center", marginTop: 16 }}>
+                {viewer === "tattoo-studio" ? "Nenhum pedido de agendamento ainda" : "Você ainda não fez nenhum agendamento"}
+              </Text>
+            ) : null
+          }
+          renderSectionHeader={({ section }) => (
+            <View style={[styles.sectionHeader, { borderTopColor: theme.backgroundSelected }]}>
+              <Text style={[styles.sectionTitle, { color: theme.backgroundElement }]}>{section.title}</Text>
+            </View>
+          )}
+          renderItem={({ item }) => (
+            <BookingCard
+              booking={item.booking}
+              phase={item.phase}
+              viewer={viewer}
+              busy={busyId === item.booking.id}
+              onAction={(action) => confirmAction(item.booking, action)}
+              onPressTitle={viewer === "tattoo-studio"
+                ? () => router.push({ pathname: "/agenda/artist/[id]", params: { id: item.booking.tattooArtist.id } })
+                : undefined}
+            />
+          )}
         />
-      )}
-    />
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flexGrow: 1, padding: 24, gap: 12 },
-  title: { fontWeight: "700", fontSize: 20, marginBottom: 4 },
+  screen: { flex: 1, padding: 16 },
+  frame: { flex: 1, borderWidth: 1, borderRadius: 24, overflow: "hidden" },
+  header: { height: 64, alignItems: "center", justifyContent: "center" },
+  headerTitle: { fontSize: 24, fontWeight: "400" },
+  content: { flexGrow: 1, paddingHorizontal: 16, paddingBottom: 24 },
+  sectionHeader: { marginTop: 16, paddingTop: 8, paddingBottom: 4, borderTopWidth: 1 },
+  sectionTitle: { fontSize: 18, fontWeight: "600" },
 });

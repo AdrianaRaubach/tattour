@@ -45,11 +45,11 @@ export default function MenuComponent() {
         title={isStudio ? "Dados estúdio" : "Dados pessoais"}
       />
       <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("id-card")} onPress={() => {}} title="Verificação de identidade" />
-      <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("credit-card")} onPress={() => {}} title="Pagamento" />
-      <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("sliders")} onPress={() => {}} title="Preferências" />
+      {/* <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("credit-card")} onPress={() => {}} title="Pagamento" /> */}
+      {/* <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("sliders")} onPress={() => {}} title="Preferências" /> */}
       <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("star")} onPress={() => {}} title="Avaliações" />
-      <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("clock-rotate-left")} onPress={() => {}} title="Histórico" />
-      <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("lock")} onPress={() => {}} title="Segurança" />
+      {/* <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("clock-rotate-left")} onPress={() => {}} title="Histórico" /> */}
+      {/* <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("lock")} onPress={() => {}} title="Segurança" /> */}
       <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("right-left")} onPress={handleSwitchProfile} title="Trocar de perfil" />
       <Menu.Item
         style={itemStyle}
