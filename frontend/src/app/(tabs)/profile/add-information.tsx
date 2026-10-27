@@ -129,7 +129,7 @@ export default function AddInformationScreen() {
             />
 
             <CardSelectItems
-              title="Estrutura padrão"
+              title="Estrutura"
               items={STANDARD_FACILITIES}
               selectedItems={values.standardFacilities}
               onToggleItem={(item) => setFieldValue("standardFacilities", toggle(values.standardFacilities, item))}
