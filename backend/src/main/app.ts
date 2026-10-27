@@ -2,13 +2,14 @@ import express from "express";
 import type { NextFunction, Request, Response } from "express";
 import swaggerUi from "swagger-ui-express";
 
-import { makeDependencies } from "./container.js";
+import type { makeDependencies } from "./container.js";
 import { createRoutes } from "./routes.js";
 import { swaggerSpec } from "./swagger.js";
 
-export const createApp = () => {
+type AppDependencies = ReturnType<typeof makeDependencies>;
+
+export const createApp = (dependencies: AppDependencies) => {
   const app = express();
-  const dependencies = makeDependencies();
 
   app.use(express.json({ limit: "40mb" }));
   app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));

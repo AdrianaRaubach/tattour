@@ -5,12 +5,20 @@ import {
     DateUnavailableError,
     InvalidBookingError,
     InvalidBookingStatusChangeError,
+    InvalidReviewError,
+    ReviewAlreadySubmittedError,
+    ReviewNotAvailableError,
 } from "../../domain/errors/BookingErrors.js";
 
 export function bookingErrorStatus(error: unknown): number | undefined {
-    if (error instanceof InvalidBookingError) return 400;
+    if (error instanceof InvalidBookingError || error instanceof InvalidReviewError) return 400;
     if (error instanceof ForbiddenError) return 403;
     if (error instanceof BookingNotFoundError || error instanceof TattooStudioNotFoundError) return 404;
-    if (error instanceof DateUnavailableError || error instanceof InvalidBookingStatusChangeError) return 409;
+    if (
+        error instanceof DateUnavailableError
+        || error instanceof InvalidBookingStatusChangeError
+        || error instanceof ReviewNotAvailableError
+        || error instanceof ReviewAlreadySubmittedError
+    ) return 409;
     return undefined;
 }

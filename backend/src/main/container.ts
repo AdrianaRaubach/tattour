@@ -58,6 +58,27 @@ import { DeleteStudioEnvironmentController } from "../modules/tattoo-studio/inte
 import { DeleteStudioPhotoUseCase } from "../modules/tattoo-studio/application/use-cases/DeleteStudioPhotoUseCase.js";
 import { DeleteStudioPhotoController } from "../modules/tattoo-studio/interfaces/http/controllers/DeleteStudioPhotoController.js";
 import { GetStudioPhotoUseCase } from "../modules/tattoo-studio/application/use-cases/GetStudioPhotoUseCase.js";
+import { PrismaNotificationRepository } from "../modules/notification/infrastructure/repositories/PrismaNotificationRepository.js";
+import { InMemoryEventBus } from "../shared/infrastructure/events/InMemoryEventBus.js";
+import { NotificationCreator } from "../modules/notification/application/NotificationCreator.js";
+import { BookingNotificationSubscriber } from "../modules/notification/application/BookingNotificationSubscriber.js";
+import { RealtimeNotificationSubscriber } from "../modules/notification/application/RealtimeNotificationSubscriber.js";
+import { ReviewRequestScheduler } from "../modules/notification/application/ReviewRequestScheduler.js";
+import { WebSocketRealtimeGateway } from "../modules/notification/infrastructure/realtime/WebSocketRealtimeGateway.js";
+import { ListNotificationsUseCase } from "../modules/notification/application/use-cases/ListNotificationsUseCase.js";
+import { ListNotificationsController } from "../modules/notification/interfaces/http/controllers/ListNotificationsController.js";
+import { MarkNotificationAsReadUseCase } from "../modules/notification/application/use-cases/MarkNotificationAsReadUseCase.js";
+import { MarkNotificationAsReadController } from "../modules/notification/interfaces/http/controllers/MarkNotificationAsReadController.js";
+import { MarkAllNotificationsAsReadUseCase } from "../modules/notification/application/use-cases/MarkAllNotificationsAsReadUseCase.js";
+import { MarkAllNotificationsAsReadController } from "../modules/notification/interfaces/http/controllers/MarkAllNotificationsAsReadController.js";
+import { PrismaBookingReviewRepository } from "../modules/booking/infrastructure/repositories/PrismaBookingReviewRepository.js";
+import { PdfKitContractGenerator } from "../modules/booking/infrastructure/services/PdfKitContractGenerator.js";
+import { GetBookingUseCase } from "../modules/booking/application/use-cases/GetBookingUseCase.js";
+import { GetBookingController } from "../modules/booking/interfaces/http/controllers/GetBookingController.js";
+import { CreateBookingReviewUseCase } from "../modules/booking/application/use-cases/CreateBookingReviewUseCase.js";
+import { CreateBookingReviewController } from "../modules/booking/interfaces/http/controllers/CreateBookingReviewController.js";
+import { GetBookingContractUseCase } from "../modules/booking/application/use-cases/GetBookingContractUseCase.js";
+import { GetBookingContractController } from "../modules/booking/interfaces/http/controllers/GetBookingContractController.js";
 import { GetStudioPhotoController } from "../modules/tattoo-studio/interfaces/http/controllers/GetStudioPhotoController.js";
 import { PrismaTattooArtistProfileRepository } from "../modules/tattoo-artist/infrastructure/repositories/PrismaTattooArtistProfileRepository.js";
 import { GetTattooArtistProfileUseCase } from "../modules/tattoo-artist/application/use-cases/GetTattooArtistProfileUseCase.js";
@@ -138,11 +159,25 @@ export const makeDependencies = () => {
   const searchTattooStudiosController = new SearchTattooStudiosController(searchTattooStudiosUseCase);
   const getStudioAvailabilityUseCase = new GetStudioAvailabilityUseCase(tattooStudioRepository, bookingRepository);
   const getStudioAvailabilityController = new GetStudioAvailabilityController(getStudioAvailabilityUseCase);
-  const createBookingUseCase = new CreateBookingUseCase(tattooStudioRepository, tattooArtistRepository, bookingRepository);
+  const notificationRepository = new PrismaNotificationRepository();
+  const bookingReviewRepository = new PrismaBookingReviewRepository();
+  const eventBus = new InMemoryEventBus();
+  const notificationCreator = new NotificationCreator(notificationRepository, eventBus);
+  new BookingNotificationSubscriber(notificationCreator, tattooStudioRepository, tattooArtistRepository).register(eventBus);
+  const realtimeGateway = new WebSocketRealtimeGateway(tokenService);
+  new RealtimeNotificationSubscriber(realtimeGateway).register(eventBus);
+  const reviewRequestScheduler = new ReviewRequestScheduler(
+    bookingRepository,
+    tattooArtistRepository,
+    tattooStudioRepository,
+    notificationCreator,
+    Number(process.env.REVIEW_REQUEST_INTERVAL_MS ?? 300000),
+  );
+  const createBookingUseCase = new CreateBookingUseCase(tattooStudioRepository, tattooArtistRepository, bookingRepository, eventBus);
   const createBookingController = new CreateBookingController(createBookingUseCase);
   const listBookingsUseCase = new ListBookingsUseCase(tattooStudioRepository, tattooArtistRepository, bookingRepository);
   const listBookingsController = new ListBookingsController(listBookingsUseCase);
-  const updateBookingStatusUseCase = new UpdateBookingStatusUseCase(tattooStudioRepository, tattooArtistRepository, bookingRepository);
+  const updateBookingStatusUseCase = new UpdateBookingStatusUseCase(tattooStudioRepository, tattooArtistRepository, bookingRepository, eventBus);
   const updateBookingStatusController = new UpdateBookingStatusController(updateBookingStatusUseCase);
   const setFavoriteStudioUseCase = new SetFavoriteStudioUseCase(tattooArtistRepository, tattooStudioRepository, favoriteStudioRepository);
   const setFavoriteStudioController = new SetFavoriteStudioController(setFavoriteStudioUseCase);
@@ -161,6 +196,20 @@ export const makeDependencies = () => {
   const deleteStudioPhotoController = new DeleteStudioPhotoController(deleteStudioPhotoUseCase);
   const getStudioPhotoUseCase = new GetStudioPhotoUseCase(studioEnvironmentRepository);
   const getStudioPhotoController = new GetStudioPhotoController(getStudioPhotoUseCase);
+
+  const listNotificationsUseCase = new ListNotificationsUseCase(notificationRepository, bookingRepository, bookingReviewRepository);
+  const listNotificationsController = new ListNotificationsController(listNotificationsUseCase);
+  const markNotificationAsReadUseCase = new MarkNotificationAsReadUseCase(notificationRepository);
+  const markNotificationAsReadController = new MarkNotificationAsReadController(markNotificationAsReadUseCase);
+  const markAllNotificationsAsReadUseCase = new MarkAllNotificationsAsReadUseCase(notificationRepository);
+  const markAllNotificationsAsReadController = new MarkAllNotificationsAsReadController(markAllNotificationsAsReadUseCase);
+  const getBookingUseCase = new GetBookingUseCase(bookingRepository, bookingReviewRepository, tattooArtistRepository, tattooStudioRepository);
+  const getBookingController = new GetBookingController(getBookingUseCase);
+  const createBookingReviewUseCase = new CreateBookingReviewUseCase(bookingRepository, bookingReviewRepository, notificationRepository, tattooArtistRepository, tattooStudioRepository);
+  const createBookingReviewController = new CreateBookingReviewController(createBookingReviewUseCase);
+  const contractGenerator = new PdfKitContractGenerator();
+  const getBookingContractUseCase = new GetBookingContractUseCase(bookingRepository, tattooArtistRepository, tattooStudioRepository, contractGenerator);
+  const getBookingContractController = new GetBookingContractController(getBookingContractUseCase);
 
   const tattooArtistProfileRepository = new PrismaTattooArtistProfileRepository();
   const getTattooArtistProfileUseCase = new GetTattooArtistProfileUseCase(tattooArtistRepository, tattooArtistProfileRepository);
@@ -224,5 +273,13 @@ export const makeDependencies = () => {
     addPortfolioPhotosController,
     deletePortfolioPhotoController,
     getPortfolioPhotoController,
+    listNotificationsController,
+    realtimeGateway,
+    reviewRequestScheduler,
+    markNotificationAsReadController,
+    markAllNotificationsAsReadController,
+    getBookingController,
+    createBookingReviewController,
+    getBookingContractController,
   };
 };

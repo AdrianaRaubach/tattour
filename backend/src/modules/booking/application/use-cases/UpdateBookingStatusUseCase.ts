@@ -1,4 +1,5 @@
 import { ForbiddenError } from "../../../../shared/errors/ForbiddenError.js";
+import type { EventBus } from "../../../../shared/domain/events/EventBus.js";
 import type { TattooArtistRepository } from "../../../tattoo-artist/domain/repositories/TattooArtistRepository.js";
 import type { TattooStudioRepository } from "../../../tattoo-studio/domain/repositories/TattooStudioRepository.js";
 import type { Booking, BookingStatus } from "../../domain/entities/Booking.js";
@@ -18,6 +19,7 @@ export class UpdateBookingStatusUseCase {
         private readonly tattooStudioRepository: TattooStudioRepository,
         private readonly tattooArtistRepository: TattooArtistRepository,
         private readonly bookingRepository: BookingRepository,
+        private readonly eventBus: EventBus,
     ) {}
 
     async execute(request: { bookingId: string; userId: string; action: BookingAction }): Promise<Booking> {
@@ -44,6 +46,9 @@ export class UpdateBookingStatusUseCase {
             }
         }
 
-        return this.bookingRepository.updateStatus(booking.id, NEXT_STATUS[request.action]);
+        const updated = await this.bookingRepository.updateStatus(booking.id, NEXT_STATUS[request.action]);
+        await this.eventBus.publish("booking.status-changed", { booking: updated, action: request.action });
+
+        return updated;
     }
 }

@@ -66,6 +66,27 @@ export class PrismaBookingRepository implements BookingRepository {
         return row ? toDomain(row) : null;
     }
 
+    async findByIds(ids: string[]): Promise<Booking[]> {
+        if (ids.length === 0) return [];
+        const rows = await prisma.booking.findMany({ where: { id: { in: ids } }, include });
+        return rows.map(toDomain);
+    }
+
+    async findFinishedApprovedMissingReviewRequests(today: string): Promise<Booking[]> {
+        const rows = await prisma.booking.findMany({
+            where: {
+                status: "APPROVED",
+                days: { none: { date: { gte: toDbDate(today) } } },
+                OR: [
+                    { notifications: { none: { type: "REVIEW_REQUESTED", role: "TATTOO_ARTIST" } } },
+                    { notifications: { none: { type: "REVIEW_REQUESTED", role: "TATTOO_STUDIO" } } },
+                ],
+            },
+            include,
+        });
+        return rows.map(toDomain);
+    }
+
     async findByTattooArtistId(tattooArtistId: string): Promise<Booking[]> {
         const rows = await prisma.booking.findMany({ where: { tattooArtistId }, include, orderBy: { createdAt: "desc" } });
         return rows.map(toDomain);

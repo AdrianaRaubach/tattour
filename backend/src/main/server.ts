@@ -1,9 +1,25 @@
 import "dotenv/config";
+import { createServer } from "node:http";
 import { createApp } from "./app.js";
+import { makeDependencies } from "./container.js";
 
-const app = createApp();
+const dependencies = makeDependencies();
+const app = createApp(dependencies);
+const server = createServer(app);
 const port = Number(process.env.PORT ?? 3000);
 
-app.listen(port, () => {
+dependencies.realtimeGateway.attach(server);
+dependencies.reviewRequestScheduler.start();
+
+server.listen(port, () => {
   console.log(`HTTP server running on port ${port}`);
 });
+
+const shutdown = () => {
+  dependencies.reviewRequestScheduler.stop();
+  dependencies.realtimeGateway.close();
+  server.close(() => process.exit(0));
+};
+
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);

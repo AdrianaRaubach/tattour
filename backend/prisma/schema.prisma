@@ -15,6 +15,7 @@ model User {
   updatedAt    DateTime      @default(now())
   tattooArtist  TattooArtist?
   tattooStudio  TattooStudio?
+  notifications Notification[]
 }
 
 model Address {
@@ -143,6 +144,8 @@ model Booking {
   status         BookingStatus  @default(PENDING)
   totalAmount    Decimal?       @db.Decimal(10, 2)
   days           BookingDay[]
+  notifications  Notification[]
+  reviews        BookingReview[]
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @default(now())
 }
@@ -185,4 +188,44 @@ model FavoriteStudio {
   createdAt      DateTime      @default(now())
 
   @@id([tattooArtistId, tattooStudioId])
+}
+
+enum ProfileRole {
+  TATTOO_ARTIST
+  TATTOO_STUDIO
+}
+
+enum NotificationType {
+  BOOKING_REQUESTED
+  BOOKING_APPROVED
+  BOOKING_REJECTED
+  BOOKING_CANCELLED
+  REVIEW_REQUESTED
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id])
+  role      ProfileRole
+  type      NotificationType
+  bookingId String
+  booking   Booking          @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@unique([userId, role, bookingId, type])
+  @@index([userId, createdAt])
+}
+
+model BookingReview {
+  id         String      @id @default(uuid())
+  bookingId  String
+  booking    Booking     @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  authorRole ProfileRole
+  rating     Int
+  comment    String      @default("")
+  createdAt  DateTime    @default(now())
+
+  @@unique([bookingId, authorRole])
 }

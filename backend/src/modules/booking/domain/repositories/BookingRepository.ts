@@ -3,6 +3,8 @@ import type { Booking, BookingStatus, NewBooking } from "../entities/Booking.js"
 export interface BookingRepository {
     create(booking: NewBooking): Promise<Booking>;
     findById(id: string): Promise<Booking | null>;
+    findByIds(ids: string[]): Promise<Booking[]>;
+    findFinishedApprovedMissingReviewRequests(today: string): Promise<Booking[]>;
     findByTattooArtistId(tattooArtistId: string): Promise<Booking[]>;
     findByTattooStudioId(tattooStudioId: string): Promise<Booking[]>;
     updateStatus(id: string, status: BookingStatus): Promise<Booking>;

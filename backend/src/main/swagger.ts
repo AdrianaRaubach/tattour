@@ -173,6 +173,42 @@ export const swaggerSpec = {
           }
         }
       },
+      Notification: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          type: { type: "string", enum: ["BOOKING_REQUESTED", "BOOKING_APPROVED", "BOOKING_REJECTED", "BOOKING_CANCELLED", "REVIEW_REQUESTED"] },
+          role: { type: "string", enum: ["TATTOO_ARTIST", "TATTOO_STUDIO"], description: "Perfil que recebeu a notificação" },
+          read: { type: "boolean" },
+          createdAt: { type: "string", format: "date-time" },
+          counterpartName: { type: "string", description: "Nome do estúdio ou do tatuador do outro lado" },
+          reviewed: { type: "boolean", nullable: true, description: "Só nos pedidos de avaliação: se o perfil já avaliou" },
+          booking: { type: "object", description: "Agendamento com status, dias e valores" }
+        }
+      },
+      BookingReview: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          bookingId: { type: "string" },
+          authorRole: { type: "string", enum: ["TATTOO_ARTIST", "TATTOO_STUDIO"] },
+          rating: { type: "integer", minimum: 1, maximum: 5 },
+          comment: { type: "string" },
+          createdAt: { type: "string", format: "date-time" }
+        }
+      },
+      BookingDetails: {
+        type: "object",
+        description: "Agendamento com o ponto de vista de quem consulta",
+        properties: {
+          viewerRole: { type: "string", enum: ["TATTOO_ARTIST", "TATTOO_STUDIO"] },
+          counterpartName: { type: "string" },
+          myReview: { allOf: [{ $ref: "#/components/schemas/BookingReview" }], nullable: true },
+          counterpartReview: { allOf: [{ $ref: "#/components/schemas/BookingReview" }], nullable: true, description: "Só aparece depois que quem consulta também avaliou" },
+          canReview: { type: "boolean", description: "O agendamento terminou e quem consulta ainda não avaliou" },
+          canDownloadContract: { type: "boolean", description: "Agendamento aprovado" }
+        }
+      },
       PhotoUpload: {
         type: "array",
         maxItems: 10,
@@ -1012,6 +1048,83 @@ export const swaggerSpec = {
           "204": { description: "Excluída" },
           "403": { description: "Não é o próprio tatuador", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
           "404": { description: "Foto não encontrada", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/notifications": {
+      get: {
+        tags: ["Notifications"],
+        summary: "Notificações do usuário logado, mais recentes primeiro (gera os pedidos de avaliação de guests já terminados)",
+        responses: {
+          "200": { description: "Notificações", content: { "application/json": { schema: { type: "array", items: { $ref: "#/components/schemas/Notification" } } } } }
+        }
+      }
+    },
+    "/notifications/read-all": {
+      patch: {
+        tags: ["Notifications"],
+        summary: "Marcar todas como lidas",
+        responses: { "204": { description: "Marcadas" } }
+      }
+    },
+    "/notifications/{id}/read": {
+      patch: {
+        tags: ["Notifications"],
+        summary: "Marcar uma notificação como lida",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        responses: {
+          "204": { description: "Marcada" },
+          "404": { description: "Notificação não encontrada", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/bookings/{id}": {
+      get: {
+        tags: ["Bookings"],
+        summary: "Detalhe do agendamento (só quem participa)",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        responses: {
+          "200": { description: "Agendamento", content: { "application/json": { schema: { $ref: "#/components/schemas/BookingDetails" } } } },
+          "403": { description: "Não participa do agendamento", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "404": { description: "Agendamento não encontrado", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/bookings/{id}/review": {
+      post: {
+        tags: ["Bookings"],
+        summary: "Avaliar o outro lado depois do término do guest (uma vez por perfil)",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["rating"],
+                properties: { rating: { type: "integer", minimum: 1, maximum: 5 }, comment: { type: "string", maxLength: 1000 } }
+              }
+            }
+          }
+        },
+        responses: {
+          "201": { description: "Avaliação criada", content: { "application/json": { schema: { $ref: "#/components/schemas/BookingReview" } } } },
+          "400": { description: "Nota ou comentário inválidos", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "403": { description: "Não participa do agendamento", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "409": { description: "Agendamento ainda não terminou ou já avaliado", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/bookings/{id}/contract": {
+      get: {
+        tags: ["Bookings"],
+        summary: "Contrato do agendamento aprovado em PDF (só quem participa)",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        responses: {
+          "200": { description: "Arquivo PDF", content: { "application/pdf": { schema: { type: "string", format: "binary" } } } },
+          "403": { description: "Não participa do agendamento", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "404": { description: "Agendamento não encontrado", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "409": { description: "Agendamento não está aprovado", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
         }
       }
     },
