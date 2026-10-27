@@ -16,9 +16,10 @@ interface BookingCardProps {
   viewer: "tattoo-artist" | "tattoo-studio";
   busy?: boolean;
   onAction: (action: BookingAction) => void;
+  onPressTitle?: () => void;
 }
 
-export function BookingCard({ booking, viewer, busy, onAction }: BookingCardProps) {
+export function BookingCard({ booking, viewer, busy, onAction, onPressTitle }: BookingCardProps) {
   const theme = useTheme();
   const statusColor = {
     PENDING: theme.statusColorPending,
@@ -48,7 +49,9 @@ export function BookingCard({ booking, viewer, busy, onAction }: BookingCardProp
   return (
     <View style={[styles.card, { backgroundColor: theme.backgroundCard, borderColor: theme.backgroundSelected }]}>
       <View style={styles.header}>
-        <Text style={[styles.title, { color: theme.text }]} numberOfLines={1}>{title}</Text>
+        <Pressable onPress={onPressTitle} disabled={!onPressTitle} style={styles.titleButton} hitSlop={6}>
+          <Text style={[styles.title, { color: onPressTitle ? theme.backgroundElement : theme.text }]} numberOfLines={1}>{title}</Text>
+        </Pressable>
         <Text style={[styles.status, { backgroundColor: statusColor }]}>{STATUS_LABELS[booking.status]}</Text>
       </View>
 
@@ -86,7 +89,8 @@ export function BookingCard({ booking, viewer, busy, onAction }: BookingCardProp
 const styles = StyleSheet.create({
   card: { padding: 14, gap: 6, borderRadius: 16, borderWidth: 1 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  title: { fontSize: 16, fontWeight: "700", flex: 1 },
+  titleButton: { flex: 1 },
+  title: { fontSize: 16, fontWeight: "700" },
   status: { color: "#ffffff", fontSize: 12, fontWeight: "700", paddingHorizontal: 10, paddingVertical: 3, borderRadius: 10, overflow: "hidden" },
   row: { flexDirection: "row", alignItems: "center", gap: 6 },
   actions: { flexDirection: "row", gap: 10, marginTop: 6 },

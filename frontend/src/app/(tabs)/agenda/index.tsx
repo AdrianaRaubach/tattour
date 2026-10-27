@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from "react";
 import { Alert, FlatList, RefreshControl, StyleSheet, Text } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
 import { BookingCard } from "@/components/BookingCard";
@@ -90,6 +90,9 @@ export default function AgendaScreen() {
           viewer={viewer}
           busy={busyId === item.id}
           onAction={(action) => confirmAction(item, action)}
+          onPressTitle={viewer === "tattoo-studio"
+            ? () => router.push({ pathname: "/agenda/artist/[id]", params: { id: item.tattooArtist.id } })
+            : undefined}
         />
       )}
     />

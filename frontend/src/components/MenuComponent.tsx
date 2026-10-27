@@ -33,6 +33,9 @@ export default function MenuComponent() {
 
   return (
     <View>
+      {!isStudio && (
+        <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("circle-user")} onPress={() => router.push("/profile/my-profile")} title="Editar portfólio" />
+      )}
       <Menu.Item
         style={itemStyle}
         contentStyle={itemContentStyle}

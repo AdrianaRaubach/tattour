@@ -149,6 +149,19 @@ export type StudioEnvironment = {
     photos: StudioPhoto[];
 }
 
+export type TattooArtistProfile = {
+    id: string;
+    name: string;
+    biography: string;
+    profilePhotoUrl: string | null;
+}
+
+export type TattooArtistPortfolio = {
+    tattooArtistId: string;
+    description: string;
+    photos: StudioPhoto[];
+}
+
 export type PhotoUpload = { mimeType: string; base64: string };
 
 export function photoUrl(path: string): string {
@@ -245,4 +258,28 @@ export const api = {
 
     setFavoriteStudio: (token: string, tattooStudioId: string, favorited: boolean) =>
         apiRequest<{ favorited: boolean }>(`/favorites/${tattooStudioId}`, { method: favorited ? "PUT" : "DELETE", token }),
+
+    getTattooArtistProfile: (token: string, tattooArtistId: string) =>
+        apiRequest<TattooArtistProfile>(`/tattoo-artist/${tattooArtistId}/profile`, { token }),
+
+    updateTattooArtistBiography: (token: string, tattooArtistId: string, biography: string) =>
+        apiRequest<TattooArtistProfile>(`/tattoo-artist/${tattooArtistId}/biography`, { method: "PUT", body: { biography }, token }),
+
+    setTattooArtistProfilePhoto: (token: string, tattooArtistId: string, photo: PhotoUpload) =>
+        apiRequest<TattooArtistProfile>(`/tattoo-artist/${tattooArtistId}/profile-photo`, { method: "PUT", body: photo, token }),
+
+    deleteTattooArtistProfilePhoto: (token: string, tattooArtistId: string) =>
+        apiRequest<void>(`/tattoo-artist/${tattooArtistId}/profile-photo`, { method: "DELETE", token }),
+
+    getTattooArtistPortfolio: (token: string, tattooArtistId: string) =>
+        apiRequest<TattooArtistPortfolio>(`/tattoo-artist/${tattooArtistId}/portfolio`, { token }),
+
+    updateTattooArtistPortfolioDescription: (token: string, tattooArtistId: string, description: string) =>
+        apiRequest<TattooArtistPortfolio>(`/tattoo-artist/${tattooArtistId}/portfolio`, { method: "PUT", body: { description }, token }),
+
+    addPortfolioPhotos: (token: string, tattooArtistId: string, photos: PhotoUpload[]) =>
+        apiRequest<TattooArtistPortfolio>(`/tattoo-artist/${tattooArtistId}/portfolio/photos`, { method: "POST", body: { photos }, token }),
+
+    deletePortfolioPhoto: (token: string, photoId: string) =>
+        apiRequest<void>(`/portfolio-photos/${photoId}`, { method: "DELETE", token }),
 };

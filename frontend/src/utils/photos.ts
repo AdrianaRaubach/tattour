@@ -7,6 +7,14 @@ export const MAX_PHOTOS_PER_UPLOAD = 10;
 
 export type PickedPhoto = PhotoUpload & { uri: string };
 
+async function toUpload(asset: ImagePicker.ImagePickerAsset): Promise<PickedPhoto> {
+  const context = ImageManipulator.manipulate(asset.uri);
+  if (asset.width > MAX_WIDTH) context.resize({ width: MAX_WIDTH });
+  const image = await context.renderAsync();
+  const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.7, base64: true });
+  return { uri: saved.uri, mimeType: "image/jpeg", base64: saved.base64 ?? "" };
+}
+
 export async function pickPhotos(limit = MAX_PHOTOS_PER_UPLOAD): Promise<PickedPhoto[]> {
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ["images"],
@@ -16,13 +24,17 @@ export async function pickPhotos(limit = MAX_PHOTOS_PER_UPLOAD): Promise<PickedP
   });
   if (result.canceled) return [];
 
-  return Promise.all(
-    result.assets.slice(0, limit).map(async (asset) => {
-      const context = ImageManipulator.manipulate(asset.uri);
-      if (asset.width > MAX_WIDTH) context.resize({ width: MAX_WIDTH });
-      const image = await context.renderAsync();
-      const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.7, base64: true });
-      return { uri: saved.uri, mimeType: "image/jpeg", base64: saved.base64 ?? "" };
-    })
-  );
+  return Promise.all(result.assets.slice(0, limit).map(toUpload));
+}
+
+export async function pickProfilePhoto(): Promise<PickedPhoto | null> {
+  const result = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ["images"],
+    allowsEditing: true,
+    aspect: [1, 1],
+    quality: 1,
+  });
+  if (result.canceled) return null;
+
+  return toUpload(result.assets[0]);
 }
