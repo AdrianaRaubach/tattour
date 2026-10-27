@@ -140,6 +140,44 @@ export type Booking = {
     createdAt: string;
 }
 
+export type ProfileRole = "TATTOO_ARTIST" | "TATTOO_STUDIO";
+
+export type NotificationType =
+    | "BOOKING_REQUESTED"
+    | "BOOKING_APPROVED"
+    | "BOOKING_REJECTED"
+    | "BOOKING_CANCELLED"
+    | "REVIEW_REQUESTED";
+
+export type BookingReview = {
+    id: string;
+    bookingId: string;
+    authorRole: ProfileRole;
+    rating: number;
+    comment: string;
+    createdAt: string;
+}
+
+export type AppNotification = {
+    id: string;
+    type: NotificationType;
+    role: ProfileRole;
+    read: boolean;
+    createdAt: string;
+    counterpartName: string;
+    reviewed: boolean | null;
+    booking: Booking;
+}
+
+export type BookingDetails = Booking & {
+    viewerRole: ProfileRole;
+    counterpartName: string;
+    myReview: BookingReview | null;
+    counterpartReview: BookingReview | null;
+    canReview: boolean;
+    canDownloadContract: boolean;
+}
+
 export type StudioPhoto = { id: string; url: string };
 
 export type StudioEnvironment = {
@@ -166,6 +204,14 @@ export type PhotoUpload = { mimeType: string; base64: string };
 
 export function photoUrl(path: string): string {
     return `${API_URL}${path}`;
+}
+
+export function apiUrl(path: string): string {
+    return `${API_URL}${path}`;
+}
+
+export function websocketUrl(): string {
+    return `${API_URL?.replace(/^http/, "ws")}/ws`;
 }
 
 function toQueryString(filters: Record<string, string | number | string[] | undefined>): string {
@@ -255,6 +301,21 @@ export const api = {
 
     listFavoriteStudios: (token: string) =>
         apiRequest<StudioSearchResult[]>("/favorites", { token }),
+
+    listNotifications: (token: string) =>
+        apiRequest<AppNotification[]>("/notifications", { token }),
+
+    markNotificationAsRead: (token: string, notificationId: string) =>
+        apiRequest<void>(`/notifications/${notificationId}/read`, { method: "PATCH", token }),
+
+    markAllNotificationsAsRead: (token: string) =>
+        apiRequest<void>("/notifications/read-all", { method: "PATCH", token }),
+
+    getBooking: (token: string, bookingId: string) =>
+        apiRequest<BookingDetails>(`/bookings/${bookingId}`, { token }),
+
+    createBookingReview: (token: string, bookingId: string, data: { rating: number; comment: string }) =>
+        apiRequest<BookingReview>(`/bookings/${bookingId}/review`, { method: "POST", body: data, token }),
 
     setFavoriteStudio: (token: string, tattooStudioId: string, favorited: boolean) =>
         apiRequest<{ favorited: boolean }>(`/favorites/${tattooStudioId}`, { method: favorited ? "PUT" : "DELETE", token }),

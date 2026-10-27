@@ -4,10 +4,12 @@ import { Pressable, View } from "react-native";
 import { Header } from "@/components/Header";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
+import { NotificationsProvider, useNotifications } from "@/hooks/use-notifications";
 
-export default function AppTabsLayout() {
+function AppTabs() {
     const theme = useTheme();
     const { session } = useAuth();
+    const { unreadCount } = useNotifications();
     return (
         <View style={{ flex: 1, backgroundColor: theme.background }}>
             <Header />
@@ -32,7 +34,12 @@ export default function AppTabsLayout() {
                                     accessibilityLabel={options.title ?? route.name}
                                     style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
                                 >
-                                    {options.tabBarIcon?.({ focused, color: focused ? theme.backgroundElement : theme.tabIcon, size: 30 })}
+                                    <View>
+                                        {options.tabBarIcon?.({ focused, color: focused ? theme.backgroundElement : theme.tabIcon, size: 30 })}
+                                        {route.name === "notifications" && unreadCount > 0 && (
+                                            <View style={{ position: "absolute", top: 1, right: 0, width: 11, height: 11, borderRadius: 6, backgroundColor: theme.statusColorCancelled, borderWidth: 1.5, borderColor: theme.background }} />
+                                        )}
+                                    </View>
                                 </Pressable>
                             );
                         })}
@@ -47,5 +54,13 @@ export default function AppTabsLayout() {
                 <Tabs.Screen name="profile" options={{ title: "Perfil", tabBarIcon: ({ color, size }) => <Ionicons name="person-outline" color={color} size={size} /> }} />
             </Tabs>
         </View>
+    );
+}
+
+export default function AppTabsLayout() {
+    return (
+        <NotificationsProvider>
+            <AppTabs />
+        </NotificationsProvider>
     );
 }

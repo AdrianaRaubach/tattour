@@ -10,7 +10,7 @@ export type BookingPhaseKind = "pending" | "approved" | "completed" | "rejected"
 
 export type BookingPhase = { kind: BookingPhaseKind; upcoming: boolean };
 
-const PHASE_LABELS: Record<BookingPhaseKind, string> = {
+export const PHASE_LABELS: Record<BookingPhaseKind, string> = {
   pending: "Aguardando aprovação",
   approved: "Aprovado",
   completed: "Concluído",
@@ -18,6 +18,17 @@ const PHASE_LABELS: Record<BookingPhaseKind, string> = {
   cancelled: "Cancelado",
   expired: "Expirado",
 };
+
+export function getPhaseColor(kind: BookingPhaseKind, theme: ReturnType<typeof useTheme>): string {
+  return {
+    pending: theme.statusColorPending,
+    approved: theme.statusColorAvaiable,
+    completed: theme.statusColorApproved,
+    rejected: theme.statusColorCancelled,
+    cancelled: theme.statusColorCancelled,
+    expired: theme.textSecondary,
+  }[kind];
+}
 
 export function bookingDates(booking: Booking): string[] {
   return booking.days.map((day) => day.date).sort();
@@ -46,14 +57,7 @@ interface BookingCardProps {
 export function BookingCard({ booking, phase, viewer, busy, onAction, onPressTitle }: BookingCardProps) {
   const theme = useTheme();
   const [expanded, setExpanded] = useState(false);
-  const statusColor = {
-    pending: theme.statusColorPending,
-    approved: theme.statusColorAvaiable,
-    completed: theme.statusColorApproved,
-    rejected: theme.statusColorCancelled,
-    cancelled: theme.statusColorCancelled,
-    expired: theme.textSecondary,
-  }[phase.kind];
+  const statusColor = getPhaseColor(phase.kind, theme);
 
   const title = viewer === "tattoo-artist" ? booking.tattooStudio.tattooStudioName : booking.tattooArtist.name;
   const dates = bookingDates(booking);
