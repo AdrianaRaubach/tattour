@@ -3,6 +3,6 @@ import type { NotificationRecord } from "../../../modules/notification/domain/en
 
 export type DomainEvents = {
     "booking.requested": { booking: Booking };
-    "booking.status-changed": { booking: Booking; action: "approve" | "reject" | "cancel" };
+    "booking.status-changed": { booking: Booking; action: "approve" | "reject" | "cancel" | "no-show" };
     "notification.created": { notifications: NotificationRecord[] };
 };

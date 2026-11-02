@@ -4,15 +4,34 @@ import { Text } from "@/components/AppText";
 import { router, useFocusEffect } from "expo-router";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
-import { BookingCard, bookingDates, getBookingPhase, type BookingPhase } from "@/components/BookingCard";
+import { BookingCard, bookingDates, getBookingPhase, penaltyValue, type BookingPhase } from "@/components/BookingCard";
 import { api, ApiError, type Booking, type BookingAction } from "@/services/api";
+import { downloadContract } from "@/services/contract";
 import { toDateParam } from "@/utils/format";
 
-const CONFIRMATIONS: Record<BookingAction, { title: string; message: string }> = {
+const CONFIRMATIONS: Record<"approve" | "reject", { title: string; message: string }> = {
   approve: { title: "Aprovar agendamento", message: "O tatuador será confirmado nesses dias." },
   reject: { title: "Recusar agendamento", message: "Os dias voltam a ficar disponíveis para outros tatuadores." },
-  cancel: { title: "Cancelar agendamento", message: "Os dias voltam a ficar disponíveis no estúdio." },
 };
+
+function confirmationOf(booking: Booking, action: BookingAction, viewer: "tattoo-artist" | "tattoo-studio") {
+  if (action === "approve" || action === "reject") return CONFIRMATIONS[action];
+
+  if (action === "no-show") {
+    return {
+      title: "Registrar não comparecimento",
+      message: "O agendamento será encerrado e o tatuador pagará ao estúdio multa de 50% do valor de referência, conforme o contrato.",
+    };
+  }
+
+  const preview = booking.cancellationPreview;
+  const fine = preview && preview.percentage > 0
+    ? `Você pagará ${viewer === "tattoo-studio" ? "ao tatuador" : "ao estúdio"} multa de ${penaltyValue(preview)}, conforme o contrato.`
+    : booking.status === "PENDING"
+      ? "Sem multa, porque o pedido ainda não foi aprovado."
+      : "Sem multa, porque o cancelamento é feito com antecedência.";
+  return { title: "Cancelar agendamento", message: `${fine} Os dias voltam a ficar disponíveis.` };
+}
 
 type AgendaItem = { booking: Booking; phase: BookingPhase };
 
@@ -24,6 +43,7 @@ export default function AgendaScreen() {
   const [status, setStatus] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!session) return;
@@ -70,8 +90,20 @@ export default function AgendaScreen() {
     }
   }
 
+  async function handleDownloadContract(booking: Booking) {
+    if (!session) return;
+    setDownloadingId(booking.id);
+    try {
+      await downloadContract(session.token, booking.id);
+    } catch (error) {
+      Alert.alert("Não foi possível baixar o contrato", error instanceof ApiError ? error.message : "Erro de conexão.");
+    } finally {
+      setDownloadingId(null);
+    }
+  }
+
   function confirmAction(booking: Booking, action: BookingAction) {
-    const { title, message } = CONFIRMATIONS[action];
+    const { title, message } = confirmationOf(booking, action, viewer);
     Alert.alert(title, message, [
       { text: "Voltar", style: "cancel" },
       { text: "Confirmar", style: action === "approve" ? "default" : "destructive", onPress: () => runAction(booking, action) },
@@ -111,6 +143,8 @@ export default function AgendaScreen() {
               viewer={viewer}
               busy={busyId === item.booking.id}
               onAction={(action) => confirmAction(item.booking, action)}
+              downloading={downloadingId === item.booking.id}
+              onDownloadContract={() => handleDownloadContract(item.booking)}
               onPressTitle={viewer === "tattoo-studio"
                 ? () => router.push({ pathname: "/agenda/artist/[id]", params: { id: item.booking.tattooArtist.id } })
                 : undefined}

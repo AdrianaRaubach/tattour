@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { UpdateBookingStatusUseCase, type BookingAction } from "../../../application/use-cases/UpdateBookingStatusUseCase.js";
 import { bookingErrorStatus } from "../bookingErrorStatus.js";
 
-const ACTIONS: BookingAction[] = ["approve", "reject", "cancel"];
+const ACTIONS: BookingAction[] = ["approve", "reject", "cancel", "no-show"];
 
 export class UpdateBookingStatusController {
     constructor(private readonly updateBookingStatusUseCase: UpdateBookingStatusUseCase) {}

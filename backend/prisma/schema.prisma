@@ -127,6 +127,7 @@ enum BookingStatus {
   APPROVED
   REJECTED
   CANCELLED
+  NO_SHOW
 }
 
 enum ChargeType {
@@ -143,6 +144,10 @@ model Booking {
   chargeType     ChargeType
   status         BookingStatus  @default(PENDING)
   totalAmount    Decimal?       @db.Decimal(10, 2)
+  cancelledBy    ProfileRole?
+  cancelledAt    DateTime?
+  penaltyPercentage Int?
+  penaltyAmount  Decimal?       @db.Decimal(10, 2)
   days           BookingDay[]
   notifications  Notification[]
   reviews        BookingReview[]
@@ -200,6 +205,7 @@ enum NotificationType {
   BOOKING_APPROVED
   BOOKING_REJECTED
   BOOKING_CANCELLED
+  BOOKING_NO_SHOW
   REVIEW_REQUESTED
 }
 

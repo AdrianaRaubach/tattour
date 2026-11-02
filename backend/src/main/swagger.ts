@@ -177,7 +177,7 @@ export const swaggerSpec = {
         type: "object",
         properties: {
           id: { type: "string" },
-          type: { type: "string", enum: ["BOOKING_REQUESTED", "BOOKING_APPROVED", "BOOKING_REJECTED", "BOOKING_CANCELLED", "REVIEW_REQUESTED"] },
+          type: { type: "string", enum: ["BOOKING_REQUESTED", "BOOKING_APPROVED", "BOOKING_REJECTED", "BOOKING_CANCELLED", "BOOKING_NO_SHOW", "REVIEW_REQUESTED"] },
           role: { type: "string", enum: ["TATTOO_ARTIST", "TATTOO_STUDIO"], description: "Perfil que recebeu a notificação" },
           read: { type: "boolean" },
           createdAt: { type: "string", format: "date-time" },
@@ -225,7 +225,12 @@ export const swaggerSpec = {
         type: "object",
         properties: {
           id: { type: "string" },
-          status: { type: "string", enum: ["PENDING", "APPROVED", "REJECTED", "CANCELLED"] },
+          status: { type: "string", enum: ["PENDING", "APPROVED", "REJECTED", "CANCELLED", "NO_SHOW"] },
+          cancelledBy: { type: "string", nullable: true, enum: ["TATTOO_ARTIST", "TATTOO_STUDIO"] },
+          penaltyPercentage: { type: "integer", nullable: true },
+          penaltyAmount: { type: "number", nullable: true },
+          penaltyPaidBy: { type: "string", nullable: true, enum: ["TATTOO_ARTIST", "TATTOO_STUDIO"], description: "Quem paga a multa" },
+          cancellationPreview: { type: "object", nullable: true, description: "Multa que seria cobrada se cancelasse hoje" },
           chargeType: { type: "string", enum: ["DAILY_RATE", "PERCENTAGE"] },
           totalAmount: { type: "number", nullable: true, description: "Soma das diárias; null na porcentagem" },
           days: {
@@ -821,10 +826,11 @@ export const swaggerSpec = {
     "/bookings/{id}/{action}": {
       patch: {
         tags: ["Bookings"],
-        summary: "Aprovar, recusar (estúdio) ou cancelar (tatuador)",
+        summary: "Aprovar ou recusar (estúdio), cancelar (tatuador ou estúdio) ou registrar não comparecimento (estúdio)",
+        description: "Cancelar um agendamento aprovado gera multa para quem cancela, conforme a antecedência. O não comparecimento só pode ser registrado do primeiro ao último dia do agendamento e gera multa de 50% para o tatuador.",
         parameters: [
           { name: "id", in: "path", required: true, schema: { type: "string" } },
-          { name: "action", in: "path", required: true, schema: { type: "string", enum: ["approve", "reject", "cancel"] } }
+          { name: "action", in: "path", required: true, schema: { type: "string", enum: ["approve", "reject", "cancel", "no-show"] } }
         ],
         responses: {
           "200": { description: "Agendamento atualizado", content: { "application/json": { schema: { $ref: "#/components/schemas/Booking" } } } },

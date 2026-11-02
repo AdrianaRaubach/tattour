@@ -10,6 +10,7 @@ import {
 } from "../../../../shared/domain/formatters.js";
 import type { BookingContract, ContractAddress } from "../../domain/entities/BookingContract.js";
 import type { ContractGenerator } from "../../domain/services/ContractGenerator.js";
+import { NO_SHOW_PERCENTAGE } from "../../domain/services/cancellationPolicy.js";
 
 const BRAND_COLOR = "#6155F5";
 const TEXT_COLOR = "#1E1E1E";
@@ -57,6 +58,28 @@ export class PdfKitContractGenerator implements ContractGenerator {
                 doc.font("Helvetica").text(value);
             };
 
+            const paragraph = (text: string) => {
+                if (doc.y > doc.page.height - 120) doc.addPage();
+                doc.font("Helvetica").fontSize(10.5).fillColor(TEXT_COLOR)
+                    .text(text, MARGIN, doc.y, { width: contentWidth, align: "justify" });
+                doc.moveDown(0.4);
+            };
+
+            type Column = { label: string; x: number; width: number };
+            const tableRow = (columns: Column[], values: string[], bold: boolean) => {
+                if (doc.y > doc.page.height - 120) doc.addPage();
+                const y = doc.y;
+                doc.font(bold ? "Helvetica-Bold" : "Helvetica").fillColor(TEXT_COLOR).fontSize(10.5);
+                const heights = columns.map((column, index) => doc.heightOfString(values[index], { width: column.width }));
+                columns.forEach((column, index) => doc.text(values[index], column.x, y, { width: column.width }));
+                doc.y = y + Math.max(16, ...heights.map((height) => height + 4));
+                doc.x = MARGIN;
+            };
+            const tableHeader = (columns: Column[]) => {
+                tableRow(columns, columns.map((column) => column.label), true);
+                doc.strokeColor(LINE_COLOR).lineWidth(1).moveTo(MARGIN, doc.y - 4).lineTo(MARGIN + contentWidth, doc.y - 4).stroke();
+            };
+
             doc.fillColor(BRAND_COLOR).font("Helvetica-Bold").fontSize(26).text("Tattour");
             doc.fillColor(MUTED_COLOR).font("Helvetica").fontSize(10).text("Seu aplicativo de guest");
             doc.moveDown(1);
@@ -83,26 +106,17 @@ export class PdfKitContractGenerator implements ContractGenerator {
             field("Forma de cobrança", contract.chargeType === "DAILY_RATE" ? "Diária" : "Porcentagem sobre os atendimentos");
 
             section("Datas e valores");
-            const columns = [
+            const dayColumns = [
                 { label: "Data", x: MARGIN, width: 110 },
                 { label: "Dia da semana", x: MARGIN + 110, width: 190 },
                 { label: contract.chargeType === "DAILY_RATE" ? "Diária" : "Comissão", x: MARGIN + 300, width: contentWidth - 300 },
             ];
-            const row = (values: string[], bold: boolean) => {
-                if (doc.y > doc.page.height - 120) doc.addPage();
-                const y = doc.y;
-                doc.font(bold ? "Helvetica-Bold" : "Helvetica").fillColor(TEXT_COLOR).fontSize(10.5);
-                columns.forEach((column, index) => doc.text(values[index], column.x, y, { width: column.width }));
-                doc.y = y + 16;
-                doc.x = MARGIN;
-            };
-            row(columns.map((column) => column.label), true);
-            doc.strokeColor(LINE_COLOR).lineWidth(1).moveTo(MARGIN, doc.y - 4).lineTo(MARGIN + contentWidth, doc.y - 4).stroke();
+            tableHeader(dayColumns);
             for (const day of contract.days) {
                 const value = contract.chargeType === "DAILY_RATE"
                     ? formatCurrency(day.dailyRate ?? 0)
                     : `${day.percentageValue ?? 0}%`;
-                row([formatDateBR(day.date), weekdayName(weekdayOf(day.date)), value], false);
+                tableRow(dayColumns, [formatDateBR(day.date), weekdayName(weekdayOf(day.date)), value], false);
             }
 
             doc.moveDown(0.8);
@@ -112,6 +126,43 @@ export class PdfKitContractGenerator implements ContractGenerator {
             } else {
                 const percentages = [...new Set(contract.days.map((day) => day.percentageValue ?? 0))].join("% / ");
                 doc.text(`Comissão: ${percentages}% sobre os atendimentos realizados no estúdio`, MARGIN, doc.y, { width: contentWidth });
+            }
+
+            const structure = contract.studioStructure;
+            const listOrDefault = (items: string[]) => (items.length > 0 ? items.join(", ") : "Não informado");
+            section("Estrutura disponibilizada pelo estúdio");
+            field("Estrutura", listOrDefault(structure.standardFacilities));
+            field("Comodidades", listOrDefault(structure.amenities));
+            field("Acessibilidade", listOrDefault(structure.accessibility));
+            doc.moveDown(0.4);
+            paragraph("O ESTÚDIO se compromete a manter a estrutura acima disponível e em condições de uso durante todo o período contratado. A falta de item essencial ao trabalho do TATUADOR, sem substituição equivalente, equipara-se a cancelamento pelo ESTÚDIO nos dias afetados.");
+
+            const policy = contract.cancellationPolicy;
+            const referenceText = policy.referenceAmount != null
+                ? `${formatCurrency(policy.referenceAmount)} (${policy.referenceDescription})`
+                : policy.referenceDescription;
+            const noShowAmount = policy.referenceAmount != null
+                ? ` (${formatCurrency(Math.round(policy.referenceAmount * NO_SHOW_PERCENTAGE) / 100)})`
+                : "";
+            section("Cancelamento e multas");
+            paragraph("1. Se o TATUADOR cancelar o agendamento, pagará ao ESTÚDIO a multa da tabela abaixo.");
+            paragraph("2. Se o ESTÚDIO cancelar o agendamento, pagará ao TATUADOR a multa da tabela abaixo.");
+            paragraph(`3. Se o TATUADOR não comparecer, o ESTÚDIO registrará o não comparecimento na plataforma e o TATUADOR pagará ao ESTÚDIO multa de ${NO_SHOW_PERCENTAGE}% do valor de referência${noShowAmount}.`);
+            doc.moveDown(0.3);
+            field("Valor de referência", referenceText);
+            doc.moveDown(0.6);
+
+            const fineColumns = [
+                { label: "Cancelamento", x: MARGIN, width: 290 },
+                { label: "Multa", x: MARGIN + 300, width: 60 },
+                { label: "Valor", x: MARGIN + 370, width: contentWidth - 370 },
+            ];
+            tableHeader(fineColumns);
+            for (const tier of policy.tiers) {
+                const amount = tier.finePercentage === 0
+                    ? "Sem multa"
+                    : tier.fineAmount != null ? formatCurrency(tier.fineAmount) : `${tier.finePercentage}% da referência`;
+                tableRow(fineColumns, [tier.period, `${tier.finePercentage}%`, amount], false);
             }
 
             if (doc.y > doc.page.height - 200) doc.addPage();

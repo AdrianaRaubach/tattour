@@ -16,7 +16,12 @@ export class BookingNotificationSubscriber {
         eventBus.subscribe("booking.requested", ({ booking }) => this.notifyStudio(booking, "BOOKING_REQUESTED"));
 
         eventBus.subscribe("booking.status-changed", ({ booking, action }) => {
-            if (action === "cancel") return this.notifyStudio(booking, "BOOKING_CANCELLED");
+            if (action === "no-show") return this.notifyTattooArtist(booking, "BOOKING_NO_SHOW");
+            if (action === "cancel") {
+                return booking.cancelledBy === "TATTOO_STUDIO"
+                    ? this.notifyTattooArtist(booking, "BOOKING_CANCELLED")
+                    : this.notifyStudio(booking, "BOOKING_CANCELLED");
+            }
             return this.notifyTattooArtist(booking, action === "approve" ? "BOOKING_APPROVED" : "BOOKING_REJECTED");
         });
     }

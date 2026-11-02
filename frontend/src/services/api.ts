@@ -27,8 +27,6 @@ async function apiRequest<T>(path: string, { method = "GET", body, token }: Requ
 
         });
     } catch (error) {
-        console.log("ERRO NO FETCH:", error);
-
         throw new ApiError(0, `Não foi possível conectar em ${API_URL}`)
     }
 
@@ -36,10 +34,7 @@ async function apiRequest<T>(path: string, { method = "GET", body, token }: Requ
 
     const dados = await response.json().catch(() => null);
 
-    console.log("teste", dados)
-
     if (!response.ok) {
-        console.log("ERRO API:", response.status, dados);
         throw new ApiError(response.status, dados?.message ?? `Erro ${response.status}`);
     }
 
@@ -126,14 +121,21 @@ export type DayAvailability = {
 }
 
 export type ChargeType = "DAILY_RATE" | "PERCENTAGE";
-export type BookingStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
-export type BookingAction = "approve" | "reject" | "cancel";
+export type BookingStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED" | "NO_SHOW";
+export type BookingAction = "approve" | "reject" | "cancel" | "no-show";
+
+export type Penalty = { percentage: number; amount: number | null };
 
 export type Booking = {
     id: string;
     status: BookingStatus;
     chargeType: ChargeType;
     totalAmount: number | null;
+    cancelledBy: ProfileRole | null;
+    penaltyPercentage: number | null;
+    penaltyAmount: number | null;
+    penaltyPaidBy: ProfileRole | null;
+    cancellationPreview: Penalty | null;
     days: { date: string; dailyRate: number | null; percentageValue: number | null }[];
     tattooArtist: { id: string; name: string };
     tattooStudio: { id: string; tattooStudioName: string; address: StudioAddress };
@@ -147,6 +149,7 @@ export type NotificationType =
     | "BOOKING_APPROVED"
     | "BOOKING_REJECTED"
     | "BOOKING_CANCELLED"
+    | "BOOKING_NO_SHOW"
     | "REVIEW_REQUESTED";
 
 export type BookingReview = {
