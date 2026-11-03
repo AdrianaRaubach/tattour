@@ -4,6 +4,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { FontAwesome6 } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { FavoriteButton } from "./FavoriteButton";
+import { RatingBadge } from "./RatingBadge";
 
 interface CardHomeTattooArtistProps {
     studioName: string;
@@ -13,7 +14,7 @@ interface CardHomeTattooArtistProps {
     dailyRate?: number;
     percentageValue?: number;
     image?: string;
-    rating?: number;
+    rating?: number | null;
     onPress: () => void;
     onToggleFavorite?: () => void;
 }
@@ -41,14 +42,10 @@ export function CardHomeTattooArtist({ studioName, onPress, onToggleFavorite, fa
                 )}
             </View>
             <View>
-                <Text style={[{ color: theme.text, fontWeight:"700", fontSize: 16 }]} numberOfLines={1}>{studioName}</Text>
-                {rating != null && (
-                    <View>
-                        <FontAwesome6 name="star" size={12} color="yellow" />
-                        <Text style={[{ color: theme.text, fontSize: 16, }]}>{rating}</Text>
-                        <Text style={[{ color: theme.text, fontSize: 16, }]}>({countReviews})</Text>
-                    </View>
-                )}
+                <View style={styles.titleRow}>
+                    <Text style={[{ color: theme.text, fontWeight:"700", fontSize: 16, flex: 1 }]} numberOfLines={1}>{studioName}</Text>
+                    {countReviews != null && <RatingBadge rating={{ average: rating ?? null, total: countReviews }} size={12} />}
+                </View>
 
                 <View style={styles.row}>
                     <FontAwesome6 name="location-dot" size={12} color={theme.textSecondary} />
@@ -66,4 +63,5 @@ const styles = StyleSheet.create({
     image: { height: 150, borderRadius: 16, overflow: "hidden" },
     favorite: { position: "absolute", top: 8, right: 8 },
     row: { flexDirection: "row", alignItems: "center", gap: 4 },
+    titleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
 });

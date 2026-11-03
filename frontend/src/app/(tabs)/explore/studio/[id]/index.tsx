@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Text } from "@/components/AppText";
 import { router, useLocalSearchParams } from "expo-router";
@@ -9,8 +9,10 @@ import { Button } from "@/components/Button";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { PhotoGrid } from "@/components/PhotoGrid";
 import { FavoriteButton } from "@/components/FavoriteButton";
+import { RatingBadge } from "@/components/RatingBadge";
+import { ReviewsSection } from "@/components/ReviewsSection";
 import { useToggleFavorite } from "@/hooks/use-toggle-favorite";
-import { api, ApiError, photoUrl, type StudioEnvironment, type TattooStudioDetail } from "@/services/api";
+import { api, ApiError, photoUrl, type ReviewPage, type StudioEnvironment, type TattooStudioDetail } from "@/services/api";
 import { STANDARD_FACILITIES, AMENITIES, ACCESSIBILITY } from "@/constants/studio-information";
 import { formatCurrency, formatPrice, formatRegion, groupOpeningHours } from "@/utils/format";
 
@@ -45,6 +47,8 @@ export default function StudioScreen() {
   const [studio, setStudio] = useState<TattooStudioDetail | null>(null);
   const [environments, setEnvironments] = useState<StudioEnvironment[]>([]);
   const [favorited, setFavorited] = useState(false);
+  const [reviews, setReviews] = useState<ReviewPage | null>(null);
+  const [loadingReviews, setLoadingReviews] = useState(false);
   const toggleFavorite = useToggleFavorite();
   const [error, setError] = useState<string | null>(null);
 
@@ -63,6 +67,22 @@ export default function StudioScreen() {
         .catch(() => setFavorited(false));
     }
   }, [session, id]);
+
+  const loadReviews = useCallback(async (page: number) => {
+    if (!session || !id) return;
+    setLoadingReviews(true);
+    try {
+      setReviews(await api.listTattooStudioReviews(session.token, id, page));
+    } catch {
+      setReviews(null);
+    } finally {
+      setLoadingReviews(false);
+    }
+  }, [session?.token, id]);
+
+  useEffect(() => {
+    loadReviews(1);
+  }, [loadReviews]);
 
   async function handleToggleFavorite() {
     if (!id) return;
@@ -101,9 +121,12 @@ export default function StudioScreen() {
 
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.summary}>
-            <Text style={[styles.address, { color: theme.text }]}>
-              {`${address.street}, ${address.number} - ${address.neighborhood}`}
-            </Text>
+            <View style={styles.addressRow}>
+              <Text style={[styles.address, { color: theme.text }]}>
+                {`${address.street}, ${address.number} - ${address.neighborhood}`}
+              </Text>
+              {reviews && <RatingBadge rating={{ average: reviews.average, total: reviews.total }} />}
+            </View>
             <View style={styles.row}>
               <FontAwesome6 name="location-dot" size={12} color={theme.textSecondary} />
               <Text style={{ color: theme.textSecondary, fontSize: 13 }}>{formatRegion(address.city, address.state)}</Text>
@@ -170,6 +193,14 @@ export default function StudioScreen() {
           <Section title="Acessibilidade">
             <Chips items={activeOf("ACCESSIBILITY", ACCESSIBILITY)} />
           </Section>
+
+          <ReviewsSection
+            reviews={reviews}
+            loading={loadingReviews}
+            onChangePage={loadReviews}
+            emptyMessage="Este estúdio ainda não recebeu avaliações."
+            style={styles.reviews}
+          />
         </ScrollView>
 
         {session?.tattooArtistId && groups.length > 0 && (
@@ -191,7 +222,9 @@ const styles = StyleSheet.create({
   centered: { flex: 1, alignItems: "center", justifyContent: "center" },
   content: { padding: 16, gap: 14, paddingBottom: 24 },
   summary: { gap: 4 },
-  address: { fontSize: 15, fontWeight: "600" },
+  addressRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+  address: { flex: 1, fontSize: 15, fontWeight: "600" },
+  reviews: { marginHorizontal: 0, marginTop: 0 },
   row: { flexDirection: "row", alignItems: "center", gap: 4 },
   photo: { borderRadius: 14 },
   photoLarge: { height: 160 },

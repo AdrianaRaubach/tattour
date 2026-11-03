@@ -108,6 +108,7 @@ export type StudioSearchResult = {
     minPercentageValue: number | null;
     coverPhotoUrl: string | null;
     favorited: boolean;
+    rating: ReviewSummary;
 }
 
 export type DayAvailability = {
@@ -189,6 +190,23 @@ export type StudioEnvironment = {
     name: string;
     photos: StudioPhoto[];
 }
+
+export type ReviewSummary = { average: number | null; total: number };
+
+export type ReceivedReview = {
+    id: string;
+    authorName: string;
+    rating: number;
+    comment: string;
+    createdAt: string;
+};
+
+export type ReviewPage = ReviewSummary & {
+    page: number;
+    pageSize: number;
+    totalPages: number;
+    items: ReceivedReview[];
+};
 
 export type TattooArtistProfile = {
     id: string;
@@ -325,6 +343,12 @@ export const api = {
 
     getTattooArtistProfile: (token: string, tattooArtistId: string) =>
         apiRequest<TattooArtistProfile>(`/tattoo-artist/${tattooArtistId}/profile`, { token }),
+
+    listTattooArtistReviews: (token: string, tattooArtistId: string, page = 1) =>
+        apiRequest<ReviewPage>(`/tattoo-artist/${tattooArtistId}/reviews${toQueryString({ page })}`, { token }),
+
+    listTattooStudioReviews: (token: string, tattooStudioId: string, page = 1) =>
+        apiRequest<ReviewPage>(`/tattoo-studio/${tattooStudioId}/reviews${toQueryString({ page })}`, { token }),
 
     updateTattooArtistBiography: (token: string, tattooArtistId: string, biography: string) =>
         apiRequest<TattooArtistProfile>(`/tattoo-artist/${tattooArtistId}/biography`, { method: "PUT", body: { biography }, token }),

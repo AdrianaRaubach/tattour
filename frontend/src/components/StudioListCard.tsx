@@ -5,6 +5,7 @@ import { Image } from "expo-image";
 import { useTheme } from "@/hooks/use-theme";
 import { photoUrl, type StudioSearchResult } from "@/services/api";
 import { FavoriteButton } from "./FavoriteButton";
+import { RatingBadge } from "./RatingBadge";
 import { formatPrice, formatRegion } from "@/utils/format";
 
 interface StudioListCardProps {
@@ -20,7 +21,10 @@ export function StudioListCard({ studio, onPress, onToggleFavorite }: StudioList
 
   return (
     <Pressable onPress={onPress} style={[styles.card, { backgroundColor: theme.backgroundCard, borderColor: theme.backgroundSelected }]}>
-      <Text style={[styles.name, { color: theme.text }]} numberOfLines={1}>{studio.tattooStudioName}</Text>
+      <View style={styles.titleRow}>
+        <Text style={[styles.name, { color: theme.text }]} numberOfLines={1}>{studio.tattooStudioName}</Text>
+        <RatingBadge rating={studio.rating} size={12} />
+      </View>
       <Text style={{ color: theme.textSecondary, fontSize: 12 }} numberOfLines={1}>
         {`${address.street}, ${address.number} - ${address.neighborhood}`}
       </Text>
@@ -49,7 +53,8 @@ export function StudioListCard({ studio, onPress, onToggleFavorite }: StudioList
 
 const styles = StyleSheet.create({
   card: { padding: 14, gap: 6, borderRadius: 16, borderWidth: 1 },
-  name: { fontSize: 16, fontWeight: "700" },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  name: { flex: 1, fontSize: 16, fontWeight: "700" },
   image: { height: 120, borderRadius: 12, marginVertical: 4, overflow: "hidden" },
   favorite: { position: "absolute", top: 8, right: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: 4 },

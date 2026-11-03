@@ -7,7 +7,8 @@ import { FontAwesome6 } from "@expo/vector-icons";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/Button";
-import { api, ApiError, photoUrl, type TattooArtistProfile } from "@/services/api";
+import { RatingBadge } from "@/components/RatingBadge";
+import { api, ApiError, photoUrl, type ReviewSummary, type TattooArtistProfile } from "@/services/api";
 import { pickProfilePhoto } from "@/utils/photos";
 
 const MAX_BIOGRAPHY_LENGTH = 500;
@@ -17,9 +18,10 @@ const errorMessage = (error: unknown) => (error instanceof ApiError ? error.mess
 interface ArtistProfileHeaderProps {
     tattooArtistId: string;
     editable?: boolean;
+    rating?: ReviewSummary | null;
 }
 
-export function ArtistProfileHeader({ tattooArtistId, editable = true }: ArtistProfileHeaderProps) {
+export function ArtistProfileHeader({ tattooArtistId, editable = true, rating }: ArtistProfileHeaderProps) {
     const theme = useTheme();
     const { session } = useAuth();
     const [profile, setProfile] = useState<TattooArtistProfile | null>(null);
@@ -91,6 +93,11 @@ export function ArtistProfileHeader({ tattooArtistId, editable = true }: ArtistP
 
     return (
         <View style={styles.container}>
+            {rating && (
+                <View style={styles.rating}>
+                    <RatingBadge rating={rating} />
+                </View>
+            )}
             <View style={styles.photoWrapper}>
                 <Pressable
                     onPress={changePhoto}
@@ -162,6 +169,7 @@ export function ArtistProfileHeader({ tattooArtistId, editable = true }: ArtistP
 
 const styles = StyleSheet.create({
     container: { paddingHorizontal: 24, paddingTop: 24, alignItems: "center", gap: 4 },
+    rating: { position: "absolute", top: 16, right: 20 },
     photoWrapper: { width: 150, height: 150 },
     photo: { width: 150, height: 150, borderRadius: 75, alignItems: "center", justifyContent: "center", overflow: "hidden" },
     overlay: { backgroundColor: "rgba(0,0,0,0.35)", alignItems: "center", justifyContent: "center" },

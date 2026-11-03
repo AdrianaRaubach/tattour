@@ -139,7 +139,12 @@ export const swaggerSpec = {
           minDailyRate: { type: "number", nullable: true },
           minPercentageValue: { type: "number", nullable: true },
           coverPhotoUrl: { type: "string", nullable: true, example: "/photos/3f2c..." },
-          favorited: { type: "boolean", description: "Se o tatuador logado favoritou o estúdio" }
+          favorited: { type: "boolean", description: "Se o tatuador logado favoritou o estúdio" },
+          rating: {
+            type: "object",
+            description: "Avaliações que os tatuadores fizeram do estúdio",
+            properties: { average: { type: "number", nullable: true, example: 4.5 }, total: { type: "integer", example: 12 } }
+          }
         }
       },
       StudioEnvironment: {
@@ -1162,6 +1167,92 @@ export const swaggerSpec = {
         responses: {
           "200": { description: "{ favorited: false }" },
           "403": { description: "A conta não é de tatuador", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/tattoo-artist/{id}/reviews": {
+      get: {
+        tags: ["TattooArtist"],
+        summary: "Avaliações que os estúdios fizeram do tatuador (5 por página, mais recentes primeiro)",
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string" } },
+          { name: "page", in: "query", schema: { type: "integer", default: 1 } }
+        ],
+        responses: {
+          "200": {
+            description: "Média, total e a página pedida",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    average: { type: "number", nullable: true, example: 4.8 },
+                    total: { type: "integer", example: 12 },
+                    page: { type: "integer" },
+                    pageSize: { type: "integer", example: 5 },
+                    totalPages: { type: "integer" },
+                    items: {
+                      type: "array",
+                      items: {
+                        type: "object",
+                        properties: {
+                          id: { type: "string" },
+                          authorName: { type: "string", example: "Estúdio Atemporal" },
+                          rating: { type: "integer", example: 5 },
+                          comment: { type: "string" },
+                          createdAt: { type: "string", format: "date-time" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": { description: "Tatuador não encontrado", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/tattoo-studio/{id}/reviews": {
+      get: {
+        tags: ["TattooStudio"],
+        summary: "Avaliações que os tatuadores fizeram do estúdio (5 por página, mais recentes primeiro)",
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string" } },
+          { name: "page", in: "query", schema: { type: "integer", default: 1 } }
+        ],
+        responses: {
+          "200": {
+            description: "Média, total e a página pedida",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    average: { type: "number", nullable: true, example: 4.8 },
+                    total: { type: "integer", example: 12 },
+                    page: { type: "integer" },
+                    pageSize: { type: "integer", example: 5 },
+                    totalPages: { type: "integer" },
+                    items: {
+                      type: "array",
+                      items: {
+                        type: "object",
+                        properties: {
+                          id: { type: "string" },
+                          authorName: { type: "string", example: "Adriana Raubach" },
+                          rating: { type: "integer", example: 5 },
+                          comment: { type: "string" },
+                          createdAt: { type: "string", format: "date-time" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": { description: "Estúdio não encontrado", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
         }
       }
     },
