@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { UpdateBookingStatusUseCase, type BookingAction } from "../../../application/use-cases/UpdateBookingStatusUseCase.js";
+import { errorBody } from "../../../../../shared/http/errorBody.js";
 import { bookingErrorStatus } from "../bookingErrorStatus.js";
 
 const ACTIONS: BookingAction[] = ["approve", "reject", "cancel"];
@@ -22,7 +23,7 @@ export class UpdateBookingStatusController {
             return response.status(200).json(booking);
         } catch (error) {
             const status = bookingErrorStatus(error);
-            if (status) return response.status(status).json({ message: (error as Error).message });
+            if (status) return response.status(status).json(errorBody(error));
             throw error;
         }
     };

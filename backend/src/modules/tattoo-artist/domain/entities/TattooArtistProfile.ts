@@ -13,6 +13,7 @@ export type TattooArtistProfile = {
     name: string;
     biography: string;
     profilePhotoUrl: string | null;
+    identityVerified: boolean;
 };
 
 export type TattooArtistPortfolio = {

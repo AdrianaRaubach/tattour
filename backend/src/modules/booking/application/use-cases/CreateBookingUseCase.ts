@@ -2,6 +2,7 @@ import { z } from "zod";
 import { ForbiddenError } from "../../../../shared/errors/ForbiddenError.js";
 import { formatDateBR, isValidDate, todayInBrazil } from "../../../../shared/domain/dates.js";
 import type { EventBus } from "../../../../shared/domain/events/EventBus.js";
+import type { IdentityGate } from "../../../identity/application/IdentityGate.js";
 import type { TattooArtistRepository } from "../../../tattoo-artist/domain/repositories/TattooArtistRepository.js";
 import type { TattooStudioRepository } from "../../../tattoo-studio/domain/repositories/TattooStudioRepository.js";
 import { TattooStudioNotFoundError } from "../../../tattoo-studio/domain/errors/TattooStudioNotFoundError.js";
@@ -31,6 +32,7 @@ export class CreateBookingUseCase {
         private readonly tattooArtistRepository: TattooArtistRepository,
         private readonly bookingRepository: BookingRepository,
         private readonly eventBus: EventBus,
+        private readonly identityGate: IdentityGate,
     ) {}
 
     async execute(request: CreateBookingRequest): Promise<Booking> {
@@ -38,6 +40,7 @@ export class CreateBookingUseCase {
         if (!tattooArtist || tattooArtist.deletedAt) {
             throw new ForbiddenError("Apenas tatuadores podem fazer agendamentos");
         }
+        await this.identityGate.assertVerified(request.userId);
 
         const result = schema.safeParse(request.data);
         if (!result.success) {

@@ -66,5 +66,9 @@ export const createRoutes = (dependencies: AppDependencies): Router => {
   router.patch("/notifications/read-all", authMiddleware, asyncHandler(dependencies.markAllNotificationsAsReadController.handle));
   router.patch("/notifications/:id/read", authMiddleware, asyncHandler(dependencies.markNotificationAsReadController.handle));
 
+  router.get("/identity", authMiddleware, asyncHandler(dependencies.getIdentityStatusController.handle));
+  router.post("/identity/challenges", authMiddleware, asyncHandler(dependencies.createIdentityChallengeController.handle));
+  router.post("/identity/verify", authMiddleware, asyncHandler(dependencies.verifyIdentityController.handle));
+
   return router;
 };

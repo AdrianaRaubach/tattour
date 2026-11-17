@@ -79,6 +79,19 @@ import { CreateBookingReviewUseCase } from "../modules/booking/application/use-c
 import { CreateBookingReviewController } from "../modules/booking/interfaces/http/controllers/CreateBookingReviewController.js";
 import { GetBookingContractUseCase } from "../modules/booking/application/use-cases/GetBookingContractUseCase.js";
 import { GetBookingContractController } from "../modules/booking/interfaces/http/controllers/GetBookingContractController.js";
+import { PrismaIdentityRepository } from "../modules/identity/infrastructure/repositories/PrismaIdentityRepository.js";
+import { PrismaIdentityChallengeRepository } from "../modules/identity/infrastructure/repositories/PrismaIdentityChallengeRepository.js";
+import { PrismaIdentityAttemptRepository } from "../modules/identity/infrastructure/repositories/PrismaIdentityAttemptRepository.js";
+import { HumanFaceAnalyzer } from "../modules/identity/infrastructure/face/HumanFaceAnalyzer.js";
+import { MockGovernmentRegistry } from "../modules/identity/infrastructure/services/MockGovernmentRegistry.js";
+import { loadIdentityThresholds } from "../modules/identity/application/identityConfig.js";
+import { IdentityGate } from "../modules/identity/application/IdentityGate.js";
+import { GetIdentityStatusUseCase } from "../modules/identity/application/use-cases/GetIdentityStatusUseCase.js";
+import { CreateIdentityChallengeUseCase } from "../modules/identity/application/use-cases/CreateIdentityChallengeUseCase.js";
+import { VerifyIdentityUseCase } from "../modules/identity/application/use-cases/VerifyIdentityUseCase.js";
+import { GetIdentityStatusController } from "../modules/identity/interfaces/http/controllers/GetIdentityStatusController.js";
+import { CreateIdentityChallengeController } from "../modules/identity/interfaces/http/controllers/CreateIdentityChallengeController.js";
+import { VerifyIdentityController } from "../modules/identity/interfaces/http/controllers/VerifyIdentityController.js";
 import { GetStudioPhotoController } from "../modules/tattoo-studio/interfaces/http/controllers/GetStudioPhotoController.js";
 import { PrismaTattooArtistProfileRepository } from "../modules/tattoo-artist/infrastructure/repositories/PrismaTattooArtistProfileRepository.js";
 import { GetTattooArtistProfileUseCase } from "../modules/tattoo-artist/application/use-cases/GetTattooArtistProfileUseCase.js";
@@ -136,7 +149,8 @@ export const makeDependencies = () => {
   const registerTattooStudioController = new RegisterTattooStudioController(registerTattooStudioUseCase)
   const listTattooStudioUseCase = new ListTattooStudioUseCase(tattooStudioRepository)
   const listTattooStudioController = new ListTattooStudioController(listTattooStudioUseCase)
-  const getTattooStudioUseCase = new GetTattooStudioUseCase(tattooStudioRepository)
+  const identityRepository = new PrismaIdentityRepository();
+  const getTattooStudioUseCase = new GetTattooStudioUseCase(tattooStudioRepository, identityRepository)
   const getTattooStudioController = new GetTattooStudioController(getTattooStudioUseCase)
   const updateTattooStudioUseCase = new UpdateTattooStudioUseCase(tattooStudioRepository, geocodingService);
   const updateTattooStudioController = new UpdateTattooStudioController(updateTattooStudioUseCase);
@@ -173,11 +187,23 @@ export const makeDependencies = () => {
     notificationCreator,
     Number(process.env.REVIEW_REQUEST_INTERVAL_MS ?? 300000),
   );
-  const createBookingUseCase = new CreateBookingUseCase(tattooStudioRepository, tattooArtistRepository, bookingRepository, eventBus);
+  const identityChallengeRepository = new PrismaIdentityChallengeRepository();
+  const identityAttemptRepository = new PrismaIdentityAttemptRepository();
+  const identityThresholds = loadIdentityThresholds();
+  const faceAnalyzer = new HumanFaceAnalyzer();
+  const governmentRegistry = new MockGovernmentRegistry(faceAnalyzer);
+  const identityGate = new IdentityGate(identityRepository);
+  const getIdentityStatusUseCase = new GetIdentityStatusUseCase(identityRepository, identityAttemptRepository, identityThresholds);
+  const getIdentityStatusController = new GetIdentityStatusController(getIdentityStatusUseCase);
+  const createIdentityChallengeUseCase = new CreateIdentityChallengeUseCase(identityRepository, identityChallengeRepository, identityAttemptRepository, identityThresholds);
+  const createIdentityChallengeController = new CreateIdentityChallengeController(createIdentityChallengeUseCase);
+  const verifyIdentityUseCase = new VerifyIdentityUseCase(identityRepository, identityChallengeRepository, identityAttemptRepository, governmentRegistry, faceAnalyzer, identityThresholds);
+  const verifyIdentityController = new VerifyIdentityController(verifyIdentityUseCase);
+  const createBookingUseCase = new CreateBookingUseCase(tattooStudioRepository, tattooArtistRepository, bookingRepository, eventBus, identityGate);
   const createBookingController = new CreateBookingController(createBookingUseCase);
   const listBookingsUseCase = new ListBookingsUseCase(tattooStudioRepository, tattooArtistRepository, bookingRepository);
   const listBookingsController = new ListBookingsController(listBookingsUseCase);
-  const updateBookingStatusUseCase = new UpdateBookingStatusUseCase(tattooStudioRepository, tattooArtistRepository, bookingRepository, eventBus);
+  const updateBookingStatusUseCase = new UpdateBookingStatusUseCase(tattooStudioRepository, tattooArtistRepository, bookingRepository, eventBus, identityGate);
   const updateBookingStatusController = new UpdateBookingStatusController(updateBookingStatusUseCase);
   const setFavoriteStudioUseCase = new SetFavoriteStudioUseCase(tattooArtistRepository, tattooStudioRepository, favoriteStudioRepository);
   const setFavoriteStudioController = new SetFavoriteStudioController(setFavoriteStudioUseCase);
@@ -281,5 +307,9 @@ export const makeDependencies = () => {
     getBookingController,
     createBookingReviewController,
     getBookingContractController,
+    getIdentityStatusController,
+    createIdentityChallengeController,
+    verifyIdentityController,
+    faceAnalyzer,
   };
 };

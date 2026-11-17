@@ -16,6 +16,11 @@ model User {
   tattooArtist  TattooArtist?
   tattooStudio  TattooStudio?
   notifications Notification[]
+  identityVerified   Boolean   @default(false)
+  identityVerifiedAt DateTime?
+  verifiedCpf        String?   @unique
+  identityAttempts   IdentityVerificationAttempt[]
+  identityChallenges IdentityChallenge[]
 }
 
 model Address {
@@ -228,4 +233,44 @@ model BookingReview {
   createdAt  DateTime    @default(now())
 
   @@unique([bookingId, authorRole])
+}
+
+enum IdentityAttemptStatus {
+  APPROVED
+  NO_RECORD
+  CPF_NOT_REGULAR
+  DATA_MISMATCH
+  FACE_MISMATCH
+  NO_FACE
+  LIVENESS_FAILED
+  CPF_IN_USE
+}
+
+enum IdentityChallengeAction {
+  TURN_HEAD
+  SMILE
+}
+
+model IdentityVerificationAttempt {
+  id         String                   @id @default(uuid())
+  userId     String
+  user       User                     @relation(fields: [userId], references: [id])
+  status     IdentityAttemptStatus
+  similarity Float?
+  action     IdentityChallengeAction?
+  createdAt  DateTime                 @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model IdentityChallenge {
+  id        String                  @id @default(uuid())
+  userId    String
+  user      User                    @relation(fields: [userId], references: [id])
+  action    IdentityChallengeAction
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime                @default(now())
+
+  @@index([userId, createdAt])
 }

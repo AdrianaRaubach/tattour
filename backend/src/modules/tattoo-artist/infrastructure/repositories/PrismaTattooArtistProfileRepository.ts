@@ -10,12 +10,17 @@ export class PrismaTattooArtistProfileRepository implements TattooArtistProfileR
     async findProfile(tattooArtistId: string): Promise<Omit<TattooArtistProfile, "id" | "name"> | null> {
         const row = await prisma.tattooArtist.findFirst({
             where: { id: tattooArtistId, deletedAt: null },
-            select: { biography: true, profilePhoto: { select: { updatedAt: true } } },
+            select: {
+                biography: true,
+                profilePhoto: { select: { updatedAt: true } },
+                user: { select: { identityVerified: true } },
+            },
         });
         if (!row) return null;
 
         return {
             biography: row.biography,
+            identityVerified: row.user.identityVerified,
             // o parâmetro v muda quando a foto é trocada, assim o cache do app não mostra a antiga
             profilePhotoUrl: row.profilePhoto
                 ? `/tattoo-artist/${tattooArtistId}/profile-photo?v=${row.profilePhoto.updatedAt.getTime()}`

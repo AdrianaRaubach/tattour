@@ -209,6 +209,32 @@ export const swaggerSpec = {
           canDownloadContract: { type: "boolean", description: "Agendamento aprovado" }
         }
       },
+      IdentityError: {
+        type: "object",
+        properties: {
+          message: { type: "string" },
+          code: {
+            type: "string",
+            enum: ["IDENTITY_NOT_VERIFIED", "ALREADY_VERIFIED", "INVALID_DATA", "CHALLENGE_INVALID", "TOO_MANY_ATTEMPTS", "NO_RECORD", "CPF_NOT_REGULAR", "DATA_MISMATCH", "FACE_MISMATCH", "NO_FACE", "LIVENESS_FAILED", "CPF_IN_USE", "ANALYSIS_UNAVAILABLE"]
+          }
+        }
+      },
+      IdentityStatus: {
+        type: "object",
+        properties: {
+          verified: { type: "boolean" },
+          verifiedAt: { type: "string", format: "date-time", nullable: true },
+          attemptsRemaining: { type: "integer", description: "Tentativas que ainda restam na janela de 24 horas" }
+        }
+      },
+      IdentityChallenge: {
+        type: "object",
+        properties: {
+          challengeId: { type: "string" },
+          action: { type: "string", enum: ["TURN_HEAD", "SMILE"], description: "Ação que a pessoa deve fazer na segunda foto" },
+          expiresAt: { type: "string", format: "date-time" }
+        }
+      },
       PhotoUpload: {
         type: "array",
         maxItems: 10,
@@ -1125,6 +1151,58 @@ export const swaggerSpec = {
           "403": { description: "Não participa do agendamento", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
           "404": { description: "Agendamento não encontrado", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
           "409": { description: "Agendamento não está aprovado", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/identity": {
+      get: {
+        tags: ["Identity"],
+        summary: "Situação da verificação de identidade do usuário logado",
+        responses: {
+          "200": { description: "Situação", content: { "application/json": { schema: { $ref: "#/components/schemas/IdentityStatus" } } } }
+        }
+      }
+    },
+    "/identity/challenges": {
+      post: {
+        tags: ["Identity"],
+        summary: "Cria o desafio de prova de vida (uso único, expira em 2 minutos)",
+        responses: {
+          "201": { description: "Desafio", content: { "application/json": { schema: { $ref: "#/components/schemas/IdentityChallenge" } } } },
+          "409": { description: "Identidade já verificada", content: { "application/json": { schema: { $ref: "#/components/schemas/IdentityError" } } } },
+          "429": { description: "Limite de tentativas atingido", content: { "application/json": { schema: { $ref: "#/components/schemas/IdentityError" } } } }
+        }
+      }
+    },
+    "/identity/verify": {
+      post: {
+        tags: ["Identity"],
+        summary: "Verifica a identidade: CPF e nascimento na base, prova de vida e comparação facial com a foto de referência",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["challengeId", "cpf", "birthDate", "frontal", "action"],
+                properties: {
+                  challengeId: { type: "string" },
+                  cpf: { type: "string", example: "529.982.247-25" },
+                  birthDate: { type: "string", format: "date", example: "1990-05-21" },
+                  frontal: { type: "object", description: "Foto de frente", properties: { mimeType: { type: "string", enum: ["image/jpeg"] }, base64: { type: "string" } } },
+                  action: { type: "object", description: "Foto fazendo a ação do desafio", properties: { mimeType: { type: "string", enum: ["image/jpeg"] }, base64: { type: "string" } } }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          "200": { description: "Identidade verificada" },
+          "400": { description: "Dados inválidos ou desafio expirado ou já usado", content: { "application/json": { schema: { $ref: "#/components/schemas/IdentityError" } } } },
+          "409": { description: "Já verificada ou CPF já verificado em outra conta", content: { "application/json": { schema: { $ref: "#/components/schemas/IdentityError" } } } },
+          "422": { description: "Verificação reprovada (NO_RECORD, CPF_NOT_REGULAR, DATA_MISMATCH, FACE_MISMATCH, NO_FACE ou LIVENESS_FAILED)", content: { "application/json": { schema: { $ref: "#/components/schemas/IdentityError" } } } },
+          "429": { description: "Limite de tentativas atingido", content: { "application/json": { schema: { $ref: "#/components/schemas/IdentityError" } } } },
+          "503": { description: "Análise facial indisponível", content: { "application/json": { schema: { $ref: "#/components/schemas/IdentityError" } } } }
         }
       }
     },

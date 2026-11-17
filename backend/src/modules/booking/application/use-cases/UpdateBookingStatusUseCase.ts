@@ -1,5 +1,6 @@
 import { ForbiddenError } from "../../../../shared/errors/ForbiddenError.js";
 import type { EventBus } from "../../../../shared/domain/events/EventBus.js";
+import type { IdentityGate } from "../../../identity/application/IdentityGate.js";
 import type { TattooArtistRepository } from "../../../tattoo-artist/domain/repositories/TattooArtistRepository.js";
 import type { TattooStudioRepository } from "../../../tattoo-studio/domain/repositories/TattooStudioRepository.js";
 import type { Booking, BookingStatus } from "../../domain/entities/Booking.js";
@@ -20,6 +21,7 @@ export class UpdateBookingStatusUseCase {
         private readonly tattooArtistRepository: TattooArtistRepository,
         private readonly bookingRepository: BookingRepository,
         private readonly eventBus: EventBus,
+        private readonly identityGate: IdentityGate,
     ) {}
 
     async execute(request: { bookingId: string; userId: string; action: BookingAction }): Promise<Booking> {
@@ -41,6 +43,7 @@ export class UpdateBookingStatusUseCase {
             if (!studio || studio.id !== booking.tattooStudioId) {
                 throw new ForbiddenError("Só o estúdio do agendamento pode aprová-lo ou recusá-lo");
             }
+            await this.identityGate.assertVerified(request.userId);
             if (booking.status !== "PENDING") {
                 throw new InvalidBookingStatusChangeError("Só agendamentos pendentes podem ser aprovados ou recusados");
             }

@@ -10,6 +10,7 @@ const port = Number(process.env.PORT ?? 3000);
 
 dependencies.realtimeGateway.attach(server);
 dependencies.reviewRequestScheduler.start();
+dependencies.faceAnalyzer.warmUp().catch((error) => console.error(error));
 
 server.listen(port, () => {
   console.log(`HTTP server running on port ${port}`);

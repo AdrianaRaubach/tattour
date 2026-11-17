@@ -31,7 +31,9 @@ export function eachDate(from: string, to: string): string[] {
 }
 
 export function isValidDate(date: string): boolean {
-    return /^\d{4}-\d{2}-\d{2}$/.test(date) && fromDbDate(toDbDate(date)) === date;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+    if (Number.isNaN(toDbDate(date).getTime())) return false;
+    return fromDbDate(toDbDate(date)) === date;
 }
 
 export function formatDateBR(date: string): string {

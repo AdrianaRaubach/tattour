@@ -1,4 +1,5 @@
 import { ForbiddenError } from "../../../../shared/errors/ForbiddenError.js";
+import { IdentityNotVerifiedError } from "../../../identity/domain/errors/IdentityErrors.js";
 import { TattooStudioNotFoundError } from "../../../tattoo-studio/domain/errors/TattooStudioNotFoundError.js";
 import {
     BookingNotFoundError,
@@ -12,7 +13,7 @@ import {
 
 export function bookingErrorStatus(error: unknown): number | undefined {
     if (error instanceof InvalidBookingError || error instanceof InvalidReviewError) return 400;
-    if (error instanceof ForbiddenError) return 403;
+    if (error instanceof ForbiddenError || error instanceof IdentityNotVerifiedError) return 403;
     if (error instanceof BookingNotFoundError || error instanceof TattooStudioNotFoundError) return 404;
     if (
         error instanceof DateUnavailableError
