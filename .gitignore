@@ -3,3 +3,4 @@ dist/
 .env
 .expo/
 *.log
+backend/scripts/gov-mock-photos/

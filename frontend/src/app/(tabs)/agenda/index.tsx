@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { BookingCard, bookingDates, getBookingPhase, type BookingPhase } from "@/components/BookingCard";
 import { api, ApiError, type Booking, type BookingAction } from "@/services/api";
 import { toDateParam } from "@/utils/format";
+import { isIdentityRequired, promptIdentityVerification } from "@/utils/identity";
 
 const CONFIRMATIONS: Record<BookingAction, { title: string; message: string }> = {
   approve: { title: "Aprovar agendamento", message: "O tatuador será confirmado nesses dias." },
@@ -64,6 +65,10 @@ export default function AgendaScreen() {
       const updated = await api.updateBookingStatus(session.token, booking.id, action);
       setBookings((current) => current.map((item) => (item.id === updated.id ? updated : item)));
     } catch (error) {
+      if (isIdentityRequired(error)) {
+        promptIdentityVerification("Para aprovar ou recusar reservas, verifique a sua identidade. Leva poucos minutos.");
+        return;
+      }
       Alert.alert("Não foi possível atualizar", error instanceof ApiError ? error.message : "Erro de conexão.");
     } finally {
       setBusyId(null);

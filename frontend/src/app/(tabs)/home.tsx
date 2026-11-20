@@ -10,10 +10,13 @@ import { CarouselHome } from '@/components/CarouselHome';
 import { api, ApiError, type StudioSearchResult } from '@/services/api';
 import { useToggleFavorite } from '@/hooks/use-toggle-favorite';
 import { FontFamily } from "@/constants/theme";
+import { useIdentity } from "@/hooks/use-identity";
+import { IdentityBanner } from "@/components/IdentityBanner";
 
 export default function HomeScreen() {
   const theme = useTheme();
   const { session } = useAuth();
+  const identity = useIdentity();
   const [regionStudios, setRegionStudios] = useState<StudioSearchResult[]>([]);
   const [favoriteStudios, setFavoriteStudios] = useState<StudioSearchResult[]>([]);
   const toggleFavorite = useToggleFavorite();
@@ -70,7 +73,12 @@ export default function HomeScreen() {
           <Text style={[styles.introTitle, { color: theme.textStrong }]}>Parabéns, o perfil do seu estúdio foi criado com sucesso!</Text>
           <Text style={[styles.introText, { color: theme.text }]}>Complete o cadastro do seu estúdio e seja encontrado por diversos tatuadores</Text>
         </View>
-        <CardHome icon='user-clock' label='Faça a verificação de identidade' onPress={() => router.push("/verify")}/>
+        <CardHome
+          icon={identity.verified ? 'user-check' : 'user-clock'}
+          label={identity.verified ? 'Identidade verificada' : 'Faça a verificação de identidade'}
+          disabled={identity.verified}
+          onPress={() => router.push("/verify")}
+        />
         <CardHome icon='plus' label='Adicionar informações' onPress={() => router.push("/profile/add-information")}/>
         <CardHome icon='images' label='Adicionar fotos' onPress={() => router.push("/profile/photos")}/>
         <CardHome icon='calendar-days' label='Horários e valores' onPress={() => router.push("/profile/opening-hours")}/>
@@ -82,6 +90,7 @@ export default function HomeScreen() {
     return (
       <ScrollView style={{ flex: 1, backgroundColor: theme.background }} contentContainerStyle={styles.containerArtist}>
         <Text style={{fontSize: 20, fontWeight: "600"}}>Encontre o estúdio ideal para seu próximo guest</Text>
+        <IdentityBanner />
         {status && <Text style={{ color: "#ff0000", textAlign: "center"}}>{status}</Text>}
         <CarouselHome
           title='Na sua região'

@@ -7,6 +7,7 @@ import { FontAwesome6 } from "@expo/vector-icons";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/Button";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { api, ApiError, photoUrl, type TattooArtistProfile } from "@/services/api";
 import { pickProfilePhoto } from "@/utils/photos";
 
@@ -125,6 +126,7 @@ export function ArtistProfileHeader({ tattooArtistId, editable = true }: ArtistP
 
             <Text style={[styles.name, { color: theme.backgroundElement }]}>{profile.name}</Text>
             <Text style={{ color: theme.textSecondary }}>Tatuador</Text>
+            {profile.identityVerified && <VerifiedBadge />}
 
             {editable && editing ? (
                 <View style={styles.editor}>

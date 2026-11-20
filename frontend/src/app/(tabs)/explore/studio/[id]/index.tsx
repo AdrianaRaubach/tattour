@@ -9,6 +9,7 @@ import { Button } from "@/components/Button";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { PhotoGrid } from "@/components/PhotoGrid";
 import { FavoriteButton } from "@/components/FavoriteButton";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { useToggleFavorite } from "@/hooks/use-toggle-favorite";
 import { api, ApiError, photoUrl, type StudioEnvironment, type TattooStudioDetail } from "@/services/api";
 import { STANDARD_FACILITIES, AMENITIES, ACCESSIBILITY } from "@/constants/studio-information";
@@ -101,6 +102,7 @@ export default function StudioScreen() {
 
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.summary}>
+            {studio.identityVerified && <VerifiedBadge />}
             <Text style={[styles.address, { color: theme.text }]}>
               {`${address.street}, ${address.number} - ${address.neighborhood}`}
             </Text>

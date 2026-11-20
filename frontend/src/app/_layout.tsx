@@ -15,6 +15,7 @@ import {
   RedHatText_700Bold,
 } from "@expo-google-fonts/red-hat-text";
 import { AuthProvider } from "@/hooks/use-auth";
+import { IdentityProvider } from "@/hooks/use-identity";
 import { FontFamily } from "@/constants/theme";
 
 registerTranslation("pt", pt);
@@ -45,7 +46,9 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <PaperProvider theme={paperTheme}>
         <AuthProvider>
-          <Stack screenOptions={{ headerShown: false }} />
+          <IdentityProvider>
+            <Stack screenOptions={{ headerShown: false }} />
+          </IdentityProvider>
         </AuthProvider>
       </PaperProvider>
     </SafeAreaProvider>

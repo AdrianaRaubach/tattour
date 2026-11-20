@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { api, ApiError, type AppNotification, type BookingAction, type BookingDetails, type BookingStatus } from "@/services/api";
 import { downloadContract } from "@/services/contract";
 import { formatCurrency, formatDateBR } from "@/utils/format";
+import { isIdentityRequired, promptIdentityVerification } from "@/utils/identity";
 
 const STATUS_SUBTITLES: Record<BookingStatus, string> = {
     PENDING: "Está aguardando aprovação",
@@ -85,6 +86,10 @@ export function BookingNotificationModal({ notification, blurTarget, onClose, on
                         onChanged();
                         onClose();
                     } catch (error) {
+                        if (isIdentityRequired(error)) {
+                            promptIdentityVerification("Para aprovar ou recusar reservas, verifique a sua identidade. Leva poucos minutos.");
+                            return;
+                        }
                         Alert.alert("Não foi possível atualizar", errorMessage(error));
                     } finally {
                         setBusy(false);

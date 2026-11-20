@@ -38,3 +38,13 @@ export async function pickProfilePhoto(): Promise<PickedPhoto | null> {
 
   return toUpload(result.assets[0]);
 }
+
+const SELFIE_WIDTH = 640;
+
+export async function toSelfie(uri: string, width: number): Promise<PhotoUpload> {
+  const context = ImageManipulator.manipulate(uri);
+  if (width > SELFIE_WIDTH) context.resize({ width: SELFIE_WIDTH });
+  const image = await context.renderAsync();
+  const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.8, base64: true });
+  return { mimeType: "image/jpeg", base64: saved.base64 ?? "" };
+}

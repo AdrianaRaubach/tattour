@@ -9,12 +9,15 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { BookingCalendar, isSelectable } from "@/components/BookingCalendar";
 import { api, ApiError, type ChargeType, type DayAvailability, type TattooStudioDetail } from "@/services/api";
 import { formatCurrency, formatDateBR, toDateParam } from "@/utils/format";
+import { useIdentity } from "@/hooks/use-identity";
+import { isIdentityRequired, promptIdentityVerification } from "@/utils/identity";
 
 const BOOKING_WINDOW_DAYS = 92;
 
 export default function BookingScreen() {
   const theme = useTheme();
   const { session } = useAuth();
+  const identity = useIdentity();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [studio, setStudio] = useState<TattooStudioDetail | null>(null);
   const [availability, setAvailability] = useState<DayAvailability[]>([]);
@@ -86,6 +89,10 @@ export default function BookingScreen() {
 
   async function confirm() {
     if (!session || selectedDays.length === 0 || !chargeType) return;
+    if (identity.status && !identity.verified) {
+      promptIdentityVerification("Para solicitar uma reserva, verifique a sua identidade. Leva poucos minutos.");
+      return;
+    }
     setSubmitting(true);
     setStatus(null);
     try {
@@ -98,7 +105,11 @@ export default function BookingScreen() {
       router.dismissAll();
       router.replace("/agenda");
     } catch (error) {
-      setStatus(error instanceof ApiError ? error.message : "Erro de conexão");
+      if (isIdentityRequired(error)) {
+        promptIdentityVerification("Para solicitar uma reserva, verifique a sua identidade. Leva poucos minutos.");
+      } else {
+        setStatus(error instanceof ApiError ? error.message : "Erro de conexão");
+      }
     } finally {
       setSubmitting(false);
     }

@@ -1,7 +1,7 @@
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
 export class ApiError extends Error {
-    constructor(public status: number, message: string) {
+    constructor(public status: number, message: string, public code?: string) {
         super(message);
         this.name = "ApiError";
     }
@@ -40,7 +40,7 @@ async function apiRequest<T>(path: string, { method = "GET", body, token }: Requ
 
     if (!response.ok) {
         console.log("ERRO API:", response.status, dados);
-        throw new ApiError(response.status, dados?.message ?? `Erro ${response.status}`);
+        throw new ApiError(response.status, dados?.message ?? `Erro ${response.status}`, dados?.code);
     }
 
     return dados as T;
@@ -80,6 +80,7 @@ export type TattooStudioDetail = {
     id: string;
     tattooStudioName: string;
     cnpj: string;
+    identityVerified: boolean;
     description: string;
     capacity: number;
     address: StudioAddress & { zipCode: string; complement?: string; latitude: number | null; longitude: number | null };
@@ -178,6 +179,28 @@ export type BookingDetails = Booking & {
     canDownloadContract: boolean;
 }
 
+export type IdentityAction = "TURN_HEAD" | "SMILE";
+
+export type IdentityStatus = {
+    verified: boolean;
+    verifiedAt: string | null;
+    attemptsRemaining: number;
+}
+
+export type IdentityChallenge = {
+    challengeId: string;
+    action: IdentityAction;
+    expiresAt: string;
+}
+
+export type VerifyIdentityData = {
+    challengeId: string;
+    cpf: string;
+    birthDate: string;
+    frontal: PhotoUpload;
+    action: PhotoUpload;
+}
+
 export type StudioPhoto = { id: string; url: string };
 
 export type StudioEnvironment = {
@@ -192,6 +215,7 @@ export type TattooArtistProfile = {
     name: string;
     biography: string;
     profilePhotoUrl: string | null;
+    identityVerified: boolean;
 }
 
 export type TattooArtistPortfolio = {
@@ -301,6 +325,15 @@ export const api = {
 
     listFavoriteStudios: (token: string) =>
         apiRequest<StudioSearchResult[]>("/favorites", { token }),
+
+    getIdentityStatus: (token: string) =>
+        apiRequest<IdentityStatus>("/identity", { token }),
+
+    createIdentityChallenge: (token: string) =>
+        apiRequest<IdentityChallenge>("/identity/challenges", { method: "POST", token }),
+
+    verifyIdentity: (token: string, data: VerifyIdentityData) =>
+        apiRequest<{ verified: true; verifiedAt: string }>("/identity/verify", { method: "POST", body: data, token }),
 
     listNotifications: (token: string) =>
         apiRequest<AppNotification[]>("/notifications", { token }),
