@@ -139,7 +139,12 @@ export const swaggerSpec = {
           minDailyRate: { type: "number", nullable: true },
           minPercentageValue: { type: "number", nullable: true },
           coverPhotoUrl: { type: "string", nullable: true, example: "/photos/3f2c..." },
-          favorited: { type: "boolean", description: "Se o tatuador logado favoritou o estúdio" }
+          favorited: { type: "boolean", description: "Se o tatuador logado favoritou o estúdio" },
+          rating: {
+            type: "object",
+            description: "Avaliações que os tatuadores fizeram do estúdio",
+            properties: { average: { type: "number", nullable: true, example: 4.5 }, total: { type: "integer", example: 12 } }
+          }
         }
       },
       StudioEnvironment: {
@@ -177,7 +182,7 @@ export const swaggerSpec = {
         type: "object",
         properties: {
           id: { type: "string" },
-          type: { type: "string", enum: ["BOOKING_REQUESTED", "BOOKING_APPROVED", "BOOKING_REJECTED", "BOOKING_CANCELLED", "REVIEW_REQUESTED"] },
+          type: { type: "string", enum: ["BOOKING_REQUESTED", "BOOKING_APPROVED", "BOOKING_REJECTED", "BOOKING_CANCELLED", "BOOKING_NO_SHOW", "REVIEW_REQUESTED"] },
           role: { type: "string", enum: ["TATTOO_ARTIST", "TATTOO_STUDIO"], description: "Perfil que recebeu a notificação" },
           read: { type: "boolean" },
           createdAt: { type: "string", format: "date-time" },
@@ -251,7 +256,12 @@ export const swaggerSpec = {
         type: "object",
         properties: {
           id: { type: "string" },
-          status: { type: "string", enum: ["PENDING", "APPROVED", "REJECTED", "CANCELLED"] },
+          status: { type: "string", enum: ["PENDING", "APPROVED", "REJECTED", "CANCELLED", "NO_SHOW"] },
+          cancelledBy: { type: "string", nullable: true, enum: ["TATTOO_ARTIST", "TATTOO_STUDIO"] },
+          penaltyPercentage: { type: "integer", nullable: true },
+          penaltyAmount: { type: "number", nullable: true },
+          penaltyPaidBy: { type: "string", nullable: true, enum: ["TATTOO_ARTIST", "TATTOO_STUDIO"], description: "Quem paga a multa" },
+          cancellationPreview: { type: "object", nullable: true, description: "Multa que seria cobrada se cancelasse hoje" },
           chargeType: { type: "string", enum: ["DAILY_RATE", "PERCENTAGE"] },
           totalAmount: { type: "number", nullable: true, description: "Soma das diárias; null na porcentagem" },
           days: {
@@ -847,10 +857,11 @@ export const swaggerSpec = {
     "/bookings/{id}/{action}": {
       patch: {
         tags: ["Bookings"],
-        summary: "Aprovar, recusar (estúdio) ou cancelar (tatuador)",
+        summary: "Aprovar ou recusar (estúdio), cancelar (tatuador ou estúdio) ou registrar não comparecimento (estúdio)",
+        description: "Cancelar um agendamento aprovado gera multa para quem cancela, conforme a antecedência. O não comparecimento só pode ser registrado do primeiro ao último dia do agendamento e gera multa de 50% para o tatuador.",
         parameters: [
           { name: "id", in: "path", required: true, schema: { type: "string" } },
-          { name: "action", in: "path", required: true, schema: { type: "string", enum: ["approve", "reject", "cancel"] } }
+          { name: "action", in: "path", required: true, schema: { type: "string", enum: ["approve", "reject", "cancel", "no-show"] } }
         ],
         responses: {
           "200": { description: "Agendamento atualizado", content: { "application/json": { schema: { $ref: "#/components/schemas/Booking" } } } },
@@ -1234,6 +1245,92 @@ export const swaggerSpec = {
         responses: {
           "200": { description: "{ favorited: false }" },
           "403": { description: "A conta não é de tatuador", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/tattoo-artist/{id}/reviews": {
+      get: {
+        tags: ["TattooArtist"],
+        summary: "Avaliações que os estúdios fizeram do tatuador (5 por página, mais recentes primeiro)",
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string" } },
+          { name: "page", in: "query", schema: { type: "integer", default: 1 } }
+        ],
+        responses: {
+          "200": {
+            description: "Média, total e a página pedida",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    average: { type: "number", nullable: true, example: 4.8 },
+                    total: { type: "integer", example: 12 },
+                    page: { type: "integer" },
+                    pageSize: { type: "integer", example: 5 },
+                    totalPages: { type: "integer" },
+                    items: {
+                      type: "array",
+                      items: {
+                        type: "object",
+                        properties: {
+                          id: { type: "string" },
+                          authorName: { type: "string", example: "Estúdio Atemporal" },
+                          rating: { type: "integer", example: 5 },
+                          comment: { type: "string" },
+                          createdAt: { type: "string", format: "date-time" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": { description: "Tatuador não encontrado", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/tattoo-studio/{id}/reviews": {
+      get: {
+        tags: ["TattooStudio"],
+        summary: "Avaliações que os tatuadores fizeram do estúdio (5 por página, mais recentes primeiro)",
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string" } },
+          { name: "page", in: "query", schema: { type: "integer", default: 1 } }
+        ],
+        responses: {
+          "200": {
+            description: "Média, total e a página pedida",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    average: { type: "number", nullable: true, example: 4.8 },
+                    total: { type: "integer", example: 12 },
+                    page: { type: "integer" },
+                    pageSize: { type: "integer", example: 5 },
+                    totalPages: { type: "integer" },
+                    items: {
+                      type: "array",
+                      items: {
+                        type: "object",
+                        properties: {
+                          id: { type: "string" },
+                          authorName: { type: "string", example: "Adriana Raubach" },
+                          rating: { type: "integer", example: 5 },
+                          comment: { type: "string" },
+                          createdAt: { type: "string", format: "date-time" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": { description: "Estúdio não encontrado", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
         }
       }
     },

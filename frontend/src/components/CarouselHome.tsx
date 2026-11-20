@@ -36,6 +36,8 @@ export function CarouselHome({ title, studios, onPressItem, onToggleFavorite, em
                                 percentageValue={item.minPercentageValue ?? undefined}
                                 image={item.coverPhotoUrl ? photoUrl(item.coverPhotoUrl) : undefined}
                                 favorited={item.favorited}
+                                rating={item.rating.average}
+                                countReviews={item.rating.total}
                                 onToggleFavorite={onToggleFavorite ? () => onToggleFavorite(item) : undefined}
                                 onPress={() => onPressItem(item)}
                             />  

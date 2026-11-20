@@ -5,8 +5,9 @@ import { FontAwesome6 } from "@expo/vector-icons";
 import { GlassModal } from "@/components/GlassModal";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
-import { api, ApiError, type AppNotification, type BookingAction, type BookingDetails, type BookingStatus } from "@/services/api";
+import { api, ApiError, type AppNotification, type BookingDetails, type BookingStatus } from "@/services/api";
 import { downloadContract } from "@/services/contract";
+import { penaltyText } from "@/components/BookingCard";
 import { formatCurrency, formatDateBR } from "@/utils/format";
 import { isIdentityRequired, promptIdentityVerification } from "@/utils/identity";
 
@@ -15,6 +16,7 @@ const STATUS_SUBTITLES: Record<BookingStatus, string> = {
     APPROVED: "Agendamento aprovado",
     REJECTED: "Agendamento recusado",
     CANCELLED: "Agendamento cancelado",
+    NO_SHOW: "Não comparecimento registrado",
 };
 
 const STATUS_VERBS: Record<BookingStatus, string> = {
@@ -22,9 +24,10 @@ const STATUS_VERBS: Record<BookingStatus, string> = {
     APPROVED: "foi aprovado",
     REJECTED: "foi recusado",
     CANCELLED: "foi cancelado",
+    NO_SHOW: "foi encerrado por não comparecimento",
 };
 
-const CONFIRMATIONS: Record<Exclude<BookingAction, "cancel">, { title: string; message: string }> = {
+const CONFIRMATIONS: Record<"approve" | "reject", { title: string; message: string }> = {
     approve: { title: "Aprovar agendamento", message: "O tatuador será confirmado nesses dias." },
     reject: { title: "Recusar agendamento", message: "Os dias voltam a ficar disponíveis para outros tatuadores." },
 };
@@ -70,8 +73,9 @@ export function BookingNotificationModal({ notification, blurTarget, onClose, on
     const percentages = [...new Set(booking.days.map((day) => day.percentageValue))].join("% / ");
     const canDecide = isStudio && booking.status === "PENDING";
     const canDownload = detail ? detail.canDownloadContract : booking.status === "APPROVED";
+    const penalty = penaltyText(booking, isStudio ? "tattoo-studio" : "tattoo-artist");
 
-    function decide(action: Exclude<BookingAction, "cancel">) {
+    function decide(action: "approve" | "reject") {
         const { title, message } = CONFIRMATIONS[action];
         Alert.alert(title, message, [
             { text: "Voltar", style: "cancel" },
@@ -149,6 +153,13 @@ export function BookingNotificationModal({ notification, blurTarget, onClose, on
                     <View style={styles.flex}><InfoPill label={`${percentages}%`} /></View>
                 )}
             </View>
+
+            {penalty && (
+                <>
+                    <Text style={[styles.label, { color: theme.backgroundElement }]}>Multa</Text>
+                    <Text style={{ color: theme.textStrong, fontSize: 14 }}>{penalty}</Text>
+                </>
+            )}
 
             {canDecide && (
                 <View style={[styles.row, styles.actions]}>

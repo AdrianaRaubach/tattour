@@ -119,6 +119,8 @@ import { SetFavoriteStudioUseCase } from "../modules/favorite/application/use-ca
 import { SetFavoriteStudioController } from "../modules/favorite/interfaces/http/controllers/SetFavoriteStudioController.js";
 import { ListFavoriteStudiosUseCase } from "../modules/favorite/application/use-cases/ListFavoriteStudiosUseCase.js";
 import { ListFavoriteStudiosController } from "../modules/favorite/interfaces/http/controllers/ListFavoriteStudiosController.js";
+import { ListReceivedReviewsUseCase } from "../modules/booking/application/use-cases/ListReceivedReviewsUseCase.js";
+import { ListReceivedReviewsController } from "../modules/booking/interfaces/http/controllers/ListReceivedReviewsController.js";
 import { NominatimGeoCodingService } from "../shared/infrastructure/services/NominatimGeoCodingService.js";
 
 export const makeDependencies = () => {
@@ -169,12 +171,12 @@ export const makeDependencies = () => {
   const updateOpeningHoursController = new UpdateOpeningHoursController(updateOpeningHoursUseCase);
   const studioEnvironmentRepository = new PrismaStudioEnvironmentRepository();
   const favoriteStudioRepository = new PrismaFavoriteStudioRepository();
-  const searchTattooStudiosUseCase = new SearchTattooStudiosUseCase(tattooStudioRepository, bookingRepository, studioEnvironmentRepository, tattooArtistRepository, favoriteStudioRepository);
+  const bookingReviewRepository = new PrismaBookingReviewRepository();
+  const searchTattooStudiosUseCase = new SearchTattooStudiosUseCase(tattooStudioRepository, bookingRepository, studioEnvironmentRepository, tattooArtistRepository, favoriteStudioRepository, bookingReviewRepository);
   const searchTattooStudiosController = new SearchTattooStudiosController(searchTattooStudiosUseCase);
   const getStudioAvailabilityUseCase = new GetStudioAvailabilityUseCase(tattooStudioRepository, bookingRepository);
   const getStudioAvailabilityController = new GetStudioAvailabilityController(getStudioAvailabilityUseCase);
   const notificationRepository = new PrismaNotificationRepository();
-  const bookingReviewRepository = new PrismaBookingReviewRepository();
   const eventBus = new InMemoryEventBus();
   const notificationCreator = new NotificationCreator(notificationRepository, eventBus);
   new BookingNotificationSubscriber(notificationCreator, tattooStudioRepository, tattooArtistRepository).register(eventBus);
@@ -233,6 +235,8 @@ export const makeDependencies = () => {
   const getBookingController = new GetBookingController(getBookingUseCase);
   const createBookingReviewUseCase = new CreateBookingReviewUseCase(bookingRepository, bookingReviewRepository, notificationRepository, tattooArtistRepository, tattooStudioRepository);
   const createBookingReviewController = new CreateBookingReviewController(createBookingReviewUseCase);
+  const listReceivedReviewsUseCase = new ListReceivedReviewsUseCase(tattooArtistRepository, tattooStudioRepository, bookingReviewRepository);
+  const listReceivedReviewsController = new ListReceivedReviewsController(listReceivedReviewsUseCase);
   const contractGenerator = new PdfKitContractGenerator();
   const getBookingContractUseCase = new GetBookingContractUseCase(bookingRepository, tattooArtistRepository, tattooStudioRepository, contractGenerator);
   const getBookingContractController = new GetBookingContractController(getBookingContractUseCase);
@@ -306,6 +310,7 @@ export const makeDependencies = () => {
     markAllNotificationsAsReadController,
     getBookingController,
     createBookingReviewController,
+    listReceivedReviewsController,
     getBookingContractController,
     getIdentityStatusController,
     createIdentityChallengeController,

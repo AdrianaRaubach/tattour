@@ -1,7 +1,7 @@
 import { todayInBrazil } from "../../../../shared/domain/dates.js";
 import type { TattooArtistRepository } from "../../../tattoo-artist/domain/repositories/TattooArtistRepository.js";
 import type { TattooStudioRepository } from "../../../tattoo-studio/domain/repositories/TattooStudioRepository.js";
-import type { Booking } from "../../domain/entities/Booking.js";
+import { toBookingView, type BookingView } from "../bookingView.js";
 import type { BookingReview, ProfileRole } from "../../domain/entities/BookingReview.js";
 import { BookingNotFoundError } from "../../domain/errors/BookingErrors.js";
 import type { BookingRepository } from "../../domain/repositories/BookingRepository.js";
@@ -9,7 +9,7 @@ import type { BookingReviewRepository } from "../../domain/repositories/BookingR
 import { isBookingFinished } from "../../domain/services/bookingPeriod.js";
 import { counterpartName, resolveParticipantRole } from "../bookingAccess.js";
 
-export type BookingDetails = Booking & {
+export type BookingDetails = BookingView & {
     viewerRole: ProfileRole;
     counterpartName: string;
     myReview: BookingReview | null;
@@ -43,13 +43,14 @@ export class GetBookingUseCase {
         const myReview = reviews.find((review) => review.authorRole === viewerRole) ?? null;
         const counterpartReview = reviews.find((review) => review.authorRole !== viewerRole) ?? null;
 
+        const today = todayInBrazil();
         return {
-            ...booking,
+            ...toBookingView(booking, today),
             viewerRole,
             counterpartName: counterpartName(booking, viewerRole),
             myReview,
             counterpartReview: myReview ? counterpartReview : null,
-            canReview: isBookingFinished(booking, todayInBrazil()) && !myReview,
+            canReview: isBookingFinished(booking, today) && !myReview,
             canDownloadContract: booking.status === "APPROVED",
         };
     }

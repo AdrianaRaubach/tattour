@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../../../../shared/database/prisma.js";
 import { fromDbDate, toDbDate } from "../../../../shared/domain/dates.js";
-import { ACTIVE_BOOKING_STATUSES, type Booking, type BookingStatus, type NewBooking } from "../../domain/entities/Booking.js";
+import { ACTIVE_BOOKING_STATUSES, type Booking, type BookingCancellation, type BookingStatus, type NewBooking } from "../../domain/entities/Booking.js";
 import type { BookingRepository } from "../../domain/repositories/BookingRepository.js";
 
 const include = {
@@ -28,6 +28,11 @@ function toDomain(row: BookingRow): Booking {
         chargeType: row.chargeType,
         status: row.status,
         totalAmount: toNumber(row.totalAmount),
+        cancelledBy: row.cancelledBy,
+        cancelledAt: row.cancelledAt,
+        penaltyPercentage: row.penaltyPercentage,
+        penaltyAmount: toNumber(row.penaltyAmount),
+        penaltyPaidBy: row.status === "NO_SHOW" ? "TATTOO_ARTIST" : row.penaltyPercentage ? row.cancelledBy : null,
         days: row.days.map((day) => ({
             date: fromDbDate(day.date),
             dailyRate: toNumber(day.dailyRate),
@@ -99,6 +104,23 @@ export class PrismaBookingRepository implements BookingRepository {
 
     async updateStatus(id: string, status: BookingStatus): Promise<Booking> {
         const row = await prisma.booking.update({ where: { id }, data: { status, updatedAt: new Date() }, include });
+        return toDomain(row);
+    }
+
+    async cancel(id: string, cancellation: BookingCancellation): Promise<Booking> {
+        const now = new Date();
+        const row = await prisma.booking.update({
+            where: { id },
+            data: {
+                status: cancellation.status,
+                cancelledBy: cancellation.cancelledBy,
+                cancelledAt: now,
+                penaltyPercentage: cancellation.penaltyPercentage,
+                penaltyAmount: cancellation.penaltyAmount,
+                updatedAt: now,
+            },
+            include,
+        });
         return toDomain(row);
     }
 

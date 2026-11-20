@@ -3,7 +3,7 @@ import { UpdateBookingStatusUseCase, type BookingAction } from "../../../applica
 import { errorBody } from "../../../../../shared/http/errorBody.js";
 import { bookingErrorStatus } from "../bookingErrorStatus.js";
 
-const ACTIONS: BookingAction[] = ["approve", "reject", "cancel"];
+const ACTIONS: BookingAction[] = ["approve", "reject", "cancel", "no-show"];
 
 export class UpdateBookingStatusController {
     constructor(private readonly updateBookingStatusUseCase: UpdateBookingStatusUseCase) {}

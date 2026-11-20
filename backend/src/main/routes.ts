@@ -20,6 +20,7 @@ export const createRoutes = (dependencies: AppDependencies): Router => {
   router.put("/users/:userId/tattoo-artist", authMiddleware, asyncHandler(dependencies.addTattooArtistController.handle));
 
   router.get("/tattoo-artist/:id/profile", authMiddleware, asyncHandler(dependencies.getTattooArtistProfileController.handle));
+  router.get("/tattoo-artist/:id/reviews", authMiddleware, asyncHandler(dependencies.listReceivedReviewsController.handleFor("tattoo-artist")));
   router.put("/tattoo-artist/:id/biography", authMiddleware, asyncHandler(dependencies.updateTattooArtistBiographyController.handle));
   router.get("/tattoo-artist/:id/profile-photo", asyncHandler(dependencies.getTattooArtistProfilePhotoController.handle));
   router.put("/tattoo-artist/:id/profile-photo", authMiddleware, asyncHandler(dependencies.setTattooArtistProfilePhotoController.handle));
@@ -33,6 +34,7 @@ export const createRoutes = (dependencies: AppDependencies): Router => {
   router.post("/tattoo-studio/register", asyncHandler(dependencies.registerTattooStudioController.handle));
   router.get("/tattoo-studio/list", authMiddleware, asyncHandler(dependencies.listTattooStudioController.handle));
   router.get("/tattoo-studio/search", authMiddleware, asyncHandler(dependencies.searchTattooStudiosController.handle));
+  router.get("/tattoo-studio/:id/reviews", authMiddleware, asyncHandler(dependencies.listReceivedReviewsController.handleFor("tattoo-studio")));
   router.get("/tattoo-studio/:id/availability", authMiddleware, asyncHandler(dependencies.getStudioAvailabilityController.handle));
   router.put("/tattoo-studio/:id/opening-hours", authMiddleware, asyncHandler(dependencies.updateOpeningHoursController.handle));
   router.get("/tattoo-studio/:id/environments", authMiddleware, asyncHandler(dependencies.listStudioEnvironmentsController.handle));

@@ -6,6 +6,8 @@ import type { TattooStudioRepository } from "../../domain/repositories/TattooStu
 import type { StudioEnvironmentRepository } from "../../domain/repositories/StudioEnvironmentRepository.js";
 import type { FavoriteStudioRepository } from "../../../favorite/domain/repositories/FavoriteStudioRepository.js";
 import type { TattooArtistRepository } from "../../../tattoo-artist/domain/repositories/TattooArtistRepository.js";
+import type { BookingReviewRepository } from "../../../booking/domain/repositories/BookingReviewRepository.js";
+import type { ReviewSummary } from "../../../booking/domain/entities/BookingReview.js";
 
 const DEFAULT_PERIOD_DAYS = 30;
 const MAX_PERIOD_DAYS = 92;
@@ -37,6 +39,7 @@ export type StudioSearchResult = {
     minPercentageValue: number | null;
     coverPhotoUrl: string | null;
     favorited: boolean;
+    rating: ReviewSummary;
 };
 
 function minOf(values: (number | null)[]): number | null {
@@ -44,7 +47,7 @@ function minOf(values: (number | null)[]): number | null {
     return present.length > 0 ? Math.min(...present) : null;
 }
 
-function toSearchResult(studio: TattooStudio, coverPhotoUrl: string | null, favorited: boolean): StudioSearchResult {
+function toSearchResult(studio: TattooStudio, coverPhotoUrl: string | null, favorited: boolean, rating: ReviewSummary): StudioSearchResult {
     const { address } = studio;
     return {
         id: studio.id,
@@ -64,6 +67,7 @@ function toSearchResult(studio: TattooStudio, coverPhotoUrl: string | null, favo
         minPercentageValue: minOf(studio.openingHours.map((hour) => hour.percentageValue)),
         coverPhotoUrl,
         favorited,
+        rating,
     };
 }
 
@@ -74,6 +78,7 @@ export class SearchTattooStudiosUseCase {
         private readonly studioEnvironmentRepository: StudioEnvironmentRepository,
         private readonly tattooArtistRepository: TattooArtistRepository,
         private readonly favoriteStudioRepository: FavoriteStudioRepository,
+        private readonly bookingReviewRepository: BookingReviewRepository,
     ) {}
 
     async execute(filters: SearchTattooStudiosFilters, userId?: string): Promise<StudioSearchResult[]> {
@@ -103,9 +108,19 @@ export class SearchTattooStudiosUseCase {
             );
         }
 
-        const covers = await this.studioEnvironmentRepository.findCoverPhotoUrls(studios.map((studio) => studio.id));
-        const favorites = new Set(await this.favoriteStudioIdsOf(userId));
-        return studios.map((studio) => toSearchResult(studio, covers.get(studio.id) ?? null, favorites.has(studio.id)));
+        const studioIds = studios.map((studio) => studio.id);
+        const [covers, ratings, favoriteIds] = await Promise.all([
+            this.studioEnvironmentRepository.findCoverPhotoUrls(studioIds),
+            this.bookingReviewRepository.summarizeReceivedByTattooStudios(studioIds),
+            this.favoriteStudioIdsOf(userId),
+        ]);
+        const favorites = new Set(favoriteIds);
+        return studios.map((studio) => toSearchResult(
+            studio,
+            covers.get(studio.id) ?? null,
+            favorites.has(studio.id),
+            ratings.get(studio.id) ?? { average: null, total: 0 },
+        ));
     }
 
     private async favoriteStudioIdsOf(userId?: string): Promise<string[]> {
