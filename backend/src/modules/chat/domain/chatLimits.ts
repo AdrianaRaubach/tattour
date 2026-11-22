@@ -1,0 +1,5 @@
+export const CHAT_MAX_MESSAGE_LENGTH = 1000;
+export const CHAT_RATE_LIMIT_MESSAGES = 20;
+export const CHAT_RATE_LIMIT_WINDOW_MS = 60 * 1000;
+export const CHAT_DEFAULT_PAGE_SIZE = 30;
+export const CHAT_MAX_PAGE_SIZE = 100;

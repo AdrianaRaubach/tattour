@@ -14,4 +14,9 @@ export class NotificationCreator {
 
         await this.eventBus.publish("notification.created", { notifications: created });
     }
+
+    async bump(notification: NewNotification): Promise<void> {
+        const record = await this.notificationRepository.upsertUnread(notification);
+        await this.eventBus.publish("notification.created", { notifications: [record] });
+    }
 }

@@ -156,6 +156,7 @@ model Booking {
   days           BookingDay[]
   notifications  Notification[]
   reviews        BookingReview[]
+  chatMessages   ChatMessage[]
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @default(now())
 }
@@ -212,6 +213,7 @@ enum NotificationType {
   BOOKING_CANCELLED
   BOOKING_NO_SHOW
   REVIEW_REQUESTED
+  NEW_MESSAGE
 }
 
 model Notification {
@@ -279,4 +281,17 @@ model IdentityChallenge {
   createdAt DateTime                @default(now())
 
   @@index([userId, createdAt])
+}
+
+model ChatMessage {
+  id         String      @id @default(uuid())
+  bookingId  String
+  booking    Booking     @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  senderRole ProfileRole
+  body       String
+  createdAt  DateTime    @default(now())
+  readAt     DateTime?
+
+  @@index([bookingId, createdAt])
+  @@index([bookingId, readAt])
 }

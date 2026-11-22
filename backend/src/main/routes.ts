@@ -64,6 +64,10 @@ export const createRoutes = (dependencies: AppDependencies): Router => {
   router.post("/bookings/:id/review", authMiddleware, asyncHandler(dependencies.createBookingReviewController.handle));
   router.patch("/bookings/:id/:action", authMiddleware, asyncHandler(dependencies.updateBookingStatusController.handle));
 
+  router.get("/chats", authMiddleware, asyncHandler(dependencies.listChatsController.handle));
+  router.get("/bookings/:id/messages", authMiddleware, asyncHandler(dependencies.listChatMessagesController.handle));
+  router.post("/bookings/:id/messages", authMiddleware, asyncHandler(dependencies.sendChatMessageController.handle));
+  router.post("/bookings/:id/messages/read", authMiddleware, asyncHandler(dependencies.markChatAsReadController.handle));
   router.get("/notifications", authMiddleware, asyncHandler(dependencies.listNotificationsController.handle));
   router.patch("/notifications/read-all", authMiddleware, asyncHandler(dependencies.markAllNotificationsAsReadController.handle));
   router.patch("/notifications/:id/read", authMiddleware, asyncHandler(dependencies.markNotificationAsReadController.handle));

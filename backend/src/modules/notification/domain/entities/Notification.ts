@@ -6,7 +6,8 @@ export type NotificationType =
     | "BOOKING_REJECTED"
     | "BOOKING_CANCELLED"
     | "BOOKING_NO_SHOW"
-    | "REVIEW_REQUESTED";
+    | "REVIEW_REQUESTED"
+    | "NEW_MESSAGE";
 
 export type NotificationRecord = {
     id: string;

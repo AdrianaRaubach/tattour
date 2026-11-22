@@ -1,3 +1,5 @@
+import type { ChatMessage } from "../../../chat/domain/entities/ChatMessage.js";
+import type { ChatMessageRepository } from "../../../chat/domain/repositories/ChatMessageRepository.js";
 import type { Booking } from "../../../booking/domain/entities/Booking.js";
 import type { ProfileRole } from "../../../booking/domain/entities/BookingReview.js";
 import type { BookingRepository } from "../../../booking/domain/repositories/BookingRepository.js";
@@ -13,6 +15,7 @@ export type NotificationItem = {
     createdAt: Date;
     counterpartName: string;
     reviewed: boolean | null;
+    lastMessage: ChatMessage | null;
     booking: Booking;
 };
 
@@ -21,14 +24,17 @@ export class ListNotificationsUseCase {
         private readonly notificationRepository: NotificationRepository,
         private readonly bookingRepository: BookingRepository,
         private readonly bookingReviewRepository: BookingReviewRepository,
+        private readonly chatMessageRepository: ChatMessageRepository,
     ) {}
 
     async execute(userId: string): Promise<NotificationItem[]> {
         const records = await this.notificationRepository.findByUserId(userId);
         const bookingIds = [...new Set(records.map((record) => record.bookingId))];
-        const [bookings, reviews] = await Promise.all([
+        const chatBookingIds = [...new Set(records.filter((record) => record.type === "NEW_MESSAGE").map((record) => record.bookingId))];
+        const [bookings, reviews, lastMessages] = await Promise.all([
             this.bookingRepository.findByIds(bookingIds),
             this.bookingReviewRepository.findByBookingIds(bookingIds),
+            this.chatMessageRepository.findLastByBookingIds(chatBookingIds),
         ]);
         const bookingsById = new Map(bookings.map((booking) => [booking.id, booking]));
 
@@ -46,6 +52,7 @@ export class ListNotificationsUseCase {
                 reviewed: record.type === "REVIEW_REQUESTED"
                     ? reviews.some((review) => review.bookingId === record.bookingId && review.authorRole === record.role)
                     : null,
+                lastMessage: record.type === "NEW_MESSAGE" ? lastMessages.get(record.bookingId) ?? null : null,
                 booking,
             }];
         });

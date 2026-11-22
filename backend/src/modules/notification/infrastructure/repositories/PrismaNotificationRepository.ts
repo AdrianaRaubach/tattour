@@ -8,6 +8,14 @@ export class PrismaNotificationRepository implements NotificationRepository {
         return prisma.notification.createManyAndReturn({ data: notifications, skipDuplicates: true });
     }
 
+    async upsertUnread(notification: NewNotification): Promise<NotificationRecord> {
+        return prisma.notification.upsert({
+            where: { userId_role_bookingId_type: notification },
+            create: notification,
+            update: { readAt: null, createdAt: new Date() },
+        });
+    }
+
     async findByUserId(userId: string): Promise<NotificationRecord[]> {
         return prisma.notification.findMany({ where: { userId }, orderBy: { createdAt: "desc" } });
     }

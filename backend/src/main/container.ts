@@ -121,6 +121,17 @@ import { ListFavoriteStudiosUseCase } from "../modules/favorite/application/use-
 import { ListFavoriteStudiosController } from "../modules/favorite/interfaces/http/controllers/ListFavoriteStudiosController.js";
 import { ListReceivedReviewsUseCase } from "../modules/booking/application/use-cases/ListReceivedReviewsUseCase.js";
 import { ListReceivedReviewsController } from "../modules/booking/interfaces/http/controllers/ListReceivedReviewsController.js";
+import { PrismaChatMessageRepository } from "../modules/chat/infrastructure/repositories/PrismaChatMessageRepository.js";
+import { ChatNotificationSubscriber } from "../modules/chat/application/ChatNotificationSubscriber.js";
+import { ChatRealtimeSubscriber } from "../modules/chat/application/ChatRealtimeSubscriber.js";
+import { SendChatMessageUseCase } from "../modules/chat/application/use-cases/SendChatMessageUseCase.js";
+import { ListChatMessagesUseCase } from "../modules/chat/application/use-cases/ListChatMessagesUseCase.js";
+import { MarkChatAsReadUseCase } from "../modules/chat/application/use-cases/MarkChatAsReadUseCase.js";
+import { ListChatsUseCase } from "../modules/chat/application/use-cases/ListChatsUseCase.js";
+import { SendChatMessageController } from "../modules/chat/interfaces/http/controllers/SendChatMessageController.js";
+import { ListChatMessagesController } from "../modules/chat/interfaces/http/controllers/ListChatMessagesController.js";
+import { MarkChatAsReadController } from "../modules/chat/interfaces/http/controllers/MarkChatAsReadController.js";
+import { ListChatsController } from "../modules/chat/interfaces/http/controllers/ListChatsController.js";
 import { NominatimGeoCodingService } from "../shared/infrastructure/services/NominatimGeoCodingService.js";
 
 export const makeDependencies = () => {
@@ -225,7 +236,19 @@ export const makeDependencies = () => {
   const getStudioPhotoUseCase = new GetStudioPhotoUseCase(studioEnvironmentRepository);
   const getStudioPhotoController = new GetStudioPhotoController(getStudioPhotoUseCase);
 
-  const listNotificationsUseCase = new ListNotificationsUseCase(notificationRepository, bookingRepository, bookingReviewRepository);
+  const chatMessageRepository = new PrismaChatMessageRepository();
+  new ChatNotificationSubscriber(notificationCreator, tattooArtistRepository, tattooStudioRepository).register(eventBus);
+  new ChatRealtimeSubscriber(realtimeGateway, tattooArtistRepository, tattooStudioRepository).register(eventBus);
+  const sendChatMessageUseCase = new SendChatMessageUseCase(bookingRepository, tattooArtistRepository, tattooStudioRepository, chatMessageRepository, eventBus);
+  const sendChatMessageController = new SendChatMessageController(sendChatMessageUseCase);
+  const listChatMessagesUseCase = new ListChatMessagesUseCase(bookingRepository, tattooArtistRepository, tattooStudioRepository, chatMessageRepository);
+  const listChatMessagesController = new ListChatMessagesController(listChatMessagesUseCase);
+  const markChatAsReadUseCase = new MarkChatAsReadUseCase(bookingRepository, tattooArtistRepository, tattooStudioRepository, chatMessageRepository, notificationRepository);
+  const markChatAsReadController = new MarkChatAsReadController(markChatAsReadUseCase);
+  const listChatsUseCase = new ListChatsUseCase(bookingRepository, tattooArtistRepository, tattooStudioRepository, chatMessageRepository);
+  const listChatsController = new ListChatsController(listChatsUseCase);
+
+  const listNotificationsUseCase = new ListNotificationsUseCase(notificationRepository, bookingRepository, bookingReviewRepository, chatMessageRepository);
   const listNotificationsController = new ListNotificationsController(listNotificationsUseCase);
   const markNotificationAsReadUseCase = new MarkNotificationAsReadUseCase(notificationRepository);
   const markNotificationAsReadController = new MarkNotificationAsReadController(markNotificationAsReadUseCase);
@@ -316,5 +339,9 @@ export const makeDependencies = () => {
     createIdentityChallengeController,
     verifyIdentityController,
     faceAnalyzer,
+    sendChatMessageController,
+    listChatMessagesController,
+    markChatAsReadController,
+    listChatsController,
   };
 };

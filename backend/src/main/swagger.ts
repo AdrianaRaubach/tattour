@@ -182,13 +182,47 @@ export const swaggerSpec = {
         type: "object",
         properties: {
           id: { type: "string" },
-          type: { type: "string", enum: ["BOOKING_REQUESTED", "BOOKING_APPROVED", "BOOKING_REJECTED", "BOOKING_CANCELLED", "BOOKING_NO_SHOW", "REVIEW_REQUESTED"] },
+          type: { type: "string", enum: ["BOOKING_REQUESTED", "BOOKING_APPROVED", "BOOKING_REJECTED", "BOOKING_CANCELLED", "BOOKING_NO_SHOW", "REVIEW_REQUESTED", "NEW_MESSAGE"] },
           role: { type: "string", enum: ["TATTOO_ARTIST", "TATTOO_STUDIO"], description: "Perfil que recebeu a notificação" },
           read: { type: "boolean" },
           createdAt: { type: "string", format: "date-time" },
           counterpartName: { type: "string", description: "Nome do estúdio ou do tatuador do outro lado" },
           reviewed: { type: "boolean", nullable: true, description: "Só nos pedidos de avaliação: se o perfil já avaliou" },
+          lastMessage: { allOf: [{ $ref: "#/components/schemas/ChatMessage" }], nullable: true, description: "Só nas notificações de mensagem: a última mensagem da conversa" },
           booking: { type: "object", description: "Agendamento com status, dias e valores" }
+        }
+      },
+      ChatMessage: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          bookingId: { type: "string" },
+          senderRole: { type: "string", enum: ["TATTOO_ARTIST", "TATTOO_STUDIO"] },
+          body: { type: "string", maxLength: 1000 },
+          createdAt: { type: "string", format: "date-time" },
+          readAt: { type: "string", format: "date-time", nullable: true }
+        }
+      },
+      ChatState: {
+        type: "object",
+        properties: {
+          bookingId: { type: "string" },
+          viewerRole: { type: "string", enum: ["TATTOO_ARTIST", "TATTOO_STUDIO"] },
+          counterpartName: { type: "string" },
+          open: { type: "boolean", description: "Aberta do pedido até o fim do último dia do guest" },
+          closedReason: { type: "string", nullable: true, enum: ["FINISHED", "REJECTED", "CANCELLED", "NO_SHOW"] }
+        }
+      },
+      ChatConversation: {
+        type: "object",
+        properties: {
+          bookingId: { type: "string" },
+          role: { type: "string", enum: ["TATTOO_ARTIST", "TATTOO_STUDIO"] },
+          counterpartName: { type: "string" },
+          open: { type: "boolean" },
+          closedReason: { type: "string", nullable: true, enum: ["FINISHED", "REJECTED", "CANCELLED", "NO_SHOW"] },
+          unreadCount: { type: "integer" },
+          lastMessage: { allOf: [{ $ref: "#/components/schemas/ChatMessage" }], nullable: true }
         }
       },
       BookingReview: {
@@ -1112,6 +1146,78 @@ export const swaggerSpec = {
         responses: {
           "204": { description: "Marcada" },
           "404": { description: "Notificação não encontrada", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/chats": {
+      get: {
+        tags: ["Chat"],
+        summary: "Conversas do usuário logado (abertas ou com histórico), mais recentes primeiro",
+        responses: {
+          "200": { description: "Conversas", content: { "application/json": { schema: { type: "array", items: { $ref: "#/components/schemas/ChatConversation" } } } } }
+        }
+      }
+    },
+    "/bookings/{id}/messages": {
+      get: {
+        tags: ["Chat"],
+        summary: "Mensagens do chat do agendamento, em ordem cronológica (só quem participa; após o fim fica somente leitura)",
+        parameters: [
+          { name: "id", in: "path", required: true, schema: { type: "string" } },
+          { name: "before", in: "query", required: false, schema: { type: "string", format: "uuid" }, description: "Id da mensagem mais antiga já carregada" },
+          { name: "limit", in: "query", required: false, schema: { type: "integer", minimum: 1, maximum: 100, default: 30 } }
+        ],
+        responses: {
+          "200": {
+            description: "Página de mensagens e estado da conversa",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    messages: { type: "array", items: { $ref: "#/components/schemas/ChatMessage" } },
+                    hasMore: { type: "boolean" },
+                    chat: { $ref: "#/components/schemas/ChatState" }
+                  }
+                }
+              }
+            }
+          },
+          "403": { description: "Não participa do agendamento", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "404": { description: "Agendamento não encontrado", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      },
+      post: {
+        tags: ["Chat"],
+        summary: "Enviar mensagem (só enquanto a conversa está aberta; até 20 por minuto)",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { type: "object", required: ["body"], properties: { body: { type: "string", minLength: 1, maxLength: 1000 } } }
+            }
+          }
+        },
+        responses: {
+          "201": { description: "Mensagem enviada", content: { "application/json": { schema: { $ref: "#/components/schemas/ChatMessage" } } } },
+          "400": { description: "Mensagem inválida (code INVALID_MESSAGE)", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "403": { description: "Não participa do agendamento", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "404": { description: "Agendamento não encontrado", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "409": { description: "Conversa encerrada (code CHAT_CLOSED)", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "429": { description: "Muitas mensagens (code TOO_MANY_MESSAGES)", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/bookings/{id}/messages/read": {
+      post: {
+        tags: ["Chat"],
+        summary: "Marcar como lidas as mensagens recebidas e a notificação da conversa",
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        responses: {
+          "204": { description: "Marcadas" },
+          "403": { description: "Não participa do agendamento", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "404": { description: "Agendamento não encontrado", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } }
         }
       }
     },

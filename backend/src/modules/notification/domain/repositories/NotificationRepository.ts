@@ -2,6 +2,7 @@ import type { NewNotification, NotificationRecord, NotificationType } from "../e
 
 export interface NotificationRepository {
     createMany(notifications: NewNotification[]): Promise<NotificationRecord[]>;
+    upsertUnread(notification: NewNotification): Promise<NotificationRecord>;
     findByUserId(userId: string): Promise<NotificationRecord[]>;
     findById(id: string): Promise<NotificationRecord | null>;
     markAsRead(id: string): Promise<void>;
