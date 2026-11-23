@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { BlurTargetView } from "expo-blur";
 import { Text } from "@/components/AppText";
 import { useTheme } from "@/hooks/use-theme";
@@ -23,8 +23,12 @@ export default function NotificationsScreen() {
   const today = useMemo(() => toDateParam(new Date()), [notifications]);
 
   function open(notification: AppNotification) {
-    setSelected(notification);
     if (!notification.read) markAsRead(notification.id);
+    if (notification.type === "NEW_MESSAGE") {
+      router.push({ pathname: "/agenda/chat/[bookingId]", params: { bookingId: notification.booking.id } });
+      return;
+    }
+    setSelected(notification);
   }
 
   const title = unreadCount > 0

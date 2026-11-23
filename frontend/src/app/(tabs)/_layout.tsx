@@ -4,6 +4,7 @@ import { Pressable, View } from "react-native";
 import { Header } from "@/components/Header";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
+import { RealtimeProvider } from "@/hooks/use-realtime";
 import { NotificationsProvider, useNotifications } from "@/hooks/use-notifications";
 
 function AppTabs() {
@@ -59,8 +60,10 @@ function AppTabs() {
 
 export default function AppTabsLayout() {
     return (
-        <NotificationsProvider>
-            <AppTabs />
-        </NotificationsProvider>
+        <RealtimeProvider>
+            <NotificationsProvider>
+                <AppTabs />
+            </NotificationsProvider>
+        </RealtimeProvider>
     );
 }

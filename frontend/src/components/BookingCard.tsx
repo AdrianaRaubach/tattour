@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { Text } from "@/components/AppText";
-import { FontAwesome6 } from "@expo/vector-icons";
+import { FontAwesome6, Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/hooks/use-theme";
 import type { Booking, BookingAction, Penalty } from "@/services/api";
 import { formatCurrency, formatDateBR, toDateParam } from "@/utils/format";
@@ -78,9 +78,11 @@ interface BookingCardProps {
   onPressTitle?: () => void;
   downloading?: boolean;
   onDownloadContract?: () => void;
+  onOpenChat?: () => void;
+  chatUnread?: boolean;
 }
 
-export function BookingCard({ booking, phase, viewer, busy, onAction, onPressTitle, downloading, onDownloadContract }: BookingCardProps) {
+export function BookingCard({ booking, phase, viewer, busy, onAction, onPressTitle, downloading, onDownloadContract, onOpenChat, chatUnread }: BookingCardProps) {
   const theme = useTheme();
   const [expanded, setExpanded] = useState(false);
   const statusColor = getPhaseColor(phase.kind, theme);
@@ -122,6 +124,12 @@ export function BookingCard({ booking, phase, viewer, busy, onAction, onPressTit
         <Pressable onPress={onPressTitle} disabled={!onPressTitle} style={styles.titleButton} hitSlop={6}>
           <Text style={[styles.title, { color: onPressTitle ? theme.backgroundElement : theme.text }]} numberOfLines={1}>{title}</Text>
         </Pressable>
+        {onOpenChat && (
+          <Pressable onPress={onOpenChat} hitSlop={8} accessibilityRole="button" accessibilityLabel="Abrir conversa">
+            <Ionicons name="chatbubble-ellipses-outline" size={22} color={theme.backgroundElement} />
+            {chatUnread && <View style={[styles.chatDot, { backgroundColor: theme.statusColorCancelled, borderColor: theme.background }]} />}
+          </Pressable>
+        )}
         <Text style={[styles.status, { backgroundColor: statusColor }]} numberOfLines={1}>{PHASE_LABELS[phase.kind]}</Text>
       </View>
 
@@ -188,6 +196,7 @@ const styles = StyleSheet.create({
   row: { paddingVertical: 10, gap: 3, borderBottomWidth: 1 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   titleButton: { flex: 1 },
+  chatDot: { position: "absolute", top: -2, right: -2, width: 10, height: 10, borderRadius: 5, borderWidth: 1.5 },
   title: { fontSize: 15, fontWeight: "500" },
   status: { minWidth: 118, textAlign: "center", color: "#ffffff", fontSize: 11, fontWeight: "500", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, overflow: "hidden" },
   location: { flexDirection: "row", alignItems: "center", gap: 4 },

@@ -13,6 +13,7 @@ interface NotificationItemProps {
 
 export function NotificationItem({ notification, phase, onPress }: NotificationItemProps) {
     const theme = useTheme();
+    const isMessage = notification.type === "NEW_MESSAGE";
     const dates = bookingDates(notification.booking);
     const period = dates.length === 1
         ? `Dia ${formatDateBR(dates[0])}`
@@ -34,11 +35,19 @@ export function NotificationItem({ notification, phase, onPress }: NotificationI
                         {notification.counterpartName}
                     </Text>
                 </View>
-                <Text style={[styles.status, { backgroundColor: getPhaseColor(phase.kind, theme) }]} numberOfLines={1}>
-                    {PHASE_LABELS[phase.kind]}
-                </Text>
+                {isMessage ? (
+                    <Text style={[styles.status, { backgroundColor: theme.backgroundElement }]} numberOfLines={1}>Nova mensagem</Text>
+                ) : (
+                    <Text style={[styles.status, { backgroundColor: getPhaseColor(phase.kind, theme) }]} numberOfLines={1}>
+                        {PHASE_LABELS[phase.kind]}
+                    </Text>
+                )}
             </View>
-            <Text style={{ color: theme.textStrong, fontSize: 12, fontWeight: "500" }}>{period}</Text>
+            {isMessage && notification.lastMessage ? (
+                <Text style={{ color: theme.textStrong, fontSize: 13 }} numberOfLines={2}>{notification.lastMessage.body}</Text>
+            ) : (
+                <Text style={{ color: theme.textStrong, fontSize: 12, fontWeight: "500" }}>{period}</Text>
+            )}
         </Pressable>
     )
 }

@@ -152,7 +152,33 @@ export type NotificationType =
     | "BOOKING_REJECTED"
     | "BOOKING_CANCELLED"
     | "BOOKING_NO_SHOW"
-    | "REVIEW_REQUESTED";
+    | "REVIEW_REQUESTED"
+    | "NEW_MESSAGE";
+
+export type ChatClosedReason = "FINISHED" | "REJECTED" | "CANCELLED" | "NO_SHOW";
+
+export type ChatMessage = {
+    id: string;
+    bookingId: string;
+    senderRole: ProfileRole;
+    body: string;
+    createdAt: string;
+    readAt: string | null;
+}
+
+export type ChatState = {
+    bookingId: string;
+    viewerRole: ProfileRole;
+    counterpartName: string;
+    open: boolean;
+    closedReason: ChatClosedReason | null;
+}
+
+export type ChatMessagesPage = {
+    messages: ChatMessage[];
+    hasMore: boolean;
+    chat: ChatState;
+}
 
 export type BookingReview = {
     id: string;
@@ -171,6 +197,7 @@ export type AppNotification = {
     createdAt: string;
     counterpartName: string;
     reviewed: boolean | null;
+    lastMessage: ChatMessage | null;
     booking: Booking;
 }
 
@@ -364,6 +391,15 @@ export const api = {
 
     markAllNotificationsAsRead: (token: string) =>
         apiRequest<void>("/notifications/read-all", { method: "PATCH", token }),
+
+    listChatMessages: (token: string, bookingId: string, before?: string) =>
+        apiRequest<ChatMessagesPage>(`/bookings/${bookingId}/messages${toQueryString({ before })}`, { token }),
+
+    sendChatMessage: (token: string, bookingId: string, body: string) =>
+        apiRequest<ChatMessage>(`/bookings/${bookingId}/messages`, { method: "POST", body: { body }, token }),
+
+    markChatAsRead: (token: string, bookingId: string) =>
+        apiRequest<void>(`/bookings/${bookingId}/messages/read`, { method: "POST", token }),
 
     getBooking: (token: string, bookingId: string) =>
         apiRequest<BookingDetails>(`/bookings/${bookingId}`, { token }),

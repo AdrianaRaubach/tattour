@@ -4,6 +4,7 @@ import { Text } from "@/components/AppText";
 import { router, useFocusEffect } from "expo-router";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
+import { useNotifications } from "@/hooks/use-notifications";
 import { BookingCard, bookingDates, getBookingPhase, penaltyValue, type BookingPhase } from "@/components/BookingCard";
 import { api, ApiError, type Booking, type BookingAction } from "@/services/api";
 import { downloadContract } from "@/services/contract";
@@ -40,6 +41,11 @@ export default function AgendaScreen() {
   const theme = useTheme();
   const { session } = useAuth();
   const viewer = session?.tattooStudioId ? "tattoo-studio" : "tattoo-artist";
+  const { notifications } = useNotifications();
+  const unreadChatBookingIds = useMemo(
+    () => new Set(notifications.filter((item) => item.type === "NEW_MESSAGE" && !item.read).map((item) => item.booking.id)),
+    [notifications],
+  );
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [status, setStatus] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -150,6 +156,8 @@ export default function AgendaScreen() {
               onAction={(action) => confirmAction(item.booking, action)}
               downloading={downloadingId === item.booking.id}
               onDownloadContract={() => handleDownloadContract(item.booking)}
+              onOpenChat={() => router.push({ pathname: "/agenda/chat/[bookingId]", params: { bookingId: item.booking.id } })}
+              chatUnread={unreadChatBookingIds.has(item.booking.id)}
               onPressTitle={viewer === "tattoo-studio"
                 ? () => router.push({ pathname: "/agenda/artist/[id]", params: { id: item.booking.tattooArtist.id } })
                 : undefined}

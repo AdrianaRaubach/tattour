@@ -1,10 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, type ReactNode } from "react";
-import { AppState } from "react-native";
-import { api, ApiError, websocketUrl, type AppNotification, type ProfileRole } from "@/services/api";
+import { api, ApiError, type AppNotification, type ProfileRole } from "@/services/api";
 import { useAuth } from "@/hooks/use-auth";
-
-const MAX_RECONNECT_DELAY_MS = 30000;
-const CLOSE_UNAUTHORIZED = 4401;
+import { useRealtime } from "@/hooks/use-realtime";
 
 type NotificationsState = {
     items: AppNotification[];
@@ -68,67 +65,14 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     }, [token]);
 
     useEffect(() => {
-        if (!token) {
-            dispatch({ type: "cleared" });
-            return;
+        if (!token) dispatch({ type: "cleared" });
+    }, [token]);
+
+    useRealtime((event) => {
+        if (event.event === "ready" || event.event === "resumed" || event.event === "notification.created") {
+            load({ silent: true });
         }
-
-        let socket: WebSocket | null = null;
-        let retryTimer: ReturnType<typeof setTimeout> | null = null;
-        let attempt = 0;
-        let disposed = false;
-
-        const connect = () => {
-            if (disposed) return;
-
-            const current = new WebSocket(websocketUrl());
-            socket = current;
-
-            current.onopen = () => current.send(JSON.stringify({ type: "auth", token }));
-
-            current.onmessage = (message) => {
-                try {
-                    const { event } = JSON.parse(String(message.data));
-                    if (event === "ready") attempt = 0;
-                    if (event === "ready" || event === "notification.created") load({ silent: true });
-                } catch {
-                    return;
-                }
-            };
-
-            current.onerror = () => current.close();
-
-            current.onclose = (closeEvent) => {
-                if (socket === current) socket = null;
-                if (disposed || closeEvent.code === CLOSE_UNAUTHORIZED) return;
-
-                const delay = Math.min(1000 * 2 ** attempt, MAX_RECONNECT_DELAY_MS);
-                attempt += 1;
-                retryTimer = setTimeout(connect, delay);
-            };
-        };
-
-        connect();
-
-        const subscription = AppState.addEventListener("change", (appState) => {
-            if (appState !== "active") return;
-
-            if (socket) {
-                load({ silent: true });
-                return;
-            }
-            if (retryTimer) clearTimeout(retryTimer);
-            attempt = 0;
-            connect();
-        });
-
-        return () => {
-            disposed = true;
-            if (retryTimer) clearTimeout(retryTimer);
-            subscription.remove();
-            socket?.close();
-        };
-    }, [token, load]);
+    });
 
     const markAsRead = useCallback(async (id: string) => {
         if (!token) return;
