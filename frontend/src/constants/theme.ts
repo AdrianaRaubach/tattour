@@ -8,7 +8,7 @@ import '@/global.css';
 import { Platform } from 'react-native';
 
 export const Colors = {
-  light: {
+  dark: {
     text: '#4C5666',
     textStrong: '#111111',
     background: '#ffffff',
@@ -29,7 +29,7 @@ export const Colors = {
     statusColorAvaiable: '#4285F4',
     statusColorCancelled: '#EA4335'
   },
-  dark: {
+  light: {
     text: '#ffffff',
     textStrong: '#ffffff',
     background: '#000000',
