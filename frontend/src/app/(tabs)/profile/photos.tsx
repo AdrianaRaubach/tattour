@@ -9,6 +9,7 @@ import { FormInput } from "@/components/FormInput";
 import { PhotoGrid } from "@/components/PhotoGrid";
 import { api, ApiError, photoUrl, type StudioEnvironment } from "@/services/api";
 import { pickPhotos, type PickedPhoto } from "@/utils/photos";
+import { FramedScreen } from "@/components/FramedScreen";
 
 const errorMessage = (error: unknown) => (error instanceof ApiError ? error.message : "Erro de conexão. Tente novamente.");
 
@@ -34,9 +35,11 @@ export default function StudioPhotosScreen() {
 
   if (!environments) {
     return (
-      <View style={styles.centered}>
-        {loadError ? <Text style={{ color: "red" }}>{loadError}</Text> : <ActivityIndicator color={theme.backgroundElement} />}
-      </View>
+      <FramedScreen title="Fotos do estúdio">
+        <View style={styles.centered}>
+          {loadError ? <Text style={{ color: "red" }}>{loadError}</Text> : <ActivityIndicator color={theme.backgroundElement} />}
+        </View>
+      </FramedScreen>
     );
   }
 
@@ -135,68 +138,70 @@ export default function StudioPhotosScreen() {
   }
 
   return (
-    <KeyboardAwareScrollView bottomOffset={24} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
-      {environments.length === 0 && (
-        <Text style={{ color: theme.textSecondary, textAlign: "center" }}>
-          Mostre seu estúdio para os tatuadores: crie um ambiente, como "Sala de espera", e adicione as fotos dele.
-        </Text>
-      )}
-
-      {environments.map((environment) => (
-        <View key={environment.id} style={[styles.section, { borderTopColor: theme.backgroundSelected }]}>
-          <Text style={[styles.sectionTitle, { color: theme.backgroundElement }]}>{environment.name}</Text>
-          <PhotoGrid
-            photos={environment.photos.map((photo) => ({ key: photo.id, uri: photoUrl(photo.url) }))}
-            onLongPressPhoto={(photo) => deletePhoto(environment, photo.key)}
-          />
-          {environment.photos.length === 0 && <Text style={{ color: theme.textSecondary }}>Nenhuma foto neste ambiente</Text>}
-          {busyId === environment.id ? (
-            <ActivityIndicator color={theme.backgroundElement} />
-          ) : (
-            <View style={styles.links}>
-              <Pressable onPress={() => addPhotos(environment)} hitSlop={8}>
-                <Text style={[styles.link, { color: theme.backgroundElement }]}>Adicionar fotos</Text>
-              </Pressable>
-              <Pressable onPress={() => deleteEnvironment(environment)} hitSlop={8}>
-                <Text style={[styles.link, { color: theme.statusColorCancelled }]}>Excluir ambiente</Text>
-              </Pressable>
-            </View>
-          )}
-        </View>
-      ))}
-
-      {environments.some((environment) => environment.photos.length > 0) && (
-        <Text style={{ color: theme.textSecondary, fontSize: 12, textAlign: "center" }}>Segure uma foto para excluí-la.</Text>
-      )}
-
-      <View style={[styles.card, { borderColor: theme.backgroundElement }]}>
-        <Text style={[styles.sectionTitle, { color: theme.backgroundElement }]}>Novo ambiente</Text>
-        <FormInput label="Nome do ambiente" placeholder="Sala de procedimento" value={newName} onChangeText={setNewName} />
-
-        <PhotoGrid
-          photos={newPhotos.map((photo, index) => ({ key: `${index}-${photo.uri}`, uri: photo.uri }))}
-          onLongPressPhoto={(photo) => setNewPhotos((current) => current.filter((item, index) => `${index}-${item.uri}` !== photo.key))}
-        />
-
-        <Pressable onPress={selectNewPhotos} disabled={picking} hitSlop={8}>
-          <Text style={[styles.link, { color: theme.backgroundElement, textAlign: "center" }]}>
-            {picking ? "Preparando fotos..." : newPhotos.length > 0 ? `${newPhotos.length} foto(s) selecionada(s) · trocar` : "Selecionar fotos (até 10)"}
+    <FramedScreen title="Fotos do estúdio">
+      <KeyboardAwareScrollView bottomOffset={24} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.container}>
+        {environments.length === 0 && (
+          <Text style={{ color: theme.textSecondary, textAlign: "center" }}>
+            Mostre seu estúdio para os tatuadores: crie um ambiente, como "Sala de espera", e adicione as fotos dele.
           </Text>
-        </Pressable>
+        )}
 
-        {formError && <Text style={{ color: "red", textAlign: "center" }}>{formError}</Text>}
-        <Button label={saving ? "Enviando..." : "Salvar ambiente"} disabled={saving || picking} onPress={saveEnvironment} />
-      </View>
-    </KeyboardAwareScrollView>
+        {environments.map((environment) => (
+          <View key={environment.id} style={[styles.section, { borderTopColor: theme.backgroundSelected }]}>
+            <Text style={[styles.sectionTitle, { color: theme.backgroundElement }]}>{environment.name}</Text>
+            <PhotoGrid
+              photos={environment.photos.map((photo) => ({ key: photo.id, uri: photoUrl(photo.url) }))}
+              onLongPressPhoto={(photo) => deletePhoto(environment, photo.key)}
+            />
+            {environment.photos.length === 0 && <Text style={{ color: theme.textSecondary }}>Nenhuma foto neste ambiente</Text>}
+            {busyId === environment.id ? (
+              <ActivityIndicator color={theme.backgroundElement} />
+            ) : (
+              <View style={styles.links}>
+                <Pressable onPress={() => addPhotos(environment)} hitSlop={8}>
+                  <Text style={[styles.link, { color: theme.backgroundElement }]}>Adicionar fotos</Text>
+                </Pressable>
+                <Pressable onPress={() => deleteEnvironment(environment)} hitSlop={8}>
+                  <Text style={[styles.link, { color: theme.statusColorCancelled }]}>Excluir ambiente</Text>
+                </Pressable>
+              </View>
+            )}
+          </View>
+        ))}
+
+        {environments.some((environment) => environment.photos.length > 0) && (
+          <Text style={{ color: theme.textSecondary, fontSize: 12, textAlign: "center" }}>Segure uma foto para excluí-la.</Text>
+        )}
+
+        <View style={[styles.card, { backgroundColor: theme.backgroundCard }]}>
+          <Text style={[styles.sectionTitle, { color: theme.backgroundElement }]}>Novo ambiente</Text>
+          <FormInput label="Nome do ambiente" placeholder="Sala de procedimento" value={newName} onChangeText={setNewName} />
+
+          <PhotoGrid
+            photos={newPhotos.map((photo, index) => ({ key: `${index}-${photo.uri}`, uri: photo.uri }))}
+            onLongPressPhoto={(photo) => setNewPhotos((current) => current.filter((item, index) => `${index}-${item.uri}` !== photo.key))}
+          />
+
+          <Pressable onPress={selectNewPhotos} disabled={picking} hitSlop={8}>
+            <Text style={[styles.link, { color: theme.backgroundElement, textAlign: "center" }]}>
+              {picking ? "Preparando fotos..." : newPhotos.length > 0 ? `${newPhotos.length} foto(s) selecionada(s) · trocar` : "Selecionar fotos (até 10)"}
+            </Text>
+          </Pressable>
+
+          {formError && <Text style={{ color: "red", textAlign: "center" }}>{formError}</Text>}
+          <Button label={saving ? "Enviando..." : "Salvar ambiente"} disabled={saving || picking} onPress={saveEnvironment} />
+        </View>
+      </KeyboardAwareScrollView>
+    </FramedScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flexGrow: 1, padding: 25, gap: 20 },
+  container: { flexGrow: 1, padding: 16, gap: 20 },
   centered: { flex: 1, alignItems: "center", justifyContent: "center" },
   section: { gap: 10, paddingTop: 14, borderTopWidth: 1 },
   sectionTitle: { fontSize: 16, fontWeight: "700" },
   links: { flexDirection: "row", justifyContent: "space-between" },
   link: { fontWeight: "600" },
-  card: { borderWidth: 1, borderRadius: 18, padding: 15, gap: 12 },
+  card: { borderRadius: 18, padding: 15, gap: 12 },
 });

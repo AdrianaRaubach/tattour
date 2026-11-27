@@ -3,7 +3,6 @@ import { View, StyleSheet } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Text } from "@/components/AppText";
 import { Formik } from "formik";
-import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
 import { CardSelectItems } from "@/components/CardSelectItems";
 import { FormInput } from "@/components/FormInput";
@@ -11,6 +10,7 @@ import { Button } from "@/components/Button";
 import { api, ApiError } from "@/services/api";
 import { router } from "expo-router";
 import { STANDARD_FACILITIES, AMENITIES, ACCESSIBILITY } from "@/constants/studio-information";
+import { FramedScreen } from "@/components/FramedScreen";
 
 type AddInformationValues = {
   description: string;
@@ -36,7 +36,6 @@ function extractSelected(
 }
 
 export default function AddInformationScreen() {
-  const theme = useTheme();
   const { session } = useAuth();
   const [initialValues, setInitialValues] = useState<AddInformationValues | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -61,111 +60,107 @@ export default function AddInformationScreen() {
 
   if (loadError) {
     return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <Text style={{ color: "red" }}>{loadError}</Text>
-      </View>
+      <FramedScreen title="Informações do estúdio">
+        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+          <Text style={{ color: "red" }}>{loadError}</Text>
+        </View>
+      </FramedScreen>
     );
   }
 
   if (!initialValues) {
     return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <Text>Carregando...</Text>
-      </View>
+      <FramedScreen title="Informações do estúdio">
+        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+          <Text>Carregando...</Text>
+        </View>
+      </FramedScreen>
     );
   }
 
   return (
-    <KeyboardAwareScrollView bottomOffset={24} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
-      <Formik<AddInformationValues>
-        initialValues={initialValues}
-        onSubmit={async (values, { setSubmitting, setStatus }) => {
-          if (!session?.tattooStudioId) {
-            setStatus("Você precisa estar logado como estúdio para salvar informações.");
-            setSubmitting(false);
-            return;
-          }
+    <FramedScreen title="Informações do estúdio">
+      <KeyboardAwareScrollView bottomOffset={24} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.container}>
+        <Formik<AddInformationValues>
+          initialValues={initialValues}
+          onSubmit={async (values, { setSubmitting, setStatus }) => {
+            if (!session?.tattooStudioId) {
+              setStatus("Você precisa estar logado como estúdio para salvar informações.");
+              setSubmitting(false);
+              return;
+            }
 
-          const additionalInformation = [
-            ...values.standardFacilities.map((description) => ({ kind: "STANDARD_FACILITIES", description })),
-            ...values.amenities.map((description) => ({ kind: "AMENITIES", description })),
-            ...values.accessibility.map((description) => ({ kind: "ACCESSIBILITY", description })),
-          ];
+            const additionalInformation = [
+              ...values.standardFacilities.map((description) => ({ kind: "STANDARD_FACILITIES", description })),
+              ...values.amenities.map((description) => ({ kind: "AMENITIES", description })),
+              ...values.accessibility.map((description) => ({ kind: "ACCESSIBILITY", description })),
+            ];
 
-          try {
-            await api.updateTattooStudioInformation(session.token, session.tattooStudioId, {
-              description: values.description,
-              capacity: Number(values.capacity),
-              additionalInformation,
-            });
-            router.replace("/profile");
-          } catch (error) {
-            setStatus(error instanceof ApiError ? error.message : "Erro de conexão. Tente novamente.");
-          } finally {
-            setSubmitting(false);
-          }
-        }}
-      >
-        {({ values, handleChange, setFieldValue, handleSubmit, isSubmitting, status }) => (
-          <View
-            style={[{
-              backgroundColor: theme.background,
-              borderRadius: 18,
-              borderColor: theme.backgroundElement,
-              borderWidth: 1,
-              shadowColor: theme.backgroundElement,
-              shadowOpacity: 0.5,
-              gap: 15,
-              padding: 10,
-            }]}
-          >
-            {status && <Text style={{ color: "red", textAlign: "center" }}>{status}</Text>}
+            try {
+              await api.updateTattooStudioInformation(session.token, session.tattooStudioId, {
+                description: values.description,
+                capacity: Number(values.capacity),
+                additionalInformation,
+              });
+              router.replace("/profile");
+            } catch (error) {
+              setStatus(error instanceof ApiError ? error.message : "Erro de conexão. Tente novamente.");
+            } finally {
+              setSubmitting(false);
+            }
+          }}
+        >
+          {({ values, handleChange, setFieldValue, handleSubmit, isSubmitting, status }) => (
+            <View style={styles.form}>
+              {status && <Text style={{ color: "red", textAlign: "center" }}>{status}</Text>}
 
-            <FormInput
-              label="Quantos tatuadores o estúdio recebe por dia?"
-              keyboardType="numeric"
-              placeholder="1"
-              onChangeText={handleChange("capacity")}
-              value={values.capacity}
-            />
+              <FormInput
+                label="Quantos tatuadores o estúdio recebe por dia?"
+                keyboardType="numeric"
+                placeholder="1"
+                onChangeText={handleChange("capacity")}
+                value={values.capacity}
+              />
 
-            <CardSelectItems
-              title="Estrutura"
-              items={STANDARD_FACILITIES}
-              selectedItems={values.standardFacilities}
-              onToggleItem={(item) => setFieldValue("standardFacilities", toggle(values.standardFacilities, item))}
-            />
-            <CardSelectItems
-              title="Comodidades"
-              items={AMENITIES}
-              selectedItems={values.amenities}
-              onToggleItem={(item) => setFieldValue("amenities", toggle(values.amenities, item))}
-            />
-            <CardSelectItems
-              title="Acessibilidade"
-              items={ACCESSIBILITY}
-              selectedItems={values.accessibility}
-              onToggleItem={(item) => setFieldValue("accessibility", toggle(values.accessibility, item))}
-            />
+              <CardSelectItems
+                title="Estrutura"
+                items={STANDARD_FACILITIES}
+                selectedItems={values.standardFacilities}
+                onToggleItem={(item) => setFieldValue("standardFacilities", toggle(values.standardFacilities, item))}
+              />
+              <CardSelectItems
+                title="Comodidades"
+                items={AMENITIES}
+                selectedItems={values.amenities}
+                onToggleItem={(item) => setFieldValue("amenities", toggle(values.amenities, item))}
+              />
+              <CardSelectItems
+                title="Acessibilidade"
+                items={ACCESSIBILITY}
+                selectedItems={values.accessibility}
+                onToggleItem={(item) => setFieldValue("accessibility", toggle(values.accessibility, item))}
+              />
 
-            <FormInput
-              label="Fale um pouco do seu estúdio"
-              multiline
-              numberOfLines={5}
-              placeholder="Conte um pouco sobre o seu estúdio..."
-              style={{ height: 120, textAlignVertical: "top" }}
-              onChangeText={handleChange("description")}
-              value={values.description}
-            />
+              <FormInput
+                label="Fale um pouco do seu estúdio"
+                multiline
+                numberOfLines={5}
+                placeholder="Conte um pouco sobre o seu estúdio..."
+                style={{ height: 120, textAlignVertical: "top" }}
+                onChangeText={handleChange("description")}
+                value={values.description}
+              />
 
-            <Button label="Salvar" disabled={isSubmitting} onPress={() => handleSubmit()} />
-          </View>
-        )}
-      </Formik>
-    </KeyboardAwareScrollView>
+              <Button label="Salvar" disabled={isSubmitting} onPress={() => handleSubmit()} />
+            </View>
+          )}
+        </Formik>
+      </KeyboardAwareScrollView>
+    </FramedScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flexGrow: 1, padding: 25, justifyContent: "space-between" },
+  container: { flexGrow: 1, padding: 16, justifyContent: "space-between" },
+  form: { gap: 15 },
 });

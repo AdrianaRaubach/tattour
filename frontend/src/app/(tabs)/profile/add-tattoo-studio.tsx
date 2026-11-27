@@ -15,6 +15,7 @@ import { zodValidate } from '@/validations/zodValidate';
 import { AddressFields } from '@/components/AddressFields';
 import { maskCnpj, maskCep } from '@/utils/masks';
 import { api, ApiError } from "@/services/api";
+import { FramedScreen } from "@/components/FramedScreen";
 
 const EMPTY_VALUES: AddTattooStudioValues = {
   kind: "tattooStudio",
@@ -56,86 +57,87 @@ export default function AddTattooStudioScreen() {
   }, [session?.token, tattooStudioId]);
 
   return (
-    <KeyboardAwareScrollView bottomOffset={24} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
-      <FormHeader
-        title={editing ? "Dados do estúdio" : "Perfil de estúdio"}
-        description={editing ? "Atualize os dados do seu estúdio" : "Preencha os dados para criar o perfil do seu estúdio"}
-      />
-      <Formik<AddTattooStudioValues>
-        enableReinitialize
-        initialValues={initialValues}
-        validate={zodValidate(addTattooStudioSchema)}
-        onSubmit={async (values, { setSubmitting, setStatus }) => {
-          if (!session) return;
+    <FramedScreen title={editing ? "Dados do estúdio" : "Perfil de estúdio"}>
+      <KeyboardAwareScrollView bottomOffset={24} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.container}>
+        <FormHeader
+          description={editing ? "Atualize os dados do seu estúdio" : "Preencha os dados para criar o perfil do seu estúdio"}
+        />
+        <Formik<AddTattooStudioValues>
+          enableReinitialize
+          initialValues={initialValues}
+          validate={zodValidate(addTattooStudioSchema)}
+          onSubmit={async (values, { setSubmitting, setStatus }) => {
+            if (!session) return;
 
-          const data = {
-            tattooStudioName: values.tattooStudioName,
-            cnpj: values.cnpj.replace(/[^0-9]/g, ""),
-            address: {
-              zipCode: values.zipCode.replace(/[^0-9]/g, ""),
-              state: values.state,
-              city: values.city,
-              neighborhood: values.neighborhood,
-              street: values.street,
-              number: values.number,
-              complement: values.complement || undefined,
-            },
-          };
+            const data = {
+              tattooStudioName: values.tattooStudioName,
+              cnpj: values.cnpj.replace(/[^0-9]/g, ""),
+              address: {
+                zipCode: values.zipCode.replace(/[^0-9]/g, ""),
+                state: values.state,
+                city: values.city,
+                neighborhood: values.neighborhood,
+                street: values.street,
+                number: values.number,
+                complement: values.complement || undefined,
+              },
+            };
 
-          try {
-            if (tattooStudioId) {
-              await api.updateTattooStudio(session.token, tattooStudioId, data);
-              router.back();
-              return;
+            try {
+              if (tattooStudioId) {
+                await api.updateTattooStudio(session.token, tattooStudioId, data);
+                router.back();
+                return;
+              }
+
+              const studio = await api.addTattooStudio(session.token, session.userId, data);
+              await addProfile("tattooStudio", studio.id);
+              router.replace("/home");
+            } catch (error) {
+              setStatus(error instanceof ApiError ? error.message : "Erro de conexão. Tente novamente.");
+            } finally {
+              setSubmitting(false);
             }
+          }}
+        >
+          {({ handleChange, handleBlur, setFieldValue, handleSubmit, values, errors, touched, isSubmitting, status}) => (
+            <View>
+              <SegmentedToggle
+                label="Tipo de perfil"
+                options={[{ label: "Estúdio", value: "tattooStudio" }]}
+                value={values.kind}
+                onChange={() => {}}
+              />
+              <FormInput
+                label='Nome do estúdio'
+                autoCapitalize='none'
+                onChangeText={handleChange("tattooStudioName")}
+                onBlur={handleBlur('tattooStudioName')}
+                value={values.tattooStudioName}
+                error={errors.tattooStudioName}
+                touched={touched.tattooStudioName}
+              />
+              <FormInput
+                label='CNPJ'
+                autoCapitalize='none'
+                placeholder='00.000.000/0000-00'
+                keyboardType='numeric'
+                onChangeText={(text) => setFieldValue("cnpj", maskCnpj(text))}
+                onBlur={handleBlur('cnpj')}
+                value={values.cnpj}
+                error={errors.cnpj}
+                touched={touched.cnpj}
+              />
+              <Text style={[styles.label, { color: theme.text, fontSize: 14}]}>ENDEREÇO DO ESTÚDIO</Text>
+              <AddressFields />
+              {status && <Text style={{ color: "red", textAlign: "center", marginBottom: 12 }}>{status}</Text>}
+              <Button label={editing ? 'Salvar alterações' : 'Criar perfil'} onPress={()=> handleSubmit()} disabled={isSubmitting}></Button>
 
-            const studio = await api.addTattooStudio(session.token, session.userId, data);
-            await addProfile("tattooStudio", studio.id);
-            router.replace("/home");
-          } catch (error) {
-            setStatus(error instanceof ApiError ? error.message : "Erro de conexão. Tente novamente.");
-          } finally {
-            setSubmitting(false);
-          }
-        }}
-      >
-        {({ handleChange, handleBlur, setFieldValue, handleSubmit, values, errors, touched, isSubmitting, status}) => (
-          <View>
-            <SegmentedToggle
-              label="Tipo de perfil"
-              options={[{ label: "Estúdio", value: "tattooStudio" }]}
-              value={values.kind}
-              onChange={() => {}}
-            />
-            <FormInput
-              label='Nome do estúdio'
-              autoCapitalize='none'
-              onChangeText={handleChange("tattooStudioName")}
-              onBlur={handleBlur('tattooStudioName')}
-              value={values.tattooStudioName}
-              error={errors.tattooStudioName}
-              touched={touched.tattooStudioName}
-            />
-            <FormInput
-              label='CNPJ'
-              autoCapitalize='none'
-              placeholder='00.000.000/0000-00'
-              keyboardType='numeric'
-              onChangeText={(text) => setFieldValue("cnpj", maskCnpj(text))}
-              onBlur={handleBlur('cnpj')}
-              value={values.cnpj}
-              error={errors.cnpj}
-              touched={touched.cnpj}
-            />
-            <Text style={[styles.label, { color: theme.text, fontSize: 14}]}>ENDEREÇO DO ESTÚDIO</Text>
-            <AddressFields />
-            {status && <Text style={{ color: "red", textAlign: "center", marginBottom: 12 }}>{status}</Text>}
-            <Button label={editing ? 'Salvar alterações' : 'Criar perfil'} onPress={()=> handleSubmit()} disabled={isSubmitting}></Button>
-
-          </View>
-        )}
-      </Formik>
-    </KeyboardAwareScrollView>
+            </View>
+          )}
+        </Formik>
+      </KeyboardAwareScrollView>
+    </FramedScreen>
   );
 }
 

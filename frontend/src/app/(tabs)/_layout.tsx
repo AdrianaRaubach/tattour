@@ -23,7 +23,7 @@ function AppTabs() {
                             const { options } = descriptors[route.key];
                             const onPress = () => {
                                 const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-                                if (!event.defaultPrevented) navigation.navigate(route.name, route.params);
+                                if (!focused && !event.defaultPrevented) navigation.navigate(route.name);
                             };
 
                             return (

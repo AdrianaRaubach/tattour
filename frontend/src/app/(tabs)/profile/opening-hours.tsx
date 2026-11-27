@@ -11,6 +11,7 @@ import { InputItem } from "@/components/InputItem";
 import { TimeField } from "@/components/TimeField";
 import { api, ApiError, type OpeningHour } from "@/services/api";
 import { WEEKDAYS, WEEK_ORDER, formatPrice } from "@/utils/format";
+import { FramedScreen } from "@/components/FramedScreen";
 
 type DayForm = {
   openTime: string;
@@ -66,9 +67,11 @@ export default function OpeningHoursScreen() {
 
   if (!hours) {
     return (
-      <View style={styles.centered}>
-        {status ? <Text style={{ color: "red" }}>{status}</Text> : <ActivityIndicator color={theme.backgroundElement} />}
-      </View>
+      <FramedScreen title="Horários e valores">
+        <View style={styles.centered}>
+          {status ? <Text style={{ color: "red" }}>{status}</Text> : <ActivityIndicator color={theme.backgroundElement} />}
+        </View>
+      </FramedScreen>
     );
   }
 
@@ -126,98 +129,100 @@ export default function OpeningHoursScreen() {
   }
 
   return (
-    <KeyboardAwareScrollView bottomOffset={24} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
-      <View style={[styles.card, { borderColor: theme.backgroundElement }]}>
-        <Text style={[styles.sectionTitle, { color: theme.backgroundElement }]}>Configurar dias</Text>
-        <Text style={{ color: theme.textSecondary, fontSize: 13 }}>
-          Selecione os dias que têm o mesmo horário e valores, preencha e toque em aplicar.
-        </Text>
+    <FramedScreen title="Horários e valores">
+      <KeyboardAwareScrollView bottomOffset={24} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.container}>
+        <View style={[styles.card, { backgroundColor: theme.backgroundCard }]}>
+          <Text style={[styles.sectionTitle, { color: theme.backgroundElement }]}>Configurar dias</Text>
+          <Text style={{ color: theme.textSecondary, fontSize: 13 }}>
+            Selecione os dias que têm o mesmo horário e valores, preencha e toque em aplicar.
+          </Text>
 
-        <View style={styles.days}>
+          <View style={styles.days}>
+            {WEEK_ORDER.map((weekday) => {
+              const selected = selectedDays.includes(weekday);
+              return (
+                <Pressable
+                  key={weekday}
+                  onPress={() => toggleDay(weekday)}
+                  style={[styles.day, { borderColor: theme.backgroundElement }, selected && { backgroundColor: theme.backgroundElement }]}
+                >
+                  <Text style={{ color: selected ? theme.textBtn : theme.text, fontWeight: "700", fontSize: 12 }}>{WEEKDAYS[weekday]}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <View style={styles.row}>
+            <TimeField icon="clock" placeholder="Abre" value={form.openTime} onChange={(value) => update({ openTime: value })} />
+            <TimeField icon="clock" placeholder="Fecha" value={form.closeTime} onChange={(value) => update({ closeTime: value })} />
+          </View>
+
+          <View style={styles.row}>
+            <View style={{ flex: 1 }}>
+              <View style={styles.checkboxRow}>
+                <Checkbox
+                  value={form.chargeByDailyRate}
+                  onValueChange={(value) => update({ chargeByDailyRate: value })}
+                  color={form.chargeByDailyRate ? theme.backgroundElement : undefined}
+                />
+                <Text style={{ color: theme.text }}>Diária</Text>
+              </View>
+              <InputItem keyboardType="numeric" placeholder="R$ 200" icon="money-bill-wave" editable={form.chargeByDailyRate}
+                value={form.dailyRate} onChangeText={(value) => update({ dailyRate: value })} containerStyle={styles.field} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <View style={styles.checkboxRow}>
+                <Checkbox
+                  value={form.chargeByPercentage}
+                  onValueChange={(value) => update({ chargeByPercentage: value })}
+                  color={form.chargeByPercentage ? theme.backgroundElement : undefined}
+                />
+                <Text style={{ color: theme.text }}>Porcentagem</Text>
+              </View>
+              <InputItem keyboardType="numeric" placeholder="15%" icon="percentage" editable={form.chargeByPercentage}
+                value={form.percentageValue} onChangeText={(value) => update({ percentageValue: value })} containerStyle={styles.field} />
+            </View>
+          </View>
+
+          {formError && <Text style={{ color: "red", textAlign: "center" }}>{formError}</Text>}
+
+          <Button label="Aplicar aos dias selecionados" onPress={applyToSelected} />
+          <Pressable onPress={closeSelected} hitSlop={8}>
+            <Text style={[styles.link, { color: theme.backgroundElement }]}>Marcar dias selecionados como fechados</Text>
+          </Pressable>
+        </View>
+
+        <View style={[styles.card, { backgroundColor: theme.backgroundCard }]}>
+          <Text style={[styles.sectionTitle, { color: theme.backgroundElement }]}>Semana</Text>
           {WEEK_ORDER.map((weekday) => {
-            const selected = selectedDays.includes(weekday);
+            const hour = hours.get(weekday);
             return (
-              <Pressable
-                key={weekday}
-                onPress={() => toggleDay(weekday)}
-                style={[styles.day, { borderColor: theme.backgroundElement }, selected && { backgroundColor: theme.backgroundElement }]}
-              >
-                <Text style={{ color: selected ? theme.textBtn : theme.text, fontWeight: "700", fontSize: 12 }}>{WEEKDAYS[weekday]}</Text>
-              </Pressable>
+              <View key={weekday} style={[styles.weekRow, { borderBottomColor: theme.backgroundSelected }]}>
+                <Text style={{ color: theme.text, fontWeight: "700", width: 40 }}>{WEEKDAYS[weekday]}</Text>
+                {hour ? (
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: theme.text }}>{`${hour.openTime} às ${hour.closeTime}`}</Text>
+                    <Text style={{ color: theme.textSecondary, fontSize: 12 }}>{formatPrice(hour.dailyRate, hour.percentageValue)}</Text>
+                  </View>
+                ) : (
+                  <Text style={{ color: theme.textSecondary, flex: 1 }}>Fechado</Text>
+                )}
+              </View>
             );
           })}
         </View>
 
-        <View style={styles.row}>
-          <TimeField icon="clock" placeholder="Abre" value={form.openTime} onChange={(value) => update({ openTime: value })} />
-          <TimeField icon="clock" placeholder="Fecha" value={form.closeTime} onChange={(value) => update({ closeTime: value })} />
-        </View>
-
-        <View style={styles.row}>
-          <View style={{ flex: 1 }}>
-            <View style={styles.checkboxRow}>
-              <Checkbox
-                value={form.chargeByDailyRate}
-                onValueChange={(value) => update({ chargeByDailyRate: value })}
-                color={form.chargeByDailyRate ? theme.backgroundElement : undefined}
-              />
-              <Text style={{ color: theme.text }}>Diária</Text>
-            </View>
-            <InputItem keyboardType="numeric" placeholder="R$ 200" icon="money-bill-wave" editable={form.chargeByDailyRate}
-              value={form.dailyRate} onChangeText={(value) => update({ dailyRate: value })} containerStyle={styles.field} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <View style={styles.checkboxRow}>
-              <Checkbox
-                value={form.chargeByPercentage}
-                onValueChange={(value) => update({ chargeByPercentage: value })}
-                color={form.chargeByPercentage ? theme.backgroundElement : undefined}
-              />
-              <Text style={{ color: theme.text }}>Porcentagem</Text>
-            </View>
-            <InputItem keyboardType="numeric" placeholder="15%" icon="percentage" editable={form.chargeByPercentage}
-              value={form.percentageValue} onChangeText={(value) => update({ percentageValue: value })} containerStyle={styles.field} />
-          </View>
-        </View>
-
-        {formError && <Text style={{ color: "red", textAlign: "center" }}>{formError}</Text>}
-
-        <Button label="Aplicar aos dias selecionados" onPress={applyToSelected} />
-        <Pressable onPress={closeSelected} hitSlop={8}>
-          <Text style={[styles.link, { color: theme.backgroundElement }]}>Marcar dias selecionados como fechados</Text>
-        </Pressable>
-      </View>
-
-      <View style={[styles.card, { borderColor: theme.backgroundElement }]}>
-        <Text style={[styles.sectionTitle, { color: theme.backgroundElement }]}>Semana</Text>
-        {WEEK_ORDER.map((weekday) => {
-          const hour = hours.get(weekday);
-          return (
-            <View key={weekday} style={[styles.weekRow, { borderBottomColor: theme.backgroundSelected }]}>
-              <Text style={{ color: theme.text, fontWeight: "700", width: 40 }}>{WEEKDAYS[weekday]}</Text>
-              {hour ? (
-                <View style={{ flex: 1 }}>
-                  <Text style={{ color: theme.text }}>{`${hour.openTime} às ${hour.closeTime}`}</Text>
-                  <Text style={{ color: theme.textSecondary, fontSize: 12 }}>{formatPrice(hour.dailyRate, hour.percentageValue)}</Text>
-                </View>
-              ) : (
-                <Text style={{ color: theme.textSecondary, flex: 1 }}>Fechado</Text>
-              )}
-            </View>
-          );
-        })}
-      </View>
-
-      {status && <Text style={{ color: "red", textAlign: "center" }}>{status}</Text>}
-      <Button label={saving ? "Salvando..." : "Salvar"} disabled={saving} onPress={save} />
-    </KeyboardAwareScrollView>
+        {status && <Text style={{ color: "red", textAlign: "center" }}>{status}</Text>}
+        <Button label={saving ? "Salvando..." : "Salvar"} disabled={saving} onPress={save} />
+      </KeyboardAwareScrollView>
+    </FramedScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flexGrow: 1, padding: 25, gap: 20 },
+  container: { flexGrow: 1, padding: 16, gap: 20 },
   centered: { flex: 1, alignItems: "center", justifyContent: "center" },
-  card: { borderWidth: 1, borderRadius: 18, padding: 15, gap: 12 },
+  card: { borderRadius: 18, padding: 15, gap: 12 },
   sectionTitle: { fontWeight: "700", fontSize: 20 },
   days: { flexDirection: "row", justifyContent: "space-between" },
   day: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: "center", justifyContent: "center" },
