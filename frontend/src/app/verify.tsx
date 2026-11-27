@@ -294,7 +294,7 @@ function ConsentRow({ checked, onChange }: { checked: boolean; onChange: (value:
 const styles = StyleSheet.create({
   screen: { flex: 1, padding: 16 },
   frame: { flex: 1, borderWidth: 1, borderRadius: 24, overflow: "hidden" },
-  content: { flexGrow: 1, padding: 20, gap: 16 },
+  content: { flexGrow: 1, justifyContent: "center", padding: 20, gap: 16 },
   center: { alignItems: "center", gap: 12, paddingVertical: 10 },
   title: { fontSize: 22, fontWeight: "600", textAlign: "center" },
   paragraph: { fontSize: 15, lineHeight: 22, textAlign: "center" },
