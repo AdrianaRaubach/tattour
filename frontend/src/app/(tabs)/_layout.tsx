@@ -46,7 +46,7 @@ function AppTabs() {
                         })}
                     </View>
         )}
-                screenOptions= {{ headerShown: false }}
+                screenOptions={{ headerShown: false, popToTopOnBlur: true }}
             >
                 <Tabs.Screen name="home" options={{ title: "Início", tabBarIcon: ({ color, size }) => <Ionicons name="home-outline" color={color} size={size} /> }} />
                 <Tabs.Screen name="explore" options={{ title: "Explorar", tabBarIcon: ({ color, size }) => <Ionicons name="search-outline" color={color} size={size} /> }} />

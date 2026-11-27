@@ -1,13 +1,16 @@
 import { Stack } from "expo-router";
-import { Header } from "@/components/Header";
 import { View } from "react-native";
-import { useTheme } from "@/hooks/use-theme"
+import { useTheme } from "@/hooks/use-theme";
+
+export const unstable_settings = {
+  initialRouteName: "index",
+};
 
 export default function RootLayout() {
-  const theme = useTheme()
-  return(
-    <View style={[{ flex: 1 , backgroundColor: theme.background}]}>
+  const theme = useTheme();
+  return (
+    <View style={[{ flex: 1, backgroundColor: theme.background }]}>
       <Stack screenOptions={{ headerShown: false }} />
     </View>
-  )
+  );
 }
