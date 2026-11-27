@@ -416,7 +416,6 @@ export const swaggerSpec = {
       get: {
         tags: ["TattooArtist"],
         summary: "Listar tatuadores",
-        security: [],
         responses: {
           "200": {
             description: "Lista de tatuadores cadastrados",
@@ -429,7 +428,6 @@ export const swaggerSpec = {
       get: {
         tags: ["TattooArtist"],
         summary: "Buscar dados de tatuador",
-        security: [],
         parameters: [
           { name: "id", in: "path", required: true, schema: { type: "string"} }
         ],
@@ -447,7 +445,6 @@ export const swaggerSpec = {
       put: {
         tags: ["TattooArtist"],
         summary: "Editar tatuador",
-        security: [],
         parameters: [
           { name: "id", in: "path", required: true, schema: { type: "string" } }
         ],
@@ -489,7 +486,6 @@ export const swaggerSpec = {
       delete: {
         tags: ["TattooArtist"],
         summary: "Excluir tatuador",
-        security: [],
         parameters: [
           { name: "id", in: "path", required: true, schema: { type: "string" } }
         ],
@@ -547,7 +543,6 @@ export const swaggerSpec = {
       get: {
         tags: ["TattooStudio"],
         summary: "Listar estúdios",
-        security: [],
         responses: {
           "200": {
             description: "Lista de estúdios cadastrados",
@@ -560,7 +555,6 @@ export const swaggerSpec = {
       get: {
         tags: ["TattooStudio"],
         summary: "Buscar dados de estúdio",
-        security: [],
         parameters: [
           { name: "id", in: "path", required: true, schema: { type: "string" } }
         ],
@@ -578,7 +572,6 @@ export const swaggerSpec = {
       put: {
         tags: ["TattooStudio"],
         summary: "Editar estúdio",
-        security: [],
         parameters: [
           { name: "id", in: "path", required: true, schema: { type: "string" } }
         ],
@@ -620,7 +613,6 @@ export const swaggerSpec = {
       delete: {
         tags: ["TattooStudio"],
         summary: "Excluir estúdio",
-        security: [],
         parameters: [
           { name: "id", in: "path", required: true, schema: { type: "string" } }
         ],
@@ -639,7 +631,6 @@ export const swaggerSpec = {
       put: {
         tags: ["TattooStudio"],
         summary: "Editar informações adicionais estúdio",
-        security: [],
         parameters: [
           { name: "id", in: "path", required: true, schema: { type: "string" } }
         ],
@@ -687,7 +678,6 @@ export const swaggerSpec = {
       put: {
         tags: ["TattooArtist"],
         summary: "Adiciona perfil de tatuador a um usuário existente",
-        security: [],
         parameters: [
           { name: "userId", in: "path", required: true, schema: { type: "string" } }
         ],
@@ -731,7 +721,6 @@ export const swaggerSpec = {
       put: {
         tags: ["TattooStudio"],
         summary: "Adicionar perfil de estúdio a usuário existente",
-        security: [],
         parameters: [
           { name: "userId", in: "path", required: true, schema: { type: "string" } }
         ],
