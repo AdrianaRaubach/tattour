@@ -137,6 +137,12 @@ export default function ChatScreen() {
             <View style={styles.center}>
               <ActivityIndicator color={theme.backgroundElement} />
             </View>
+          ) : data.length === 0 ? (
+            <View style={styles.center}>
+              <Text style={[styles.empty, { color: theme.textSecondary }]}>
+                {open ? "Nenhuma mensagem ainda. Comece a conversa!" : "Nenhuma mensagem foi trocada."}
+              </Text>
+            </View>
           ) : (
             <FlatList
               ref={listRef}
@@ -148,11 +154,6 @@ export default function ChatScreen() {
               onEndReached={loadOlder}
               onEndReachedThreshold={0.3}
               ListFooterComponent={loadingOlder ? <ActivityIndicator color={theme.backgroundElement} /> : null}
-              ListEmptyComponent={
-                <Text style={[styles.empty, { color: theme.textSecondary }]}>
-                  {open ? "Nenhuma mensagem ainda. Comece a conversa!" : "Nenhuma mensagem foi trocada."}
-                </Text>
-              }
               renderItem={({ item }) => {
                 const mine = item.senderRole === chat?.viewerRole;
                 return (
@@ -220,7 +221,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   list: { flexGrow: 1, paddingHorizontal: 14, paddingVertical: 12, gap: 6 },
-  empty: { textAlign: "center", marginTop: 24, transform: [{ scaleY: -1 }] },
+  empty: { textAlign: "center", paddingHorizontal: 24 },
   bubbleRow: { flexDirection: "row" },
   bubble: { maxWidth: "80%", paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, gap: 2 },
   time: { fontSize: 10, alignSelf: "flex-end" },
