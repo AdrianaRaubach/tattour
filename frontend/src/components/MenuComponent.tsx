@@ -49,7 +49,7 @@ export default function MenuComponent() {
       <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("id-card")} onPress={() => router.push("/verify")} title={verified ? "Identidade verificada" : "Verificação de identidade"} trailingIcon={verified ? ({ size }: { size: number }) => <FontAwesome6 name="circle-check" size={size} color={theme.statusColorApproved} solid /> : undefined} />
       {/* <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("credit-card")} onPress={() => {}} title="Pagamento" /> */}
       {/* <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("sliders")} onPress={() => {}} title="Preferências" /> */}
-      <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("star")} onPress={() => {}} title="Avaliações" />
+      <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("star")} onPress={() => router.push("/profile/reviews", { withAnchor: true })} title="Avaliações" />
       {/* <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("clock-rotate-left")} onPress={() => {}} title="Histórico" /> */}
       {/* <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("lock")} onPress={() => {}} title="Segurança" /> */}
       <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("right-left")} onPress={handleSwitchProfile} title="Trocar de perfil" />
@@ -60,7 +60,7 @@ export default function MenuComponent() {
         leadingIcon={renderIcon("arrow-right-from-bracket")}
         onPress={async () => {
           await logout();
-          router.push("/auth/login");
+          router.replace("/auth/login");
         }}
         title="Sair"
       />
