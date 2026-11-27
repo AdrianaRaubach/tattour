@@ -2,6 +2,10 @@ import { Stack } from "expo-router";
 import { View } from "react-native";
 import { useTheme } from "@/hooks/use-theme";
 
+export const unstable_settings = {
+  initialRouteName: "index",
+};
+
 export default function ExploreLayout() {
   const theme = useTheme();
   return (

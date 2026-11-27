@@ -16,8 +16,8 @@ export function InputItem({ label, containerStyle, icon, error, touched, ...inpu
     const hasError = touched && !!error;
 
     return (
-        <View style={[styles.container, containerStyle, { backgroundColor: theme.background, gap: 10}]}>
-            <View style={[styles.item, hasError && styles.inputError, {borderColor: theme.backgroundElement, backgroundColor: theme.background, flexDirection: "row", alignItems: "center", justifyContent: "space-between"}]}>
+        <View style={[styles.container, containerStyle, { gap: 10 }]}>
+            <View style={[styles.item, hasError && styles.inputError, { borderColor: theme.backgroundElement, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }]}>
                 {label && <Text style={{color: theme.text}}>{label}</Text>}
                 <TextInput
                     style={{flex: 1, color: theme.text, textAlign: "center"}}
@@ -25,7 +25,7 @@ export function InputItem({ label, containerStyle, icon, error, touched, ...inpu
                     {...inputProps}
                 />
                 {icon && (
-                    <View style={[{backgroundColor: theme.background, padding: 2, paddingEnd: 10,  borderRadius: 18}]}>
+                    <View style={{ padding: 2, paddingEnd: 10 }}>
                         <FontAwesome6 name={icon} size={20} color={theme.backgroundElement}/>
                     </View>
                 )}

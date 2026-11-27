@@ -64,7 +64,7 @@ export default function HomeScreen() {
   }
 
   const openStudio = (studio: StudioSearchResult) =>
-    router.push({ pathname: '/explore/studio/[id]', params: { id: studio.id } });
+    router.push({ pathname: '/explore/studio/[id]', params: { id: studio.id } }, { withAnchor: true });
 
   if(session?.tattooStudioId) {
     return (
