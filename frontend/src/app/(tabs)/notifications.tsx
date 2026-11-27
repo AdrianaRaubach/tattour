@@ -25,7 +25,7 @@ export default function NotificationsScreen() {
   function open(notification: AppNotification) {
     if (!notification.read) markAsRead(notification.id);
     if (notification.type === "NEW_MESSAGE") {
-      router.push({ pathname: "/agenda/chat/[bookingId]", params: { bookingId: notification.booking.id } });
+      router.push({ pathname: "/agenda/chat/[bookingId]", params: { bookingId: notification.booking.id } }, { withAnchor: true });
       return;
     }
     setSelected(notification);

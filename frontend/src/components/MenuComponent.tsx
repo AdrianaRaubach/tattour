@@ -28,7 +28,7 @@ export default function MenuComponent() {
       router.replace("/home");
       return;
     }
-    router.push(target === "tattooArtist" ? "/profile/add-tattoo-artist" : "/profile/add-tattoo-studio");
+    router.push(target === "tattooArtist" ? "/profile/add-tattoo-artist" : "/profile/add-tattoo-studio", { withAnchor: true });
   }
 
   const isStudio = session?.activeProfile === "tattooStudio";
@@ -36,14 +36,14 @@ export default function MenuComponent() {
   return (
     <View>
       {!isStudio && (
-        <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("circle-user")} onPress={() => router.push("/profile/my-profile")} title="Editar portfólio" />
+        <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("circle-user")} onPress={() => router.push("/profile/my-profile", { withAnchor: true })} title="Editar portfólio" />
       )}
       <Menu.Item
         style={itemStyle}
         contentStyle={itemContentStyle}
         titleStyle={itemTitleStyle}
         leadingIcon={renderIcon(isStudio ? "shop" : "user")}
-        onPress={() => router.push(isStudio ? "/profile/add-tattoo-studio" : "/profile/add-tattoo-artist")}
+        onPress={() => router.push(isStudio ? "/profile/add-tattoo-studio" : "/profile/add-tattoo-artist", { withAnchor: true })}
         title={isStudio ? "Dados estúdio" : "Dados pessoais"}
       />
       <Menu.Item style={itemStyle} contentStyle={itemContentStyle} titleStyle={itemTitleStyle} leadingIcon={renderIcon("id-card")} onPress={() => router.push("/verify")} title={verified ? "Identidade verificada" : "Verificação de identidade"} trailingIcon={verified ? ({ size }: { size: number }) => <FontAwesome6 name="circle-check" size={size} color={theme.statusColorApproved} solid /> : undefined} />

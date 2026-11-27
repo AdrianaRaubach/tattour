@@ -79,9 +79,9 @@ export default function HomeScreen() {
           disabled={identity.verified}
           onPress={() => router.push("/verify")}
         />
-        <CardHome icon='plus' label='Adicionar informações' onPress={() => router.push("/profile/add-information")}/>
-        <CardHome icon='images' label='Adicionar fotos' onPress={() => router.push("/profile/photos")}/>
-        <CardHome icon='calendar-days' label='Horários e valores' onPress={() => router.push("/profile/opening-hours")}/>
+        <CardHome icon='plus' label='Adicionar informações' onPress={() => router.push("/profile/add-information", { withAnchor: true })}/>
+        <CardHome icon='images' label='Adicionar fotos' onPress={() => router.push("/profile/photos", { withAnchor: true })}/>
+        <CardHome icon='calendar-days' label='Horários e valores' onPress={() => router.push("/profile/opening-hours", { withAnchor: true })}/>
       </ScrollView>
     );
   }
