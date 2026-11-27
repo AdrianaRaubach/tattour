@@ -1,6 +1,7 @@
 import { useColorScheme } from "react-native";
 import { MD3DarkTheme, MD3LightTheme, PaperProvider, configureFonts } from "react-native-paper";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { KeyboardProvider } from "react-native-keyboard-controller";
 import { registerTranslation, pt } from "react-native-paper-dates";
 import { useEffect } from "react";
 import { Stack } from "expo-router";
@@ -44,13 +45,15 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <PaperProvider theme={paperTheme}>
-        <AuthProvider>
-          <IdentityProvider>
-            <Stack screenOptions={{ headerShown: false }} />
-          </IdentityProvider>
-        </AuthProvider>
-      </PaperProvider>
+      <KeyboardProvider>
+        <PaperProvider theme={paperTheme}>
+          <AuthProvider>
+            <IdentityProvider>
+              <Stack screenOptions={{ headerShown: false }} />
+            </IdentityProvider>
+          </AuthProvider>
+        </PaperProvider>
+      </KeyboardProvider>
     </SafeAreaProvider>
   );
 }

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import Checkbox from "expo-checkbox";
 import { router } from "expo-router";
 import { FontAwesome6 } from "@expo/vector-icons";
@@ -169,7 +170,7 @@ export default function VerifyScreen() {
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
       <View style={[styles.frame, { borderColor: theme.backgroundElement }]}>
         <ScreenHeader title="Verificação de identidade" />
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <KeyboardAwareScrollView bottomOffset={24} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           {stepNumber && <Text style={[styles.progress, { color: theme.textSecondary }]}>{`Passo ${stepNumber} de 4`}</Text>}
 
           {current === "intro" && (
@@ -272,7 +273,7 @@ export default function VerifyScreen() {
               <Button label="Voltar" onPress={() => router.back()} />
             </>
           )}
-        </ScrollView>
+        </KeyboardAwareScrollView>
       </View>
     </View>
   );

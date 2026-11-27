@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode, type RefObject } from "react";
-import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, useColorScheme, View } from "react-native";
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, useColorScheme, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Text, TextInput } from "@/components/AppText";
 import { router } from "expo-router";
 import { BlurTargetView, BlurView } from "expo-blur";
@@ -221,9 +222,9 @@ export default function ExploreScreen() {
 
         {panel === "filters" && (
           <MapPanel title="Filtros" blurTarget={blurTarget} onClose={() => setPanel("map")}>
-            <ScrollView contentContainerStyle={styles.panelContent}>
+            <KeyboardAwareScrollView bottomOffset={24} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.panelContent}>
               <StudioFiltersForm initialValues={filterValues} onSubmit={handleApplyFilters} />
-            </ScrollView>
+            </KeyboardAwareScrollView>
           </MapPanel>
         )}
 

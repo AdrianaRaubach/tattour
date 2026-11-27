@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, ScrollView } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Text } from "@/components/AppText";
 import { Formik } from 'formik';
 import { Button } from '@/components/Button';
@@ -55,7 +56,7 @@ export default function AddTattooStudioScreen() {
   }, [session?.token, tattooStudioId]);
 
   return (
-    <ScrollView contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
+    <KeyboardAwareScrollView bottomOffset={24} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
       <FormHeader
         title={editing ? "Dados do estúdio" : "Perfil de estúdio"}
         description={editing ? "Atualize os dados do seu estúdio" : "Preencha os dados para criar o perfil do seu estúdio"}
@@ -134,7 +135,7 @@ export default function AddTattooStudioScreen() {
           </View>
         )}
       </Formik>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 

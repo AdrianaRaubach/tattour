@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Text } from "@/components/AppText";
 import Checkbox from "expo-checkbox";
 import { router } from "expo-router";
@@ -125,7 +126,7 @@ export default function OpeningHoursScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
+    <KeyboardAwareScrollView bottomOffset={24} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
       <View style={[styles.card, { borderColor: theme.backgroundElement }]}>
         <Text style={[styles.sectionTitle, { color: theme.backgroundElement }]}>Configurar dias</Text>
         <Text style={{ color: theme.textSecondary, fontSize: 13 }}>
@@ -209,7 +210,7 @@ export default function OpeningHoursScreen() {
 
       {status && <Text style={{ color: "red", textAlign: "center" }}>{status}</Text>}
       <Button label={saving ? "Salvando..." : "Salvar"} disabled={saving} onPress={save} />
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 

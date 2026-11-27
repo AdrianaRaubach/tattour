@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { ActivityIndicator, Dimensions, FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
 import { useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Text } from "@/components/AppText";
@@ -48,6 +50,18 @@ export default function ChatScreen() {
   const [sending, setSending] = useState(false);
   const listRef = useRef<FlatList<ChatMessage>>(null);
   const initialized = useRef(false);
+  const frameRef = useRef<View>(null);
+  const bottomGap = useSharedValue(0);
+  const { height: keyboardHeight } = useReanimatedKeyboardAnimation();
+  const keyboardSpacer = useAnimatedStyle(() => ({
+    height: Math.max(-keyboardHeight.value - bottomGap.value, 0),
+  }));
+
+  function measureBottomGap() {
+    frameRef.current?.measureInWindow((_x, y, _width, height) => {
+      bottomGap.value = Dimensions.get("window").height - (y + height);
+    });
+  }
 
   const markRead = useCallback(() => {
     if (!token || !bookingId) return;
@@ -129,10 +143,10 @@ export default function ChatScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
-      <View style={[styles.frame, { borderColor: theme.backgroundElement }]}>
+      <View ref={frameRef} onLayout={measureBottomGap} style={[styles.frame, { borderColor: theme.backgroundElement }]}>
         <ScreenHeader title={chat?.counterpartName ?? "Conversa"} />
 
-        <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <View style={styles.flex}>
           {loading ? (
             <View style={styles.center}>
               <ActivityIndicator color={theme.backgroundElement} />
@@ -209,7 +223,9 @@ export default function ChatScreen() {
               </Pressable>
             </View>
           )}
-        </KeyboardAvoidingView>
+
+          <Animated.View style={keyboardSpacer} />
+        </View>
       </View>
     </View>
   );

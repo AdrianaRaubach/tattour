@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Text } from "@/components/AppText";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
@@ -134,7 +135,7 @@ export default function StudioPhotosScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
+    <KeyboardAwareScrollView bottomOffset={24} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
       {environments.length === 0 && (
         <Text style={{ color: theme.textSecondary, textAlign: "center" }}>
           Mostre seu estúdio para os tatuadores: crie um ambiente, como "Sala de espera", e adicione as fotos dele.
@@ -186,7 +187,7 @@ export default function StudioPhotosScreen() {
         {formError && <Text style={{ color: "red", textAlign: "center" }}>{formError}</Text>}
         <Button label={saving ? "Enviando..." : "Salvar ambiente"} disabled={saving || picking} onPress={saveEnvironment} />
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 

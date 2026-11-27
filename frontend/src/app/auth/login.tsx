@@ -1,5 +1,6 @@
 import React from 'react';
-import { ScrollView, View, StyleSheet } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Text } from "@/components/AppText";
 import { Formik, type FormikErrors } from 'formik';
 import { Button } from '@/components/Button';
@@ -22,7 +23,7 @@ export default function LoginScreen() {
   const { login } = useAuth();
 
   return (
-    <ScrollView contentContainerStyle={[styles.container, { backgroundColor: theme.background}]}>
+    <KeyboardAwareScrollView bottomOffset={24} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.container, { backgroundColor: theme.background}]}>
       <Logo />
       <Formik<LoginValues>
         initialValues={{ email: "", password: ""}}
@@ -71,7 +72,7 @@ export default function LoginScreen() {
       <Text style={[{color: theme.text, fontWeight: 700, textAlign: 'center', fontSize:18}]}>
           Não tem uma conta? 
         <Text style={[{fontWeight: "700", color: theme.backgroundElement}]} onPress={() => router.push("/auth/register")}> Cadastre-se</Text></Text>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 

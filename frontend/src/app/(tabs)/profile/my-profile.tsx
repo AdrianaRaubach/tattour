@@ -1,5 +1,6 @@
 import React from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Text } from "@/components/AppText";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
@@ -17,10 +18,10 @@ export default function MyProfileScreen() {
       <View style={[styles.frame, { borderColor: theme.backgroundElement }]}>
         <ScreenHeader title="Meu portfólio" />
         {tattooArtistId ? (
-          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <KeyboardAwareScrollView bottomOffset={24} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
             <ArtistProfileHeader tattooArtistId={tattooArtistId} />
             <ArtistPortfolioSection tattooArtistId={tattooArtistId} editable />
-          </ScrollView>
+          </KeyboardAwareScrollView>
         ) : (
           <View style={styles.centered}>
             <Text style={{ color: theme.textSecondary }}>Esta tela é só para o perfil de tatuador.</Text>

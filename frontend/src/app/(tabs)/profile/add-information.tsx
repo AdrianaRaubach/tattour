@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { ScrollView, View, StyleSheet } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Text } from "@/components/AppText";
 import { Formik } from "formik";
 import { useTheme } from "@/hooks/use-theme";
@@ -75,7 +76,7 @@ export default function AddInformationScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
+    <KeyboardAwareScrollView bottomOffset={24} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.container, { backgroundColor: theme.background }]}>
       <Formik<AddInformationValues>
         initialValues={initialValues}
         onSubmit={async (values, { setSubmitting, setStatus }) => {
@@ -161,7 +162,7 @@ export default function AddInformationScreen() {
           </View>
         )}
       </Formik>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 
