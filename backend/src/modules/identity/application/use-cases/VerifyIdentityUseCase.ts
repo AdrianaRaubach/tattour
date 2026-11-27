@@ -81,13 +81,14 @@ export class VerifyIdentityUseCase {
             return fail("CPF_IN_USE", "Este CPF já foi verificado em outra conta");
         }
 
-        const [frontalMatch, actionMatch] = await Promise.all([
-            this.governmentRegistry.compareFace({ cpf: input.cpf, image: input.frontal }),
-            this.governmentRegistry.compareFace({ cpf: input.cpf, image: input.action }),
-        ]);
-        const similarity = Math.min(frontalMatch.similarity, actionMatch.similarity);
+        const { similarity } = await this.governmentRegistry.compareFace({ cpf: input.cpf, image: input.frontal });
         if (similarity < this.thresholds.faceMatch) {
             return fail("FACE_MISMATCH", "O rosto não confere com o registro desse CPF", similarity);
+        }
+
+        const sameFace = await this.faceAnalyzer.similarity(frontal.embedding, action.embedding);
+        if (sameFace < this.thresholds.sameFaceMatch) {
+            return fail("LIVENESS_FAILED", "As duas fotos precisam ser da mesma pessoa", sameFace);
         }
 
         const verifiedAt = new Date();

@@ -49,6 +49,7 @@ export type CitizenCheck = {
 
 export type IdentityThresholds = {
     faceMatch: number;
+    sameFaceMatch: number;
     minFaceBox: number;
     frontalMaxYaw: number;
     turnMinYaw: number;
