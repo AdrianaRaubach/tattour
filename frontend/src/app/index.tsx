@@ -1,19 +1,8 @@
-import React from 'react';
-import { View, StyleSheet } from "react-native";
-import { Button } from '@/components/Button';
-import { router } from "expo-router";
+import { Redirect } from "expo-router";
+import { useAuth } from "@/hooks/use-auth";
 
-
-export default function LoginScreen() {
-  return (
-    <View style={styles.container}>
-
-      <Button label='Entrar' onPress={()=> router.push("/auth/login")}></Button>
-
-    </View>
-  );
+export default function Index() {
+  const { session, isLoading } = useAuth();
+  if (isLoading) return null;
+  return <Redirect href={session ? "/home" : "/auth/login"} />;
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: "center", padding: 24, gap: 12 },
-})
